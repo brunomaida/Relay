@@ -5,7 +5,7 @@ Single responsibility: receive `T`, deliver to the configured backend, and if de
 > Global tenets (HFT, code format, response format, base git workflow) defined in `~/.claude/CLAUDE.md`.
 
 ## Tier
-`tier: ultra-low-latency` — hot scope is `src/`, declared in `.claude/config/path-tiers.json`; lines there outside the `Enqueue → Accept` path carry `// [cold-path]`. Enforced globally by `banned-api-enforce`.
+`tier: ultra-low-latency` — hot scope is `src/`, declared in `.claude/config/path-tiers.json`; lines there that trip a tier check outside the `Enqueue → Accept` path carry `// [cold-path]`. Enforced globally by `banned-api-enforce`.
 
 doc-scopes:
   docs/architecture-decisions.md: *.sln, **/*.csproj, Directory.Build.props, Directory.Packages.props
