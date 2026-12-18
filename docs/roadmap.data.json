@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 33,
+    "progress": 40,
     "docs": [],
     "children": [
       {
@@ -98,6 +98,42 @@
             "progress": 0,
             "docs": [],
             "reason": "`TcpSink.TryConnect` (`TcpSink.cs:186-190`) does not dispose its socket when `Connect` is refused, so the handle lives until finalization; found by the SWAN S5.5d review",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P9",
+        "type": "phase",
+        "name": "Phase 9: Harness Declarations",
+        "start": "2026-11-26",
+        "end": "2026-11-28",
+        "status": "wip",
+        "statusLabel": "In Progress",
+        "tags": [
+          "core"
+        ],
+        "progress": 60,
+        "docs": [],
+        "children": [
+          {
+            "id": "S26",
+            "type": "spec",
+            "name": "Path tiers declaration for the banned-api hooks",
+            "start": "2026-11-26",
+            "end": "2026-11-28",
+            "status": "wip",
+            "statusLabel": "In Progress",
+            "tags": [
+              "core"
+            ],
+            "progress": 60,
+            "docs": [],
+            "reason": "`.claude` S5.2b: `path-tiers.json` declares `src/` hot; cold lines there carry `// [cold-path]`. New group P9: no existing phase covers harness declarations",
             "is_branch": false,
             "start_synthetic": true,
             "end_synthetic": true,
