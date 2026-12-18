@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 40,
+    "progress": 50,
     "docs": [],
     "children": [
       {
@@ -112,12 +112,12 @@
         "name": "Phase 9: Harness Declarations",
         "start": "2026-12-18",
         "end": "2026-12-20",
-        "status": "wip",
-        "statusLabel": "In Progress",
+        "status": "done",
+        "statusLabel": "Completed",
         "tags": [
           "core"
         ],
-        "progress": 60,
+        "progress": 100,
         "docs": [],
         "children": [
           {
@@ -126,18 +126,24 @@
             "name": "Path tiers declaration for the banned-api hooks",
             "start": "2026-12-18",
             "end": "2026-12-20",
-            "status": "wip",
-            "statusLabel": "In Progress",
+            "status": "done",
+            "statusLabel": "Completed",
             "tags": [
               "core"
             ],
-            "progress": 60,
+            "progress": 100,
             "docs": [
               {
-                "name": "chore-261218-0-s26-path-tiers.md",
+                "name": "chore-261218-0-s26-path-tiers.md)",
                 "type": "report",
-                "path": "/changelog.d/chore-261218-0-s26-path-tiers.md",
-                "title": "Docs"
+                "path": "/[](../changelog.d/chore-261218-0-s26-path-tiers.md)",
+                "title": "chore-261218-0-s26-path-tiers.md)"
+              },
+              {
+                "name": "2026-12-18-s26-path-tiers.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2026-12-18-s26-path-tiers.md",
+                "title": "Implementation Report — s26-path-tiers"
               }
             ],
             "reason": "`.claude` S5.2b: `path-tiers.json` declares `src/` hot; cold lines there carry `// [cold-path]`. New group P9: no existing phase covers harness declarations",
