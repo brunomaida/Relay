@@ -178,7 +178,7 @@ public abstract class SpscQueueSink : PacketSink
                     }
                     else
                     {
-                        Thread.Sleep(SleepMs);
+                        Thread.Sleep(SleepMs); // [cold-path]
                         checkDeadline = true;
                     }
                     idleSpin++;
