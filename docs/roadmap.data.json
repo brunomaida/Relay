@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2026-11-28",
+    "end": "2026-12-21",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 33,
+    "progress": 50,
     "docs": [],
     "children": [
       {
@@ -72,8 +72,8 @@
         "id": "P8",
         "type": "phase",
         "name": "Phase 8: Robustness Follow-ups",
-        "start": "2026-11-26",
-        "end": "2026-11-28",
+        "start": "2026-12-19",
+        "end": "2026-12-21",
         "status": "todo",
         "statusLabel": "Registered",
         "tags": [
@@ -87,8 +87,8 @@
             "id": "S25",
             "type": "spec",
             "name": "TcpSink refused-connect socket leak",
-            "start": "2026-11-26",
-            "end": "2026-11-28",
+            "start": "2026-12-19",
+            "end": "2026-12-21",
             "status": "todo",
             "statusLabel": "Registered",
             "tags": [
@@ -107,11 +107,60 @@
         ]
       },
       {
+        "id": "P9",
+        "type": "phase",
+        "name": "Phase 9: Harness Declarations",
+        "start": "2026-12-18",
+        "end": "2026-12-20",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "core"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S26",
+            "type": "spec",
+            "name": "Path tiers declaration for the banned-api hooks",
+            "start": "2026-12-18",
+            "end": "2026-12-20",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "refactor-261218-path-tiers.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/refactor-261218-path-tiers.md)",
+                "title": "refactor-261218-path-tiers.md)"
+              },
+              {
+                "name": "2026-12-18-s26-path-tiers.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2026-12-18-s26-path-tiers.md",
+                "title": "Implementation Report — s26-path-tiers"
+              }
+            ],
+            "reason": "`.claude` S5.2b: `path-tiers.json` declares `src/` hot; cold lines there carry `// [cold-path]`. New group P9: no existing phase covers harness declarations",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
         "id": "PRJ",
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2026-11-28",
+        "end": "2026-12-21",
         "statusLabel": "Reference",
         "tags": [
           "bug",

@@ -219,7 +219,7 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
                     }
                     else
                     {
-                        Thread.Sleep(SleepMs);
+                        Thread.Sleep(SleepMs); // [cold-path]
                         checkDeadline = true;
                     }
                     idleSpin++;
