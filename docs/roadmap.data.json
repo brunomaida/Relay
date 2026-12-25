@@ -240,9 +240,9 @@
     "version": "1.2.0",
     "released": true,
     "start": "2026-06-11",
-    "end": "2026-07-05",
-    "status": "done",
-    "statusLabel": "Released",
+    "end": "2026-07-06",
+    "status": "wip",
+    "statusLabel": "In Progress",
     "tags": [
       "bdn",
       "bug",
@@ -253,7 +253,7 @@
       "resilience",
       "review"
     ],
-    "progress": 100,
+    "progress": 90,
     "docs": [],
     "children": [
       {
@@ -261,9 +261,9 @@
         "type": "phase",
         "name": "Phase 6: Bench Infra & Doc Taxonomy",
         "start": "2026-06-11",
-        "end": "2026-07-05",
-        "status": "done",
-        "statusLabel": "Completed",
+        "end": "2026-07-06",
+        "status": "wip",
+        "statusLabel": "In Progress",
         "tags": [
           "bdn",
           "bug",
@@ -274,7 +274,7 @@
           "resilience",
           "review"
         ],
-        "progress": 100,
+        "progress": 90,
         "docs": [
           {
             "name": "bench-methodology.md",
@@ -389,6 +389,27 @@
             "end_synthetic": false,
             "version": "1.0.5",
             "verBadge": "1.0.5"
+          },
+          {
+            "id": "S27",
+            "type": "spec",
+            "name": "Linux Cloud Benchmark Reference",
+            "start": "2026-07-04",
+            "end": "2026-07-06",
+            "status": "wip",
+            "statusLabel": "In Progress",
+            "tags": [
+              "bdn",
+              "perf"
+            ],
+            "progress": 60,
+            "docs": [],
+            "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair in a Linux container, with a noise and exclusion report",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "1.2.0",
+            "verBadge": null
           }
         ]
       }
