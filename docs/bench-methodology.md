@@ -62,6 +62,17 @@ in `Relay.Tests` (`tests\Relay.Tests\Memory\NativeAllocationSizeTests.cs`,
 significant changes only). The thresholds below are **conservative starting values** — tighten after
 calibration.
 
+## Linux cloud reference
+
+Second reference, tag `linux-cloud`: a 4 vCPU cloud VM, same .NET patch (9.0.14) as the Windows history.
+Each session runs the same binary twice (A1, A2); the A/A spread is the noise of that host. The tag is not gated.
+
+- Allocation is comparable with Windows. Absolute ns is not: CPU, ISA and OS differ.
+- The CPU name is masked, so two hosts can share one `env_key`. Trust deltas only inside one session.
+- One suite at a time, nothing else running on the VM. Contention and multi-thread throughput suites are indicative only on 4 vCPU.
+- Named memory maps are Windows-only: `SharedMemorySinkBenchmarks` and `SharedMemorySpscReceiverBenchmark` do not run.
+- Archive with `ingest --tag linux-cloud --no-readme --window-hours 0`, otherwise the README headline switches to Linux.
+
 ## Machine knobs
 
 The block below is parsed by the `bench-report` tooling. Edit the values; keep the sentinel comments
@@ -71,9 +82,10 @@ and the ```json fence intact.
 ```json
 {
   "schemaVersion": 1,
-  "version": 1,
+  "version": 2,
   "defaults": { "regressionPct": 0.05, "noiseSigma": 2.0, "noiseFloorNs": 10, "gateMaxRegression": 0.05, "gated": true },
   "perTag": {
+    "linux-cloud": {"gated": false, "run": "dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj -- --filter \"*\" --exporters json"},
     "micro": { "run": "dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj -- --filter \"*\"" }
   }
 }
