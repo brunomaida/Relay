@@ -6,10 +6,11 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2026-12-21",
+    "end": "2026-12-29",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
+      "bdn",
       "bug",
       "core",
       "docs",
@@ -20,7 +21,7 @@
       "testing",
       "tests"
     ],
-    "progress": 50,
+    "progress": 60,
     "docs": [],
     "children": [
       {
@@ -72,8 +73,8 @@
         "id": "P8",
         "type": "phase",
         "name": "Phase 8: Robustness Follow-ups",
-        "start": "2026-12-19",
-        "end": "2026-12-21",
+        "start": "2026-12-27",
+        "end": "2026-12-29",
         "status": "todo",
         "statusLabel": "Registered",
         "tags": [
@@ -87,8 +88,8 @@
             "id": "S25",
             "type": "spec",
             "name": "TcpSink refused-connect socket leak",
-            "start": "2026-12-19",
-            "end": "2026-12-21",
+            "start": "2026-12-27",
+            "end": "2026-12-29",
             "status": "todo",
             "statusLabel": "Registered",
             "tags": [
@@ -156,11 +157,68 @@
         ]
       },
       {
+        "id": "P10",
+        "type": "phase",
+        "name": "Phase 10: Linux Benchmark Reference",
+        "start": "2026-12-25",
+        "end": "2026-12-27",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "bdn",
+          "perf"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S27",
+            "type": "spec",
+            "name": "Linux Cloud Benchmark Reference",
+            "start": "2026-12-25",
+            "end": "2026-12-27",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bdn",
+              "perf"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-12-25-s27-linux-cloud-bench.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-12-25-s27-linux-cloud-bench.md",
+                "title": "S27 Linux Cloud Benchmark Reference: Implementation Plan"
+              },
+              {
+                "name": "chore-261225-s27-linux-cloud-bench.md",
+                "type": "report",
+                "path": "/changelog.d/chore-261225-s27-linux-cloud-bench.md",
+                "title": "chore/261225-s27-linux-cloud-bench — 2026-12-26"
+              },
+              {
+                "name": "2026-12-26-s27-linux-cloud-bench.md",
+                "type": "report",
+                "path": "/docs/reports/2026-12-26-s27-linux-cloud-bench.md",
+                "title": "Linux cloud benchmark reference (S27)"
+              }
+            ],
+            "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair on a Linux cloud VM, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
         "id": "PRJ",
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2026-12-21",
+        "end": "2026-12-29",
         "statusLabel": "Reference",
         "tags": [
           "bug",

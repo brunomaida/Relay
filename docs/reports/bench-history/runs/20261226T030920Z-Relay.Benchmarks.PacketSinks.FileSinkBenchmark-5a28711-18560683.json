@@ -1,0 +1,40 @@
+{
+  "timestamp_utc": "2026-12-26T03:09:20Z",
+  "suite": "Relay.Benchmarks.PacketSinks.FileSinkBenchmark",
+  "tag": "linux-cloud",
+  "env_key": "6db0cb7a",
+  "env": {
+    "cpu": "Intel Xeon Processor 2.10GHz",
+    "cores": 4,
+    "os": "Ubuntu 24.04.5 LTS (Noble Numbat)",
+    "runtime": ".NET 9.0.14 (9.0.1426.11910)",
+    "bdn_version": "0.13.12",
+    "arch": "X64"
+  },
+  "git_sha": "5a28711",
+  "git_dirty": false,
+  "source": "ingest",
+  "confidence": "high",
+  "baseline": false,
+  "records": [
+    {
+      "bench_id": "Relay.Benchmarks.PacketSinks.FileSinkBenchmark.FileSink_Enqueue_128B",
+      "suite": "Relay.Benchmarks.PacketSinks.FileSinkBenchmark",
+      "unit": "ns",
+      "mean": 28.390147829055785,
+      "median": 28.032764196395874,
+      "stddev": 1.6932912442054604,
+      "min": 26.71614694595337,
+      "max": 30.521606385707855,
+      "p95": 30.367825090885162,
+      "p99": 30.367825090885162,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    }
+  ],
+  "run_id": "18560683d9f0a9e0",
+  "methodology_version": "1"
+}

@@ -89,6 +89,13 @@
       "members": [
         "S26"
       ]
+    },
+    {
+      "id": "P10",
+      "name": "Phase 10: Linux Benchmark Reference",
+      "members": [
+        "S27"
+      ]
     }
   ],
   "releases": {

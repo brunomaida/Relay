@@ -1,0 +1,57 @@
+{
+  "timestamp_utc": "2026-12-26T01:08:36Z",
+  "suite": "Relay.Benchmarks.Sinks.RotatingFileSinkBenchmarks",
+  "tag": "linux-cloud",
+  "env_key": "6db0cb7a",
+  "env": {
+    "cpu": "Intel Xeon Processor 2.10GHz",
+    "cores": 4,
+    "os": "Ubuntu 24.04.5 LTS (Noble Numbat)",
+    "runtime": ".NET 9.0.14 (9.0.1426.11910)",
+    "bdn_version": "0.13.12",
+    "arch": "X64"
+  },
+  "git_sha": "5a28711",
+  "git_dirty": false,
+  "source": "ingest",
+  "confidence": "high",
+  "baseline": false,
+  "records": [
+    {
+      "bench_id": "Relay.Benchmarks.Sinks.RotatingFileSinkBenchmarks.ShouldRotate_Predicate",
+      "suite": "Relay.Benchmarks.Sinks.RotatingFileSinkBenchmarks",
+      "unit": "ns",
+      "mean": 0.44962935602026327,
+      "median": 0.4476338308304548,
+      "stddev": 0.005112724142641405,
+      "min": 0.4421372413635254,
+      "max": 0.45815321803092957,
+      "p95": 0.4578644929453731,
+      "p99": 0.4578644929453731,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    },
+    {
+      "bench_id": "Relay.Benchmarks.Sinks.RotatingFileSinkBenchmarks.ShouldRotate_HotPath",
+      "suite": "Relay.Benchmarks.Sinks.RotatingFileSinkBenchmarks",
+      "unit": "ns",
+      "mean": 128.19778872281313,
+      "median": 128.1850125938654,
+      "stddev": 19.339209513895277,
+      "min": 70.84006875753403,
+      "max": 171.66126003861427,
+      "p95": 160.20445503294468,
+      "p99": 160.20445503294468,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    }
+  ],
+  "run_id": "4de070912b5af83c",
+  "methodology_version": "1"
+}

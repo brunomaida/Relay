@@ -1,0 +1,40 @@
+{
+  "timestamp_utc": "2026-12-26T03:20:06Z",
+  "suite": "Relay.Benchmarks.PacketSinks.TcpSinkBenchmark",
+  "tag": "linux-cloud",
+  "env_key": "6db0cb7a",
+  "env": {
+    "cpu": "Intel Xeon Processor 2.10GHz",
+    "cores": 4,
+    "os": "Ubuntu 24.04.5 LTS (Noble Numbat)",
+    "runtime": ".NET 9.0.14 (9.0.1426.11910)",
+    "bdn_version": "0.13.12",
+    "arch": "X64"
+  },
+  "git_sha": "5a28711",
+  "git_dirty": false,
+  "source": "ingest",
+  "confidence": "high",
+  "baseline": false,
+  "records": [
+    {
+      "bench_id": "Relay.Benchmarks.PacketSinks.TcpSinkBenchmark.TcpSink_Enqueue_128B",
+      "suite": "Relay.Benchmarks.PacketSinks.TcpSinkBenchmark",
+      "unit": "ns",
+      "mean": 17.913197302818297,
+      "median": 17.922662496566772,
+      "stddev": 0.21552230591474297,
+      "min": 17.709270238876343,
+      "max": 18.238912850618362,
+      "p95": 18.184901016950608,
+      "p99": 18.184901016950608,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    }
+  ],
+  "run_id": "abf6f5ff72916d6f",
+  "methodology_version": "1"
+}
