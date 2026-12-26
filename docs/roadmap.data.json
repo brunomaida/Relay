@@ -21,7 +21,7 @@
       "testing",
       "tests"
     ],
-    "progress": 52,
+    "progress": 60,
     "docs": [],
     "children": [
       {
@@ -162,13 +162,13 @@
         "name": "Phase 10: Linux Benchmark Reference",
         "start": "2026-12-25",
         "end": "2026-12-27",
-        "status": "wip",
-        "statusLabel": "In Progress",
+        "status": "done",
+        "statusLabel": "Completed",
         "tags": [
           "bdn",
           "perf"
         ],
-        "progress": 60,
+        "progress": 100,
         "docs": [],
         "children": [
           {
@@ -177,13 +177,13 @@
             "name": "Linux Cloud Benchmark Reference",
             "start": "2026-12-25",
             "end": "2026-12-27",
-            "status": "wip",
-            "statusLabel": "In Progress",
+            "status": "done",
+            "statusLabel": "Completed",
             "tags": [
               "bdn",
               "perf"
             ],
-            "progress": 60,
+            "progress": 100,
             "docs": [
               {
                 "name": "2026-12-25-s27-linux-cloud-bench.md",
