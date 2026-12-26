@@ -31,11 +31,12 @@ Between 37311f3 and the measured SHA, 10 files under `src/` and `Directory.Build
 
 Each round exceeds the 2 h background-command limit on this host, so neither is a single process.
 A1: one process was killed at the limit after 19 of 35 suites; the other 16 ran in a second process into the same artifacts directory.
-The killed process had completed and written every suite it contributed. A2: three processes (7, 12 and 16 suites), same suite split.
+The killed process had completed and written every suite it contributed. The suite it was running ran again in the second process;
+`ps` showed no surviving benchmark process before that start. A2: three processes (7, 12 and 16 suites), same suite split.
 
 | Part | UTC start | UTC end | CPU steal |
 |---|---|---|---|
-| A1, first process | 2026-12-25T22:45:46Z | 2026-12-26T00:46:04Z (killed) | 0.040% |
+| A1, first process | 2026-12-25T22:45:46Z | about 2026-12-26T00:45:46Z (killed) | 0.040% |
 | A1 P3 | 2026-12-26T00:46:18Z | 2026-12-26T01:11:20Z | 0.087% |
 | A2 P1 | 2026-12-26T01:11:26Z | 2026-12-26T02:13:30Z | 0.009% |
 | A2 P2 | 2026-12-26T02:13:32Z | 2026-12-26T03:10:30Z | 0.082% |
