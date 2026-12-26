@@ -86,13 +86,28 @@ Their distinct B/op values:
 
 Linux minus Windows over these 27 cases and both rounds: -40 B x1, +296 B x13, +336 B x35, +632 B x2, +672 B x2, +12672 B x1.
 Values 88, 424 and 760 are 336 B apart, as are 128 and 464, and 17736 and 18072; the step also appears within one platform.
-This suggests a fixed-size runtime or harness allocation that lands in the measured op a varying number of times. Cause unverified.
 
-**Unexplained.** Outside `QueueSinkLatencyBenchmark`, every difference is under 2,400 B/op while an op moves at least 10,000 items,
-so none is an allocation per item. Some still grow with the length of the op (`NamedPipeSinkBenchmarks`, 1,000,000-item throughput cases).
-Candidate causes, none verified: BDN's `MemoryDiagnoser` reads a process-wide counter, so thread creation, sink consumer threads,
-socket async loops and tiered JIT can land in an op; the OS differs; `src/` changed between the two sides.
-`QueueSinkLatencyBenchmark` `NormalPinned` in A2 (30408 B against 18072 B in A1) and the `NamedPipeSinkBenchmarks` growth are separate, also unexplained.
+### What the data proves
+
+- **No managed allocation per item** in dispatch or consume. The contention suites move at least 1,000,000 items per op with at most 760 B.
+- **The 336 B step is not Relay code.**
+  - It exists inside the Windows history at one commit: 88 and 424, 128 and 464.
+  - It moves between A1 and A2 of the same binary: `Mpsc_Throughput_TotalItems(ProducerCount: 8)` reads 760 and 424.
+  - `LegacySlotLayout_Throughput` runs a ring that lives in the benchmark project and shows the same 424 to 760 as `StrideLayout_Throughput`, which runs the Relay ring.
+- **The larger differences of the queue sinks follow the duration of the op, not the item count.** `Push_Single_SlowBackend(ItemCount: 100000)`
+  reads 17451 B at 94 ms and 17512 B at 140 ms; the 1,000,000-item case reads the same two values at 99 ms and 142 ms.
+- **The source changes since the Windows runs do not add managed allocation**, as far as the diff from 37311f3 shows: native buffers, their counters and comments.
+
+The base of about 17 KB in the queue and latency suites is construction inside the op by design: a pinned consume buffer
+(`GC.AllocateArray`, 256 items of 64 B) and the consumer thread.
+
+### What it does not prove
+
+- Which object takes 336 B. A fixed cost per iteration of the harness or runtime fits the pattern; it was not traced.
+- The extra 12,336 B of `QueueSinkLatencyBenchmark` `NormalPinned` in A2 (30408 against 18072 in A1).
+- The growth in `NamedPipeSinkBenchmarks`. Its server loop is asynchronous and runs in the measured process, a likely source, not traced.
+- Anything about native allocation, which `MemoryDiagnoser` does not see.
+- Exact source equality with the Windows runs: eb15567 is not available and its tree was dirty.
 
 ## Reading
 
@@ -448,6 +463,8 @@ Alloc is B/op, Windows / Linux A1 / Linux A2. `(i)` marks indicative cases.
 
 ### Sinks.NamedPipeSinkBenchmarks
 
+The two sides use different transports: .NET implements named pipes over Unix domain sockets on Linux. The class is marked Windows-only and ran anyway.
+
 | Case | Windows (date, sha) | Linux A1 | Linux A2 | A/A spread | Linux/Windows | Alloc Win / A1 / A2 |
 |---|---|---|---|---|---|---|
 | Push_Single(ItemCount: 10000) (i) | 548.8 us (2026-06-12, eb15567) | 1.261 ms | 1.142 ms | 118.5 us (10%) | 2.19x | 137802 / 138958 / 138676 |
@@ -475,6 +492,8 @@ Alloc is B/op, Windows / Linux A1 / Linux A2. `(i)` marks indicative cases.
 | Push_Single(ItemCount: 1000000) (i) | 10.17 ms (2026-06-12, eb15567) | 15.73 ms | 14.36 ms | 1.368 ms (9%) | 1.48x | 67252 / 67295 / 67294 |
 
 ### Sinks.UnixSocketSinkBenchmarks
+
+The class is marked Linux and macOS only, but the Windows history holds a run of it.
 
 | Case | Windows (date, sha) | Linux A1 | Linux A2 | A/A spread | Linux/Windows | Alloc Win / A1 / A2 |
 |---|---|---|---|---|---|---|

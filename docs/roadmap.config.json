@@ -66,8 +66,7 @@
       "members": [
         "S20",
         "S21",
-        "S22",
-        "S27"
+        "S22"
       ]
     },
     {
@@ -89,6 +88,13 @@
       "name": "Phase 9: Harness Declarations",
       "members": [
         "S26"
+      ]
+    },
+    {
+      "id": "P10",
+      "name": "Phase 10: Linux Benchmark Reference",
+      "members": [
+        "S27"
       ]
     }
   ],

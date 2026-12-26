@@ -11,4 +11,4 @@ type: chore
 ### Perf
 measured — reference only, no source change
 - Report: `docs/reports/2026-12-26-s27-linux-cloud-bench.md`.
-- 55 threaded cases differ in B/op from the Windows runs (unexplained); no single-operation case differs.
+- 55 threaded cases differ in B/op from the Windows runs, in fixed steps that also occur within one host; no allocation per item, and no single-operation case differs.

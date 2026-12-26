@@ -14,189 +14,16 @@
       "bug",
       "core",
       "docs",
-      "hot-path",
       "perf",
       "receivers",
       "release",
-      "resilience",
-      "review",
       "sinks",
       "testing",
       "tests"
     ],
-    "progress": 58,
+    "progress": 52,
     "docs": [],
     "children": [
-      {
-        "id": "P6",
-        "type": "phase",
-        "name": "Phase 6: Bench Infra & Doc Taxonomy",
-        "start": "2026-06-11",
-        "end": "2026-12-29",
-        "status": "wip",
-        "statusLabel": "In Progress",
-        "tags": [
-          "bdn",
-          "bug",
-          "core",
-          "docs",
-          "hot-path",
-          "perf",
-          "resilience",
-          "review"
-        ],
-        "progress": 90,
-        "docs": [
-          {
-            "name": "bench-methodology.md",
-            "type": "spec",
-            "path": "/docs/bench-methodology.md",
-            "title": "Relay — Benchmark Methodology"
-          }
-        ],
-        "children": [
-          {
-            "id": "S20",
-            "type": "spec",
-            "name": "Doc taxonomy",
-            "start": "2026-06-11",
-            "end": "2026-06-13",
-            "status": "done",
-            "statusLabel": "Completed",
-            "tags": [
-              "docs"
-            ],
-            "progress": 100,
-            "docs": [
-              {
-                "name": "260611-doc-taxonomy.md",
-                "type": "report",
-                "path": "/changelog.d/archived/1.0.5/260611-doc-taxonomy.md",
-                "title": "Docs"
-              }
-            ],
-            "reason": "YAML frontmatter, _index hub, relative cross-links, TOPOLOGY naming canon",
-            "is_branch": false,
-            "start_synthetic": false,
-            "end_synthetic": false,
-            "version": "1.0.5",
-            "verBadge": "1.0.5"
-          },
-          {
-            "id": "S21",
-            "type": "spec",
-            "name": "Bench methodology + bench-history",
-            "start": "2026-12-27",
-            "end": "2026-12-29",
-            "status": "done",
-            "statusLabel": "Completed",
-            "tags": [
-              "bdn",
-              "docs",
-              "perf"
-            ],
-            "progress": 100,
-            "docs": [
-              {
-                "name": "bench-history.md",
-                "type": "report",
-                "path": "/docs/reports/bench-history/bench-history.md",
-                "title": "Benchmark History"
-              },
-              {
-                "name": "260724-claudemd-relay.md",
-                "type": "report",
-                "path": "/changelog.d/archived/1.2.0/260724-claudemd-relay.md",
-                "title": "Docs"
-              }
-            ],
-            "reason": "bench-methodology doc; bench-history bootstrap via backfill; micro baselines",
-            "is_branch": false,
-            "start_synthetic": true,
-            "end_synthetic": true,
-            "version": "Unreleased",
-            "verBadge": null
-          },
-          {
-            "id": "S22",
-            "type": "spec",
-            "name": "Resource cost map + robustness/perf fixes",
-            "start": "2026-06-11",
-            "end": "2026-07-02",
-            "status": "done",
-            "statusLabel": "Completed",
-            "tags": [
-              "bug",
-              "core",
-              "hot-path",
-              "perf",
-              "resilience",
-              "review"
-            ],
-            "progress": 100,
-            "docs": [
-              {
-                "name": "2026-06-11-merry-weaving-sprout.md",
-                "type": "spec",
-                "path": "/docs/superpowers/plans/2026-06-11-merry-weaving-sprout.md",
-                "title": "Plan: Relay Hot-Path Cost Map + Robustness Audit"
-              },
-              {
-                "name": "2026-06-11-merry-weaving-sprout-2.md",
-                "type": "spec",
-                "path": "/docs/superpowers/plans/2026-06-11-merry-weaving-sprout-2.md",
-                "title": "Plan: Relay Robustness + Hot-Path Fixes"
-              },
-              {
-                "name": "2026-07-02-resource-cost-map-relay.md",
-                "type": "report",
-                "path": "/docs/reports/2026-07-02-resource-cost-map-relay.md",
-                "title": "Resource Cost Map — Relay"
-              }
-            ],
-            "reason": "Cost-map refresh; FileStreamSink crash guard, RDTSC throttle, MpscByteRingBuffer recursion fix",
-            "is_branch": false,
-            "start_synthetic": false,
-            "end_synthetic": false,
-            "version": "1.0.5",
-            "verBadge": "1.0.5"
-          },
-          {
-            "id": "S27",
-            "type": "spec",
-            "name": "Linux Cloud Benchmark Reference",
-            "start": "2026-12-25",
-            "end": "2026-12-27",
-            "status": "wip",
-            "statusLabel": "In Progress",
-            "tags": [
-              "bdn",
-              "perf"
-            ],
-            "progress": 60,
-            "docs": [
-              {
-                "name": "2026-12-26-s27-linux-cloud-bench.md)",
-                "type": "report",
-                "path": "/[](reports/2026-12-26-s27-linux-cloud-bench.md)",
-                "title": "2026-12-26-s27-linux-cloud-bench.md)"
-              },
-              {
-                "name": "chore-261225-s27-linux-cloud-bench.md",
-                "type": "report",
-                "path": "/changelog.d/chore-261225-s27-linux-cloud-bench.md",
-                "title": "Summary"
-              }
-            ],
-            "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair in a Linux container, with a noise and exclusion report",
-            "is_branch": false,
-            "start_synthetic": false,
-            "end_synthetic": false,
-            "version": "Unreleased",
-            "verBadge": null
-          }
-        ]
-      },
       {
         "id": "P7",
         "type": "phase",
@@ -330,6 +157,57 @@
         ]
       },
       {
+        "id": "P10",
+        "type": "phase",
+        "name": "Phase 10: Linux Benchmark Reference",
+        "start": "2026-12-25",
+        "end": "2026-12-27",
+        "status": "wip",
+        "statusLabel": "In Progress",
+        "tags": [
+          "bdn",
+          "perf"
+        ],
+        "progress": 60,
+        "docs": [],
+        "children": [
+          {
+            "id": "S27",
+            "type": "spec",
+            "name": "Linux Cloud Benchmark Reference",
+            "start": "2026-12-25",
+            "end": "2026-12-27",
+            "status": "wip",
+            "statusLabel": "In Progress",
+            "tags": [
+              "bdn",
+              "perf"
+            ],
+            "progress": 60,
+            "docs": [
+              {
+                "name": "2026-12-26-s27-linux-cloud-bench.md",
+                "type": "report",
+                "path": "/docs/reports/2026-12-26-s27-linux-cloud-bench.md",
+                "title": "Linux cloud benchmark reference (S27)"
+              },
+              {
+                "name": "chore-261225-s27-linux-cloud-bench.md",
+                "type": "report",
+                "path": "/changelog.d/chore-261225-s27-linux-cloud-bench.md",
+                "title": "Summary"
+              }
+            ],
+            "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair in a Linux container, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
         "id": "PRJ",
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
@@ -404,6 +282,167 @@
           }
         ],
         "children": []
+      }
+    ]
+  },
+  {
+    "id": "REL:1.2.0",
+    "type": "release",
+    "name": "1.2.0 · 2026-08-20",
+    "version": "1.2.0",
+    "released": true,
+    "start": "2026-06-11",
+    "end": "2026-07-05",
+    "status": "done",
+    "statusLabel": "Released",
+    "tags": [
+      "bdn",
+      "bug",
+      "core",
+      "docs",
+      "hot-path",
+      "perf",
+      "resilience",
+      "review"
+    ],
+    "progress": 100,
+    "docs": [],
+    "children": [
+      {
+        "id": "P6",
+        "type": "phase",
+        "name": "Phase 6: Bench Infra & Doc Taxonomy",
+        "start": "2026-06-11",
+        "end": "2026-07-05",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "bdn",
+          "bug",
+          "core",
+          "docs",
+          "hot-path",
+          "perf",
+          "resilience",
+          "review"
+        ],
+        "progress": 100,
+        "docs": [
+          {
+            "name": "bench-methodology.md",
+            "type": "spec",
+            "path": "/docs/bench-methodology.md",
+            "title": "Relay — Benchmark Methodology"
+          }
+        ],
+        "children": [
+          {
+            "id": "S20",
+            "type": "spec",
+            "name": "Doc taxonomy",
+            "start": "2026-06-11",
+            "end": "2026-06-13",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "docs"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "260611-doc-taxonomy.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.0.5/260611-doc-taxonomy.md",
+                "title": "Docs"
+              }
+            ],
+            "reason": "YAML frontmatter, _index hub, relative cross-links, TOPOLOGY naming canon",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.5",
+            "verBadge": "1.0.5"
+          },
+          {
+            "id": "S21",
+            "type": "spec",
+            "name": "Bench methodology + bench-history",
+            "start": "2026-07-03",
+            "end": "2026-07-05",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bdn",
+              "docs",
+              "perf"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "bench-history.md",
+                "type": "report",
+                "path": "/docs/reports/bench-history/bench-history.md",
+                "title": "Benchmark History"
+              },
+              {
+                "name": "260724-claudemd-relay.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.2.0/260724-claudemd-relay.md",
+                "title": "Docs"
+              }
+            ],
+            "reason": "bench-methodology doc; bench-history bootstrap via backfill; micro baselines",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "1.2.0",
+            "verBadge": null
+          },
+          {
+            "id": "S22",
+            "type": "spec",
+            "name": "Resource cost map + robustness/perf fixes",
+            "start": "2026-06-11",
+            "end": "2026-07-02",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bug",
+              "core",
+              "hot-path",
+              "perf",
+              "resilience",
+              "review"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-06-11-merry-weaving-sprout.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-06-11-merry-weaving-sprout.md",
+                "title": "Plan: Relay Hot-Path Cost Map + Robustness Audit"
+              },
+              {
+                "name": "2026-06-11-merry-weaving-sprout-2.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-06-11-merry-weaving-sprout-2.md",
+                "title": "Plan: Relay Robustness + Hot-Path Fixes"
+              },
+              {
+                "name": "2026-07-02-resource-cost-map-relay.md",
+                "type": "report",
+                "path": "/docs/reports/2026-07-02-resource-cost-map-relay.md",
+                "title": "Resource Cost Map — Relay"
+              }
+            ],
+            "reason": "Cost-map refresh; FileStreamSink crash guard, RDTSC throttle, MpscByteRingBuffer recursion fix",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.5",
+            "verBadge": "1.0.5"
+          }
+        ]
       }
     ]
   },
