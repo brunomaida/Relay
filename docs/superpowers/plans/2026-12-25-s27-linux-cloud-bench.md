@@ -2,7 +2,7 @@
 title: "S27 Linux Cloud Benchmark Reference: Implementation Plan"
 type: plan
 solution: Relay
-status: approved
+status: implemented
 created: 2026-12-26
 ---
 

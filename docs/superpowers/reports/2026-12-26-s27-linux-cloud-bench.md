@@ -1,3 +1,11 @@
+---
+title: "Implementation Report — s27-linux-cloud-bench"
+type: report
+solution: Relay
+status: implemented
+created: 2026-12-26
+---
+
 # Implementation Report — s27-linux-cloud-bench
 
 - **Branch:** `chore/261225-s27-linux-cloud-bench`
@@ -8,7 +16,7 @@
 
 ## Resumo
 
-Linux cloud benchmark reference (S27): two `linux-cloud` rounds, 207 cases each, of `develop` at `5a28711`, and its [report](../docs/reports/2026-12-26-s27-linux-cloud-bench.md).
+Linux cloud benchmark reference (S27): two `linux-cloud` rounds, 207 cases each, of `develop` at `5a28711`, and its [report](../../reports/2026-12-26-s27-linux-cloud-bench.md).
 
 ## Solicitação & Spec
 
@@ -31,7 +39,7 @@ Filed on 2026-12-26, after the measurement. The request covered six repositories
 
 The owner then approved the plan with these choices: one cloud session per repository; the commit gate plus the performance test categories; the bench history header may show the Linux environment until the next Windows ingest; push of the benchmark branches.
 
-Plan: [s27-linux-cloud-bench](../superpowers/plans/2026-12-25-s27-linux-cloud-bench.md)
+Plan: [s27-linux-cloud-bench](../plans/2026-12-25-s27-linux-cloud-bench.md)
 
 ## Mudanças
 
@@ -121,7 +129,7 @@ Plan: [s27-linux-cloud-bench](../superpowers/plans/2026-12-25-s27-linux-cloud-be
 ### Changelog fragment
 
 **chore/261225-s27-linux-cloud-bench — 2026-12-26:**
-- Linux cloud benchmark reference (S27): two `linux-cloud` rounds, 207 cases each, of `develop` at `5a28711`, and its [report](../docs/reports/2026-12-26-s27-linux-cloud-bench.md).
+- Linux cloud benchmark reference (S27): two `linux-cloud` rounds, 207 cases each, of `develop` at `5a28711`, and its [report](../../reports/2026-12-26-s27-linux-cloud-bench.md).
 - `docs/bench-methodology.md` v2 adds the non-gated `linux-cloud` tag; the Windows gate is unchanged.
 - N/A: data and docs only, no source change. The measured Linux numbers are in the report.
 
@@ -213,7 +221,7 @@ _Sem testes adicionados ou modificados no range._
 
 ## Commits ↔ changelog
 
-- **chore/261225-s27-linux-cloud-bench — 2026-12-26:** Linux cloud benchmark reference (S27): two `linux-cloud` rounds, 207 cases each, of `develop` at `5a28711`, and its [report](../docs/reports/2026-12-26-s27-linux-cloud-bench.md).
+- **chore/261225-s27-linux-cloud-bench — 2026-12-26:** Linux cloud benchmark reference (S27): two `linux-cloud` rounds, 207 cases each, of `develop` at `5a28711`, and its [report](../../reports/2026-12-26-s27-linux-cloud-bench.md).
   - [`0c9c631`](https://github.com/brunomaida/Relay/commit/0c9c631acd2de2be7a807e35cbae4fca3f00aeac) docs(roadmap): register S27 linux cloud benchmark leaf
   - [`8ae4c57`](https://github.com/brunomaida/Relay/commit/8ae4c57d27851a186275914e6bb3d37a3124e7fd) docs(bench): add non-gated linux-cloud reference to the methodology
   - [`13a940c`](https://github.com/brunomaida/Relay/commit/13a940c4e9f22c8163ed65ac56669ec86e682969) docs(bench): pin the linux-cloud knobs and host description

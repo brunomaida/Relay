@@ -1,3 +1,10 @@
+---
+title: "Benchmark History"
+type: bench-history
+solution: Relay
+created: 2026-06-11
+---
+
 # Benchmark History
 
 _generated 2026-12-26T03:30:49Z · env `6db0cb7a` · Intel Xeon Processor 2.10GHz · .NET 9.0.14 (9.0.1426.11910) · 4 cores · BDN 0.13.12_
@@ -1149,3 +1156,7 @@ _Methodology: `docs/bench-methodology.md` (v2)_
 | `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth1_Byte_TryEnqueue_Reject` | 0.25 ns | 0.01 ns | 0.26 ns | 0 | new |
 | `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth1_Byte_Drop_NextNull_Unhealthy` | 3.85 ns | 0.02 ns | 3.87 ns | 0 | new |
 | `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth1_Byte_Drop_NextNull_Reject` | 3.93 ns | 0.10 ns | 4.02 ns | 0 | new |
+
+## Related
+
+- [Bench methodology](../../bench-methodology.md)
