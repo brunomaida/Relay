@@ -75,6 +75,9 @@ Each session runs the same binary twice (A1, A2); the A/A spread is the noise of
 - One suite at a time, nothing else running on the VM. Contention and multi-thread throughput suites are indicative only on 4 vCPU.
 - Named memory maps are Windows-only: `SharedMemorySinkBenchmarks` and `SharedMemorySpscReceiverBenchmark` do not run.
 - Archive with `ingest --tag linux-cloud --no-readme --window-hours 0`, otherwise the README headline switches to Linux.
+- Run that `ingest` in a clean clone detached at the measured SHA (it stamps the HEAD of its repo), after deleting the result
+  files of suites that failed in every case. Copy only the new Linux runs to the branch, then `render --no-readme`:
+  the tracked Windows reports under `benchmarks/artifacts/` are picked up for a suite without results.
 
 ## Machine knobs
 

@@ -25,7 +25,7 @@ Rules: [methodology](../bench-methodology.md). Numbers: [bench history](bench-hi
 | Windows job | ShortRun, per the message of re-seed commit 37311f3 (run files do not record the job) |
 
 Windows source cannot be rebuilt exactly: eb15567 is not an object in this clone and the tree was dirty.
-Between 37311f3 and the measured SHA, `src/` changed in 11 files. The Linux/Windows ratio therefore mixes CPU, OS, job and code changes.
+Between 37311f3 and the measured SHA, 10 files under `src/` and `Directory.Build.props` changed; `benchmarks/` did not. The Linux/Windows ratio therefore mixes CPU, OS, job and code changes.
 
 ## Rounds
 
@@ -42,11 +42,19 @@ The killed process had completed and written every suite it contributed. A2: thr
 | A2 P3 | 2026-12-26T03:10:32Z | 2026-12-26T03:29:42Z | 0.033% |
 
 Each round: 35 suites, 215 cases, 207 measured, 8 failed (see [Not available on Linux](#not-available-on-linux)). 207 cases archived per round in 33 runs.
-The Windows history holds 218 records for 215 unique names: three latency scenarios appear twice. The newest one is compared.
+The Windows history holds 218 records for 215 unique names: the `QueueSinkLatencyBenchmark` run lists each of its three scenarios twice
+(probably its own `SimpleJob` plus the command-line ShortRun; not verified). The tables compare the first record listed:
+
+| Scenario | Windows compared | Windows other | B/op (both) |
+|---|---|---|---|
+| Default | 93.76 ms | 94.98 ms | 17736 / 17736 |
+| NormalPinned | 97.10 ms | 95.15 ms | 17736 / 17736 |
+| NormalPriority | 93.94 ms | 96.26 ms | 17736 / 17736 |
 
 ## Allocation (key finding)
 
 - 151 of 207 cases allocate nothing on all three sides.
+- 1 case allocates the same non-zero amount on all three sides.
 - 55 cases differ. All are throughput, contention, latency or sink `Push_*` cases; no single-operation case differs.
 - 13 cases differ between A1 and A2 themselves.
 
@@ -64,21 +72,37 @@ The Windows history holds 218 records for 215 unique names: three latency scenar
 | UdpSinkBenchmarks | 2 | +40 to +43 |
 | UnixSocketSinkBenchmarks | 2 | -33 to +23 |
 
+### A 336 B step
+
+The contention, slot-layout and latency suites run 1 operation per iteration (`TotalOperations` = 1), so nothing is amortised.
+Their distinct B/op values:
+
+| Suite | Windows | Linux A1 and A2 |
+|---|---|---|
+| MpscContentionBenchmarks | 464 | 424, 760 |
+| MpscByteContentionBenchmarks | 128, 464 | 760 |
+| MpscSlotLayoutBenchmarks | 88, 424 | 760 |
+| QueueSinkLatencyBenchmark | 17736 | 18072, 30408 |
+
+Linux minus Windows over these 27 cases and both rounds: -40 B x1, +296 B x13, +336 B x35, +632 B x2, +672 B x2, +12672 B x1.
+Values 88, 424 and 760 are 336 B apart, as are 128 and 464, and 17736 and 18072; the step also appears within one platform.
+This suggests a fixed-size runtime or harness allocation that lands in the measured op a varying number of times. Cause unverified.
+
 **Unexplained.** Outside `QueueSinkLatencyBenchmark`, every difference is under 2,400 B/op while an op moves at least 10,000 items,
 so none is an allocation per item. Some still grow with the length of the op (`NamedPipeSinkBenchmarks`, 1,000,000-item throughput cases).
 Candidate causes, none verified: BDN's `MemoryDiagnoser` reads a process-wide counter, so thread creation, sink consumer threads,
 socket async loops and tiered JIT can land in an op; the OS differs; `src/` changed between the two sides.
-The largest gap is `QueueSinkLatencyBenchmark` `NormalPinned` in A2 (30408 B against 18072 B in A1), also unexplained.
+`QueueSinkLatencyBenchmark` `NormalPinned` in A2 (30408 B against 18072 B in A1) and the `NamedPipeSinkBenchmarks` growth are separate, also unexplained.
 
 ## Reading
 
-- Median A/A spread: 3.89% over 207 cases; 3.12% single-operation (152), 9.09% threaded (55).
+- Median A/A spread: 3.89% over 207 cases; 2.92% single-operation (145), 8.31% threaded (62).
 - 58 cases exceed 10% between A1 and A2. Single cases move far too: `EnqueueBenchmarks.Depth2_AcceptReject` 1.115 and 2.868 ns, `MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 1024, PayloadSize: 64)` 5.644 and 14.101 ns. A delta on this host needs both rounds.
-- Linux/Windows ratio, 120 cases with both means at least 1 ns: median 1.52x (min 0.34x, max 12.16x). Single-operation only (65): median 1.61x.
-- Highest single-operation ratios: `PacketSinks.ChainBenchmark.SerializeSink_Overhead` 12.16x, `Sinks.BatchSinkBenchmarks.Enqueue_RingPublish` 6.76x, `PacketSinks.ChainBenchmark.FanOut_2Sinks` 4.49x.
+- Linux/Windows ratio, 120 cases with both means at least 1 ns: median 1.52x (min 0.34x, max 12.16x). Single-operation only (59): median 1.59x.
+- Highest single-operation ratios: `Sinks.RotatingFileSinkBenchmarks.ShouldRotate_HotPath` 4.12x, `ByteEnqueueBenchmarks.Depth2_Byte_HeadUnhealthy` 2.92x, `MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 1024, PayloadSize: 64)` 2.80x.
 - Lowest: `Receivers.UdpReceiverBenchmark.Poll_Empty` 0.35x, `Receivers.UdpReceiverBenchmark.Roundtrip_PerFrame` 0.42x, `PacketSinks.FilterPacketSinkBenchmarks.Filter_Packet_Pass` 0.51x.
 - 87 cases have a mean under 1 ns on at least one side: no ratio; they are at the resolution of the measurement.
-- Threaded cases are **indicative only** on 4 vCPU. They are marked `(i)` below; other suites that enqueue into a live consumer thread share the same 4 vCPU.
+- Threaded cases are **indicative only** on 4 vCPU. They are marked `(i)` below: the method drives threads or enqueues into a sink with a started consumer thread.
 
 ## Results
 
@@ -89,7 +113,7 @@ Alloc is B/op, Windows / Linux A1 / Linux A2. `(i)` marks indicative cases.
 
 | Case | Windows (date, sha) | Linux A1 | Linux A2 | A/A spread | Linux/Windows | Alloc Win / A1 / A2 |
 |---|---|---|---|---|---|---|
-| TcpSinkTyped_Enqueue | 0.330 ns (2026-06-12, eb15567) | 0.729 ns | 0.942 ns | 0.213 ns (25%) | n/a | 0 / 0 / 0 |
+| TcpSinkTyped_Enqueue (i) | 0.330 ns (2026-06-12, eb15567) | 0.729 ns | 0.942 ns | 0.213 ns (25%) | n/a | 0 / 0 / 0 |
 
 ### ByteEnqueueBenchmarks
 
@@ -296,15 +320,15 @@ Alloc is B/op, Windows / Linux A1 / Linux A2. `(i)` marks indicative cases.
 
 | Case | Windows (date, sha) | Linux A1 | Linux A2 | A/A spread | Linux/Windows | Alloc Win / A1 / A2 |
 |---|---|---|---|---|---|---|
-| FanOut_2Sinks | 13.97 ns (2026-06-12, eb15567) | 60.17 ns | 65.37 ns | 5.202 ns (8%) | 4.49x | 0 / 0 / 0 |
-| SerializeSink_Overhead | 5.902 ns (2026-06-12, eb15567) | 60.15 ns | 83.38 ns | 23.23 ns (32%) | 12.16x | 0 / 0 / 0 |
-| TcpSink_NoPropagation | 13.29 ns (2026-06-12, eb15567) | 49.41 ns | 48.87 ns | 0.541 ns (1%) | 3.70x | 0 / 0 / 0 |
+| FanOut_2Sinks (i) | 13.97 ns (2026-06-12, eb15567) | 60.17 ns | 65.37 ns | 5.202 ns (8%) | 4.49x | 0 / 0 / 0 |
+| SerializeSink_Overhead (i) | 5.902 ns (2026-06-12, eb15567) | 60.15 ns | 83.38 ns | 23.23 ns (32%) | 12.16x | 0 / 0 / 0 |
+| TcpSink_NoPropagation (i) | 13.29 ns (2026-06-12, eb15567) | 49.41 ns | 48.87 ns | 0.541 ns (1%) | 3.70x | 0 / 0 / 0 |
 
 ### PacketSinks.FileSinkBenchmark
 
 | Case | Windows (date, sha) | Linux A1 | Linux A2 | A/A spread | Linux/Windows | Alloc Win / A1 / A2 |
 |---|---|---|---|---|---|---|
-| FileSink_Enqueue_128B | 7.017 ns (2026-06-12, eb15567) | 27.18 ns | 28.39 ns | 1.213 ns (4%) | 3.96x | 0 / 0 / 0 |
+| FileSink_Enqueue_128B (i) | 7.017 ns (2026-06-12, eb15567) | 27.18 ns | 28.39 ns | 1.213 ns (4%) | 3.96x | 0 / 0 / 0 |
 
 ### PacketSinks.FilterPacketSinkBenchmarks
 
@@ -357,7 +381,7 @@ Alloc is B/op, Windows / Linux A1 / Linux A2. `(i)` marks indicative cases.
 
 | Case | Windows (date, sha) | Linux A1 | Linux A2 | A/A spread | Linux/Windows | Alloc Win / A1 / A2 |
 |---|---|---|---|---|---|---|
-| TcpSink_Enqueue_128B | 9.830 ns (2026-06-12, eb15567) | 18.59 ns | 17.91 ns | 0.672 ns (4%) | 1.86x | 0 / 0 / 0 |
+| TcpSink_Enqueue_128B (i) | 9.830 ns (2026-06-12, eb15567) | 18.59 ns | 17.91 ns | 0.672 ns (4%) | 1.86x | 0 / 0 / 0 |
 
 ### PropagateBenchmarks
 
@@ -413,7 +437,7 @@ Alloc is B/op, Windows / Linux A1 / Linux A2. `(i)` marks indicative cases.
 
 | Case | Windows (date, sha) | Linux A1 | Linux A2 | A/A spread | Linux/Windows | Alloc Win / A1 / A2 |
 |---|---|---|---|---|---|---|
-| Enqueue_RingPublish | 13.64 ns (2026-06-12, eb15567) | 90.82 ns | 93.62 ns | 2.802 ns (3%) | 6.76x | 0 / 0 / 0 |
+| Enqueue_RingPublish (i) | 13.64 ns (2026-06-12, eb15567) | 90.82 ns | 93.62 ns | 2.802 ns (3%) | 6.76x | 0 / 0 / 0 |
 
 ### Sinks.MmfSinkBenchmarks
 
