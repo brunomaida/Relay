@@ -202,6 +202,12 @@
                 "type": "report",
                 "path": "/docs/reports/2026-12-26-s27-linux-cloud-bench.md",
                 "title": "Linux cloud benchmark reference (S27)"
+              },
+              {
+                "name": "docs-261226-linux-bench-doc-metadata.md",
+                "type": "report",
+                "path": "/changelog.d/docs-261226-linux-bench-doc-metadata.md",
+                "title": "docs/261226-linux-bench-doc-metadata — 2026-12-26"
               }
             ],
             "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair on a Linux cloud VM, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",

@@ -2,7 +2,7 @@
 title: Linux cloud benchmark reference (S27)
 type: report
 solution: Relay
-status: draft
+status: implemented
 created: 2026-12-26
 ---
 
