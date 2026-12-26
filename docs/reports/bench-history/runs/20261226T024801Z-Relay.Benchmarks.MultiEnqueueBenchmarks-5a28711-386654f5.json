@@ -1,0 +1,57 @@
+{
+  "timestamp_utc": "2026-12-26T02:48:01Z",
+  "suite": "Relay.Benchmarks.MultiEnqueueBenchmarks",
+  "tag": "linux-cloud",
+  "env_key": "6db0cb7a",
+  "env": {
+    "cpu": "Intel Xeon Processor 2.10GHz",
+    "cores": 4,
+    "os": "Ubuntu 24.04.5 LTS (Noble Numbat)",
+    "runtime": ".NET 9.0.14 (9.0.1426.11910)",
+    "bdn_version": "0.13.12",
+    "arch": "X64"
+  },
+  "git_sha": "5a28711",
+  "git_dirty": false,
+  "source": "ingest",
+  "confidence": "high",
+  "baseline": false,
+  "records": [
+    {
+      "bench_id": "Relay.Benchmarks.MultiEnqueueBenchmarks.Multi_Enqueue",
+      "suite": "Relay.Benchmarks.MultiEnqueueBenchmarks",
+      "unit": "ns",
+      "mean": 5.550752193343882,
+      "median": 5.491695940494537,
+      "stddev": 0.16886399341375974,
+      "min": 5.398051142692566,
+      "max": 6.030278190970421,
+      "p95": 5.93491997718811,
+      "p99": 5.93491997718811,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    },
+    {
+      "bench_id": "Relay.Benchmarks.MultiEnqueueBenchmarks.Multi2_Enqueue",
+      "suite": "Relay.Benchmarks.MultiEnqueueBenchmarks",
+      "unit": "ns",
+      "mean": 6.138132580062923,
+      "median": 6.071710631251335,
+      "stddev": 0.169213914888484,
+      "min": 5.98645593225956,
+      "max": 6.588033571839333,
+      "p95": 6.464232996106148,
+      "p99": 6.464232996106148,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    }
+  ],
+  "run_id": "386654f55629ffe5",
+  "methodology_version": "1"
+}

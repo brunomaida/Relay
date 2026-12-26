@@ -1,6 +1,6 @@
 # Benchmark History
 
-_generated 2026-12-26T03:30:42Z · env `6db0cb7a` · Intel Xeon Processor 2.10GHz · .NET 9.0.14 (9.0.1426.11910) · 4 cores · BDN 0.13.12_
+_generated 2026-12-26T03:30:49Z · env `6db0cb7a` · Intel Xeon Processor 2.10GHz · .NET 9.0.14 (9.0.1426.11910) · 4 cores · BDN 0.13.12_
 
 _Methodology: `docs/bench-methodology.md` (v2)_
 
@@ -8,6 +8,378 @@ _Methodology: `docs/bench-methodology.md` (v2)_
 > Interactive view: Atlas Bench tab (`http://127.0.0.1:5190/`), reads `bench-history.json`.
 
 ## 2026-12-26
+
+### Relay.Benchmarks.Sinks.UnixSocketSinkBenchmarks — 03:29:42Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.Sinks.UnixSocketSinkBenchmarks.Push_Single(ItemCount: 100000)` | 2.48 ms | 124.65 µs | 2.66 ms | 135.98 KB | ≈ +0.1% |
+| `Relay.Benchmarks.Sinks.UnixSocketSinkBenchmarks.Push_Single(ItemCount: 1000000)` | 32.75 ms | 1.96 ms | 36.23 ms | 136.00 KB | ≈ +3.5% |
+
+### Relay.Benchmarks.Sinks.UdpSinkBenchmarks — 03:27:48Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.Sinks.UdpSinkBenchmarks.Push_Single(ItemCount: 100000)` | 3.02 ms | 56.46 µs | 3.11 ms | 65.71 KB | ▼ -15.3% |
+| `Relay.Benchmarks.Sinks.UdpSinkBenchmarks.Push_Single(ItemCount: 1000000)` | 14.36 ms | 76.20 µs | 14.50 ms | 65.72 KB | ▼ -8.7% |
+
+### Relay.Benchmarks.Sinks.RotatingFileSinkBenchmarks — 03:26:48Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.Sinks.RotatingFileSinkBenchmarks.ShouldRotate_Predicate` | 0.40 ns | 0.04 ns | 0.46 ns | 0 | ≈ -11.7% |
+| `Relay.Benchmarks.Sinks.RotatingFileSinkBenchmarks.ShouldRotate_HotPath` | 72.22 ns | 34.12 ns | 142.10 ns | 0 | ≈ -43.7% |
+
+### Relay.Benchmarks.Sinks.RamPacketSinkBenchmarks — 03:23:38Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.Sinks.RamPacketSinkBenchmarks.Accept_Single(PayloadSize: 64)` | 6.63 ns | 0.14 ns | 6.92 ns | 0 | ≈ +0.5% |
+| `Relay.Benchmarks.Sinks.RamPacketSinkBenchmarks.Accept_Single(PayloadSize: 256)` | 7.61 ns | 0.27 ns | 8.09 ns | 0 | ▲ +16.0% |
+
+### Relay.Benchmarks.Sinks.NamedPipeSinkBenchmarks — 03:22:49Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.Sinks.NamedPipeSinkBenchmarks.Push_Single(ItemCount: 10000)` | 1.14 ms | 20.77 µs | 1.17 ms | 135.43 KB | ▼ -9.4% |
+| `Relay.Benchmarks.Sinks.NamedPipeSinkBenchmarks.Push_Single(ItemCount: 100000)` | 2.47 ms | 95.95 µs | 2.59 ms | 136.86 KB | ≈ +6.6% |
+
+### Relay.Benchmarks.Sinks.MmfSinkBenchmarks — 03:21:54Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.Sinks.MmfSinkBenchmarks.Push_Single(ItemCount: 100000)` | 4.97 ms | 485.06 µs | 6.09 ms | 18.19 KB | ≈ -19.5% |
+| `Relay.Benchmarks.Sinks.MmfSinkBenchmarks.Push_Single(ItemCount: 1000000)` | 11.77 ms | 802.44 µs | 13.21 ms | 18.19 KB | ≈ -23.4% |
+
+### Relay.Benchmarks.Sinks.BatchSinkBenchmarks — 03:21:51Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.Sinks.BatchSinkBenchmarks.Enqueue_RingPublish` | 93.62 ns | 9.86 ns | 111.16 ns | 0 | ≈ +3.1% |
+
+### Relay.Benchmarks.Receivers.UdpReceiverBenchmark — 03:20:20Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.Receivers.UdpReceiverBenchmark.Poll_Empty` | 262.61 ns | 6.32 ns | 268.85 ns | 0 | ▼ -25.5% |
+| `Relay.Benchmarks.Receivers.UdpReceiverBenchmark.Roundtrip_PerFrame` | 2.25 µs | 157.28 ns | 2.43 µs | 72 B | ≈ +9.7% |
+
+### Relay.Benchmarks.PacketSinks.TcpSinkBenchmark — 03:20:06Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.PacketSinks.TcpSinkBenchmark.TcpSink_Enqueue_128B` | 17.91 ns | 0.22 ns | 18.18 ns | 0 | ≈ -3.6% |
+
+### Relay.Benchmarks.PacketSinks.QueueSinkPacketThroughputBenchmarks — 03:19:59Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.PacketSinks.QueueSinkPacketThroughputBenchmarks.Push_Single(ItemCount: 100000)` | 4.90 ms | 170.50 µs | 5.08 ms | 65.08 KB | ≈ +5.4% |
+| `Relay.Benchmarks.PacketSinks.QueueSinkPacketThroughputBenchmarks.Push_Single_SlowBackend(ItemCount: 100000)` | 3.62 ms | 28.55 µs | 3.66 ms | 65.08 KB | ▲ +13.0% |
+| `Relay.Benchmarks.PacketSinks.QueueSinkPacketThroughputBenchmarks.Push_Single(ItemCount: 1000000)` | 47.40 ms | 982.35 µs | 49.16 ms | 65.13 KB | ≈ +6.1% |
+| `Relay.Benchmarks.PacketSinks.QueueSinkPacketThroughputBenchmarks.Push_Single_SlowBackend(ItemCount: 1000000)` | 13.14 ms | 356.39 µs | 13.79 ms | 65.08 KB | ≈ -2.7% |
+
+### Relay.Benchmarks.PacketSinks.PropagatePacketBenchmarks — 03:18:15Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.PacketSinks.PropagatePacketBenchmarks.Depth1_Healthy_Default` | 0.35 ns | 0.00 ns | 0.36 ns | 0 | ≈ +9.3% |
+| `Relay.Benchmarks.PacketSinks.PropagatePacketBenchmarks.Depth1_Healthy_Propagate_NoNext` | 0.33 ns | 0.01 ns | 0.35 ns | 0 | ≈ -7.6% |
+| `Relay.Benchmarks.PacketSinks.PropagatePacketBenchmarks.Depth2_Propagate_Fork` | 6.38 ns | 0.06 ns | 6.47 ns | 0 | ▼ -26.4% |
+| `Relay.Benchmarks.PacketSinks.PropagatePacketBenchmarks.Depth2_Fork_Wrapped` | 6.71 ns | 0.02 ns | 6.75 ns | 0 | ≈ -3.3% |
+
+### Relay.Benchmarks.PacketSinks.MultiPacketIsHealthyBenchmarks — 03:16:22Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.PacketSinks.MultiPacketIsHealthyBenchmarks.Multi_Packet_IsHealthy` | 1.05 ns | 0.00 ns | 1.05 ns | 0 | ≈ -7.5% |
+
+### Relay.Benchmarks.PacketSinks.MultiPacketEnqueueBenchmarks — 03:15:40Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.PacketSinks.MultiPacketEnqueueBenchmarks.Multi_Packet_Enqueue` | 5.30 ns | 0.23 ns | 5.77 ns | 0 | ≈ -0.5% |
+| `Relay.Benchmarks.PacketSinks.MultiPacketEnqueueBenchmarks.Multi2_Packet_Enqueue` | 6.99 ns | 0.03 ns | 7.03 ns | 0 | ≈ -5.5% |
+
+### Relay.Benchmarks.PacketSinks.MpscPacketQueueSinkThroughputBenchmarks — 03:14:51Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.PacketSinks.MpscPacketQueueSinkThroughputBenchmarks.Push_Single(ItemCount: 100000)` | 5.79 ms | 623.25 µs | 6.80 ms | 64.98 KB | ≈ +21.3% |
+| `Relay.Benchmarks.PacketSinks.MpscPacketQueueSinkThroughputBenchmarks.Push_Single_SlowBackend(ItemCount: 100000)` | 3.71 ms | 73.01 µs | 3.82 ms | 64.98 KB | ▲ +8.7% |
+| `Relay.Benchmarks.PacketSinks.MpscPacketQueueSinkThroughputBenchmarks.Push_Single(ItemCount: 1000000)` | 58.82 ms | 9.35 ms | 75.09 ms | 65.01 KB | ≈ +13.0% |
+| `Relay.Benchmarks.PacketSinks.MpscPacketQueueSinkThroughputBenchmarks.Push_Single_SlowBackend(ItemCount: 1000000)` | 13.02 ms | 350.97 µs | 13.69 ms | 64.98 KB | ≈ -4.9% |
+
+### Relay.Benchmarks.PacketSinks.FilterPacketSinkBenchmarks — 03:10:30Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.PacketSinks.FilterPacketSinkBenchmarks.Filter_Packet_Pass` | 2.51 ns | 0.10 ns | 2.70 ns | 0 | ▼ -35.8% |
+| `Relay.Benchmarks.PacketSinks.FilterPacketSinkBenchmarks.Filter_Packet_Reject` | 0.39 ns | 0.03 ns | 0.45 ns | 0 | ≈ -33.0% |
+
+### Relay.Benchmarks.PacketSinks.FileSinkBenchmark — 03:09:20Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.PacketSinks.FileSinkBenchmark.FileSink_Enqueue_128B` | 28.39 ns | 1.69 ns | 30.37 ns | 0 | ≈ +4.5% |
+
+### Relay.Benchmarks.PacketSinks.ChainBenchmark — 03:09:14Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.PacketSinks.ChainBenchmark.TcpSink_NoPropagation` | 48.87 ns | 2.26 ns | 51.15 ns | 0 | ≈ -1.1% |
+| `Relay.Benchmarks.PacketSinks.ChainBenchmark.FanOut_2Sinks` | 65.37 ns | 3.20 ns | 68.15 ns | 0 | ≈ +8.6% |
+| `Relay.Benchmarks.PacketSinks.ChainBenchmark.SerializeSink_Overhead` | 83.38 ns | 25.62 ns | 103.77 ns | 0 | ≈ +38.6% |
+
+### Relay.Benchmarks.Internal.QueueSinkLatencyBenchmark — 03:08:26Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.Internal.QueueSinkLatencyBenchmark.Measure_P999_Latency_Ns(Scenario: Default)` | 203.11 ms | 452.06 µs | 203.54 ms | 17.65 KB | ≈ +0.8% |
+| `Relay.Benchmarks.Internal.QueueSinkLatencyBenchmark.Measure_P999_Latency_Ns(Scenario: NormalPriority)` | 201.97 ms | 777.31 µs | 202.53 ms | 17.65 KB | ≈ -0.9% |
+| `Relay.Benchmarks.Internal.QueueSinkLatencyBenchmark.Measure_P999_Latency_Ns(Scenario: NormalPinned)` | 204.88 ms | 1.38 ms | 206.45 ms | 29.70 KB | ≈ +0.4% |
+
+### Relay.Benchmarks.Baselines.TypedSinkBaselineBenchmark — 03:08:20Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.Baselines.TypedSinkBaselineBenchmark.TcpSinkTyped_Enqueue` | 0.94 ns | 0.09 ns | 1.11 ns | 0 | ≈ +29.2% |
+
+### Relay.Benchmarks.RingBufferBenchmarks — 03:07:47Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.RingBufferBenchmarks.TryConsume_Empty(Capacity: 64)` | 0.30 ns | 0.02 ns | 0.32 ns | 0 | ≈ -15.2% |
+| `Relay.Benchmarks.RingBufferBenchmarks.RoundTrip(Capacity: 64)` | 1.30 ns | 0.01 ns | 1.31 ns | 0 | ≈ -3.4% |
+| `Relay.Benchmarks.RingBufferBenchmarks.TryPublish_Full(Capacity: 64)` | 0.31 ns | 0.01 ns | 0.33 ns | 0 | ≈ -12.3% |
+| `Relay.Benchmarks.RingBufferBenchmarks.RoundTrip_Batch32(Capacity: 64)` | 55.63 ns | 1.43 ns | 57.97 ns | 0 | ≈ -3.3% |
+| `Relay.Benchmarks.RingBufferBenchmarks.TryConsume_Empty(Capacity: 1024)` | 0.46 ns | 0.16 ns | 0.79 ns | 0 | ≈ +30.8% |
+| `Relay.Benchmarks.RingBufferBenchmarks.RoundTrip(Capacity: 1024)` | 1.79 ns | 0.01 ns | 1.81 ns | 0 | ≈ -23.4% |
+| `Relay.Benchmarks.RingBufferBenchmarks.TryPublish_Full(Capacity: 1024)` | 0.37 ns | 0.03 ns | 0.44 ns | 0 | ≈ +5.6% |
+| `Relay.Benchmarks.RingBufferBenchmarks.RoundTrip_Batch32(Capacity: 1024)` | 75.89 ns | 0.26 ns | 76.26 ns | 0 | ≈ +1.2% |
+| `Relay.Benchmarks.RingBufferBenchmarks.TryConsume_Empty(Capacity: 65536)` | 0.02 ns | 0.01 ns | 0.03 ns | 0 | ≈ +1231.9% |
+| `Relay.Benchmarks.RingBufferBenchmarks.RoundTrip(Capacity: 65536)` | 1.50 ns | 0.12 ns | 1.75 ns | 0 | ≈ -19.6% |
+| `Relay.Benchmarks.RingBufferBenchmarks.TryPublish_Full(Capacity: 65536)` | 0.36 ns | 0.03 ns | 0.40 ns | 0 | ≈ +5.6% |
+| `Relay.Benchmarks.RingBufferBenchmarks.RoundTrip_Batch32(Capacity: 65536)` | 112.99 ns | 1.95 ns | 116.16 ns | 0 | ≈ -0.3% |
+
+### Relay.Benchmarks.QueuePipeThroughputBenchmarks — 03:00:13Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.Push_Single(ItemCount: 100000)` | 1.18 ms | 18.51 µs | 1.21 ms | 16.93 KB | ≈ -0.1% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.Push_Batch32(ItemCount: 100000)` | 1.18 ms | 47.58 µs | 1.28 ms | 16.93 KB | ≈ +1.7% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.Push_Single_SlowBackend(ItemCount: 100000)` | 139.76 ms | 843.80 µs | 141.15 ms | 17.10 KB | ▲ +48.4% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.Push_Batch32_SlowBackend(ItemCount: 100000)` | 96.01 ms | 2.75 ms | 100.57 ms | 17.04 KB | ▼ -30.8% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.MpscPush_Single(ItemCount: 100000)` | 2.89 ms | 182.91 µs | 3.16 ms | 16.83 KB | ▼ -17.4% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.MpscPush_Single_SlowBackend(ItemCount: 100000)` | 143.81 ms | 2.12 ms | 147.80 ms | 17.00 KB | ≈ +0.7% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.Push_Single(ItemCount: 1000000)` | 5.92 ms | 54.62 µs | 6.00 ms | 16.93 KB | ▼ -6.6% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.Push_Batch32(ItemCount: 1000000)` | 3.50 ms | 70.81 µs | 3.62 ms | 16.93 KB | ≈ +0.8% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.Push_Single_SlowBackend(ItemCount: 1000000)` | 98.52 ms | 1.71 ms | 100.96 ms | 17.04 KB | ▼ -30.8% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.Push_Batch32_SlowBackend(ItemCount: 1000000)` | 94.87 ms | 397.84 µs | 95.47 ms | 17.04 KB | ▼ -32.0% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.MpscPush_Single(ItemCount: 1000000)` | 31.24 ms | 2.37 ms | 35.53 ms | 16.84 KB | ▲ +20.3% |
+| `Relay.Benchmarks.QueuePipeThroughputBenchmarks.MpscPush_Single_SlowBackend(ItemCount: 1000000)` | 130.24 ms | 26.73 ms | 175.41 ms | 17.00 KB | ≈ +30.7% |
+
+### Relay.Benchmarks.PropagateBenchmarks — 02:52:53Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.PropagateBenchmarks.Depth1_Healthy_Default` | 0.48 ns | 0.16 ns | 0.98 ns | 0 | ≈ +21.5% |
+| `Relay.Benchmarks.PropagateBenchmarks.Depth1_Healthy_Propagate_NoNext` | 0.40 ns | 0.01 ns | 0.42 ns | 0 | ≈ +2.0% |
+| `Relay.Benchmarks.PropagateBenchmarks.Depth2_Propagate_Fork` | 3.86 ns | 0.03 ns | 3.91 ns | 0 | ▼ -22.2% |
+| `Relay.Benchmarks.PropagateBenchmarks.Depth2_Fork_Wrapped` | 5.25 ns | 0.01 ns | 5.27 ns | 0 | ▼ -23.2% |
+
+### Relay.Benchmarks.MultiIsHealthyBenchmarks — 02:49:34Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.MultiIsHealthyBenchmarks.Multi_IsHealthy` | 1.15 ns | 0.05 ns | 1.21 ns | 0 | ≈ +8.5% |
+| `Relay.Benchmarks.MultiIsHealthyBenchmarks.Multi2_IsHealthy` | 0.75 ns | 0.04 ns | 0.83 ns | 0 | ≈ +4.0% |
+
+### Relay.Benchmarks.MultiEnqueueBenchmarks — 02:48:01Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.MultiEnqueueBenchmarks.Multi_Enqueue` | 5.55 ns | 0.17 ns | 5.93 ns | 0 | ≈ +3.0% |
+| `Relay.Benchmarks.MultiEnqueueBenchmarks.Multi2_Enqueue` | 6.14 ns | 0.17 ns | 6.46 ns | 0 | ≈ +2.7% |
+
+### Relay.Benchmarks.MpscSlotLayoutBenchmarks — 02:46:45Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.StrideLayout_Throughput(ProducerCount: 1, Capacity: 1024)` | 748.45 ms | 150.42 ms | 967.42 ms | 760 B | ≈ +0.0% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.LegacySlotLayout_Throughput(ProducerCount: 1, Capacity: 1024)` | 793.87 ms | 153.71 ms | 984.86 ms | 760 B | ≈ +1.8% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.StrideLayout_Throughput(ProducerCount: 1, Capacity: 65536)` | 67.07 ms | 10.28 ms | 86.38 ms | 760 B | ≈ -9.5% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.LegacySlotLayout_Throughput(ProducerCount: 1, Capacity: 65536)` | 59.12 ms | 8.48 ms | 74.96 ms | 760 B | ≈ -3.7% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.StrideLayout_Throughput(ProducerCount: 2, Capacity: 1024)` | 1.081 s | 233.56 ms | 1.467 s | 760 B | ≈ -14.1% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.LegacySlotLayout_Throughput(ProducerCount: 2, Capacity: 1024)` | 1.195 s | 260.40 ms | 1.593 s | 760 B | ≈ -18.5% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.StrideLayout_Throughput(ProducerCount: 2, Capacity: 65536)` | 176.65 ms | 13.13 ms | 205.74 ms | 760 B | ≈ -18.3% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.LegacySlotLayout_Throughput(ProducerCount: 2, Capacity: 65536)` | 220.70 ms | 25.29 ms | 269.22 ms | 760 B | ≈ +6.7% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.StrideLayout_Throughput(ProducerCount: 4, Capacity: 1024)` | 1.196 s | 248.99 ms | 1.655 s | 760 B | ≈ -28.2% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.LegacySlotLayout_Throughput(ProducerCount: 4, Capacity: 1024)` | 1.518 s | 237.87 ms | 1.908 s | 760 B | ≈ -10.5% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.StrideLayout_Throughput(ProducerCount: 4, Capacity: 65536)` | 481.38 ms | 70.05 ms | 611.84 ms | 760 B | ▼ -30.2% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.LegacySlotLayout_Throughput(ProducerCount: 4, Capacity: 65536)` | 621.84 ms | 57.26 ms | 713.04 ms | 760 B | ≈ +6.9% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.StrideLayout_Throughput(ProducerCount: 8, Capacity: 1024)` | 1.837 s | 322.91 ms | 2.387 s | 760 B | ≈ -18.2% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.LegacySlotLayout_Throughput(ProducerCount: 8, Capacity: 1024)` | 2.345 s | 192.95 ms | 2.662 s | 760 B | ≈ +2.4% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.StrideLayout_Throughput(ProducerCount: 8, Capacity: 65536)` | 1.214 s | 155.46 ms | 1.468 s | 760 B | ▼ -26.2% |
+| `Relay.Benchmarks.MpscSlotLayoutBenchmarks.LegacySlotLayout_Throughput(ProducerCount: 8, Capacity: 65536)` | 1.416 s | 66.69 ms | 1.525 s | 760 B | ≈ -3.3% |
+
+### Relay.Benchmarks.MpscContentionBenchmarks — 02:18:34Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.MpscContentionBenchmarks.Mpsc_Throughput_TotalItems(ProducerCount: 1)` | 73.49 ms | 9.34 ms | 90.08 ms | 760 B | ≈ +10.7% |
+| `Relay.Benchmarks.MpscContentionBenchmarks.Mpsc_Throughput_TotalItems(ProducerCount: 2)` | 236.28 ms | 31.52 ms | 295.06 ms | 760 B | ≈ +33.8% |
+| `Relay.Benchmarks.MpscContentionBenchmarks.Mpsc_Throughput_TotalItems(ProducerCount: 4)` | 637.98 ms | 77.79 ms | 765.32 ms | 760 B | ≈ +21.4% |
+| `Relay.Benchmarks.MpscContentionBenchmarks.Mpsc_Throughput_TotalItems(ProducerCount: 8)` | 1.629 s | 93.28 ms | 1.761 s | 424 B | ≈ +14.5% |
+
+### Relay.Benchmarks.MpscByteRingBufferBenchmarks — 02:13:30Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 64, PayloadSize: 8)` | 5.10 ns | 0.09 ns | 5.30 ns | 0 | ≈ +0.8% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 64, PayloadSize: 8)` | 11.68 ns | 0.07 ns | 11.80 ns | 0 | ≈ +0.2% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 64, PayloadSize: 8)` | 1.19 ns | 0.02 ns | 1.21 ns | 0 | ≈ +2.3% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 64, PayloadSize: 8)` | 0.35 ns | 0.00 ns | 0.35 ns | 0 | ≈ -0.9% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 64, PayloadSize: 64)` | 1.13 ns | 0.01 ns | 1.14 ns | 0 | ≈ +0.2% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 64, PayloadSize: 64)` | 2.41 ns | 0.02 ns | 2.43 ns | 0 | ≈ +1.1% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 64, PayloadSize: 64)` | 1.05 ns | 0.00 ns | 1.05 ns | 0 | ≈ -0.5% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 64, PayloadSize: 64)` | 0.35 ns | 0.00 ns | 0.35 ns | 0 | ≈ +0.7% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 64, PayloadSize: 256)` | 1.12 ns | 0.01 ns | 1.12 ns | 0 | ≈ +30.0% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 64, PayloadSize: 256)` | 2.42 ns | 0.02 ns | 2.44 ns | 0 | ≈ -24.9% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 64, PayloadSize: 256)` | 1.06 ns | 0.01 ns | 1.07 ns | 0 | ≈ +0.2% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 64, PayloadSize: 256)` | 0.32 ns | 0.00 ns | 0.33 ns | 0 | ≈ -12.3% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 64, PayloadSize: 1024)` | 1.13 ns | 0.01 ns | 1.15 ns | 0 | ≈ +0.0% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 64, PayloadSize: 1024)` | 2.39 ns | 0.02 ns | 2.44 ns | 0 | ≈ -1.7% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 64, PayloadSize: 1024)` | 1.06 ns | 0.00 ns | 1.06 ns | 0 | ≈ +0.2% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 64, PayloadSize: 1024)` | 0.36 ns | 0.00 ns | 0.36 ns | 0 | ≈ +6.7% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 1024, PayloadSize: 8)` | 5.09 ns | 0.02 ns | 5.12 ns | 0 | ≈ +2.0% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 1024, PayloadSize: 8)` | 11.57 ns | 0.06 ns | 11.65 ns | 0 | ≈ +2.4% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 1024, PayloadSize: 8)` | 1.19 ns | 0.02 ns | 1.21 ns | 0 | ≈ -7.4% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 1024, PayloadSize: 8)` | 0.35 ns | 0.00 ns | 0.36 ns | 0 | ≈ -4.0% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 1024, PayloadSize: 64)` | 14.10 ns | 0.01 ns | 14.12 ns | 0 | ▲ +149.8% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 1024, PayloadSize: 64)` | 11.60 ns | 0.03 ns | 11.64 ns | 0 | ≈ -0.1% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 1024, PayloadSize: 64)` | 1.22 ns | 0.02 ns | 1.24 ns | 0 | ≈ +8.9% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 1024, PayloadSize: 64)` | 0.36 ns | 0.00 ns | 0.36 ns | 0 | ≈ +9.0% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 1024, PayloadSize: 256)` | 7.38 ns | 0.01 ns | 7.39 ns | 0 | ≈ +0.1% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 1024, PayloadSize: 256)` | 13.72 ns | 0.02 ns | 13.74 ns | 0 | ≈ +4.5% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 1024, PayloadSize: 256)` | 1.17 ns | 0.03 ns | 1.21 ns | 0 | ≈ -3.1% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 1024, PayloadSize: 256)` | 0.35 ns | 0.00 ns | 0.36 ns | 0 | ≈ +6.6% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 1024, PayloadSize: 1024)` | 1.17 ns | 0.01 ns | 1.19 ns | 0 | ≈ +1.7% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 1024, PayloadSize: 1024)` | 2.38 ns | 0.01 ns | 2.39 ns | 0 | ≈ +0.4% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 1024, PayloadSize: 1024)` | 1.06 ns | 0.00 ns | 1.06 ns | 0 | ≈ +1.8% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 1024, PayloadSize: 1024)` | 0.36 ns | 0.01 ns | 0.37 ns | 0 | ≈ +2.3% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 65536, PayloadSize: 8)` | 4.92 ns | 0.15 ns | 5.25 ns | 0 | ≈ +3.5% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 65536, PayloadSize: 8)` | 11.35 ns | 0.02 ns | 11.39 ns | 0 | ≈ +2.4% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 65536, PayloadSize: 8)` | 1.57 ns | 0.07 ns | 1.68 ns | 0 | ≈ +4.6% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 65536, PayloadSize: 8)` | 0.37 ns | 0.02 ns | 0.40 ns | 0 | ≈ -2.0% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 65536, PayloadSize: 64)` | 5.92 ns | 0.02 ns | 5.95 ns | 0 | ≈ +1.8% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 65536, PayloadSize: 64)` | 12.25 ns | 0.02 ns | 12.29 ns | 0 | ≈ +1.3% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 65536, PayloadSize: 64)` | 1.55 ns | 0.04 ns | 1.60 ns | 0 | ≈ -2.4% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 65536, PayloadSize: 64)` | 0.35 ns | 0.01 ns | 0.36 ns | 0 | ≈ -1.3% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 65536, PayloadSize: 256)` | 9.38 ns | 0.02 ns | 9.41 ns | 0 | ≈ -1.1% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 65536, PayloadSize: 256)` | 14.27 ns | 0.03 ns | 14.29 ns | 0 | ≈ +4.4% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 65536, PayloadSize: 256)` | 1.22 ns | 0.02 ns | 1.25 ns | 0 | ≈ +6.0% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 65536, PayloadSize: 256)` | 0.34 ns | 0.01 ns | 0.35 ns | 0 | ≈ -8.5% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Spsc_RoundTrip(Capacity: 65536, PayloadSize: 1024)` | 25.03 ns | 0.04 ns | 25.09 ns | 0 | ≈ -0.1% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_RoundTrip_NoContention(Capacity: 65536, PayloadSize: 1024)` | 32.98 ns | 0.05 ns | 33.06 ns | 0 | ≈ -2.3% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPublish_Full(Capacity: 65536, PayloadSize: 1024)` | 1.23 ns | 0.02 ns | 1.25 ns | 0 | ≈ -1.4% |
+| `Relay.Benchmarks.MpscByteRingBufferBenchmarks.Mpsc_TryPeek_Empty(Capacity: 65536, PayloadSize: 1024)` | 0.35 ns | 0.00 ns | 0.35 ns | 0 | ≈ +3.8% |
+
+### Relay.Benchmarks.MpscByteContentionBenchmarks — 01:51:17Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.MpscByteContentionBenchmarks.Mpsc_Byte_Throughput_TotalItems(ProducerCount: 1)` | 459.34 ms | 195.15 ms | 753.22 ms | 760 B | ≈ -3.8% |
+| `Relay.Benchmarks.MpscByteContentionBenchmarks.Mpsc_Byte_Throughput_TotalItems(ProducerCount: 2)` | 941.15 ms | 253.45 ms | 1.319 s | 760 B | ≈ +1.3% |
+| `Relay.Benchmarks.MpscByteContentionBenchmarks.Mpsc_Byte_Throughput_TotalItems(ProducerCount: 4)` | 913.39 ms | 278.95 ms | 1.430 s | 760 B | ≈ +1.6% |
+| `Relay.Benchmarks.MpscByteContentionBenchmarks.Mpsc_Byte_Throughput_TotalItems(ProducerCount: 8)` | 1.111 s | 201.53 ms | 1.429 s | 760 B | ≈ +7.1% |
+
+### Relay.Benchmarks.MpscBenchmarks — 01:44:35Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.MpscBenchmarks.Spsc_TryPublish_Baseline(Capacity: 64)` | 1.31 ns | 0.00 ns | 1.31 ns | 0 | ▼ -53.0% |
+| `Relay.Benchmarks.MpscBenchmarks.Mpsc_TryPublish_NoContention(Capacity: 64)` | 11.48 ns | 0.02 ns | 11.50 ns | 0 | ▲ +11.8% |
+| `Relay.Benchmarks.MpscBenchmarks.Mpsc_TryPublish_Full(Capacity: 64)` | 0.35 ns | 0.00 ns | 0.36 ns | 0 | ≈ -1.0% |
+| `Relay.Benchmarks.MpscBenchmarks.Mpsc_TryConsume_Empty(Capacity: 64)` | 0.35 ns | 0.00 ns | 0.35 ns | 0 | ≈ -1.3% |
+| `Relay.Benchmarks.MpscBenchmarks.Spsc_TryPublish_Baseline(Capacity: 1024)` | 1.74 ns | 0.00 ns | 1.74 ns | 0 | ≈ +10.9% |
+| `Relay.Benchmarks.MpscBenchmarks.Mpsc_TryPublish_NoContention(Capacity: 1024)` | 11.12 ns | 0.05 ns | 11.17 ns | 0 | ≈ +1.0% |
+| `Relay.Benchmarks.MpscBenchmarks.Mpsc_TryPublish_Full(Capacity: 1024)` | 0.35 ns | 0.01 ns | 0.37 ns | 0 | ≈ -7.4% |
+| `Relay.Benchmarks.MpscBenchmarks.Mpsc_TryConsume_Empty(Capacity: 1024)` | 0.36 ns | 0.00 ns | 0.36 ns | 0 | ≈ +0.3% |
+| `Relay.Benchmarks.MpscBenchmarks.Spsc_TryPublish_Baseline(Capacity: 65536)` | 1.86 ns | 0.01 ns | 1.88 ns | 0 | ≈ +0.2% |
+| `Relay.Benchmarks.MpscBenchmarks.Mpsc_TryPublish_NoContention(Capacity: 65536)` | 11.69 ns | 0.01 ns | 11.70 ns | 0 | ≈ +1.8% |
+| `Relay.Benchmarks.MpscBenchmarks.Mpsc_TryPublish_Full(Capacity: 65536)` | 0.35 ns | 0.00 ns | 0.35 ns | 0 | ≈ +0.6% |
+| `Relay.Benchmarks.MpscBenchmarks.Mpsc_TryConsume_Empty(Capacity: 65536)` | 0.00 ns | 0.00 ns | 0.00 ns | 0 | ≈ -76.8% |
+
+### Relay.Benchmarks.FilterSinkBenchmarks — 01:38:13Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.FilterSinkBenchmarks.Filter_Pass` | 3.87 ns | 0.01 ns | 3.87 ns | 0 | ≈ -16.2% |
+| `Relay.Benchmarks.FilterSinkBenchmarks.Filter_Reject` | 0.72 ns | 0.00 ns | 0.72 ns | 0 | ≈ -1.6% |
+
+### Relay.Benchmarks.EnqueueBenchmarks — 01:36:57Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.EnqueueBenchmarks.Depth1_Healthy` | 0.02 ns | 0.05 ns | 0.11 ns | 0 | ≈ +0.0% |
+| `Relay.Benchmarks.EnqueueBenchmarks.Depth2_AcceptReject` | 2.87 ns | 0.00 ns | 2.87 ns | 0 | ▲ +157.1% |
+| `Relay.Benchmarks.EnqueueBenchmarks.Depth2_HeadUnhealthy` | 1.11 ns | 0.01 ns | 1.13 ns | 0 | ≈ -0.0% |
+| `Relay.Benchmarks.EnqueueBenchmarks.Depth3_AllUnhealthy` | 3.12 ns | 0.02 ns | 3.14 ns | 0 | ≈ -0.7% |
+
+### Relay.Benchmarks.ByteRingBufferBenchmarks — 01:34:32Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 64, PayloadSize: 8)` | 0.40 ns | 0.04 ns | 0.45 ns | 0 | ≈ +240.1% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 64, PayloadSize: 8)` | 5.29 ns | 0.27 ns | 5.80 ns | 0 | ≈ +4.1% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 64, PayloadSize: 8)` | 1.51 ns | 0.07 ns | 1.62 ns | 0 | ≈ +8.4% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 64, PayloadSize: 64)` | 0.37 ns | 0.07 ns | 0.47 ns | 0 | ≈ +7.2% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 64, PayloadSize: 64)` | 1.09 ns | 0.01 ns | 1.10 ns | 0 | ≈ -2.4% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 64, PayloadSize: 64)` | 1.09 ns | 0.02 ns | 1.11 ns | 0 | ≈ +4.7% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 64, PayloadSize: 256)` | 0.35 ns | 0.01 ns | 0.37 ns | 0 | ≈ -0.4% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 64, PayloadSize: 256)` | 1.09 ns | 0.01 ns | 1.10 ns | 0 | ≈ +0.8% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 64, PayloadSize: 256)` | 1.05 ns | 0.01 ns | 1.06 ns | 0 | ≈ -0.9% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 64, PayloadSize: 1024)` | 0.35 ns | 0.00 ns | 0.35 ns | 0 | ≈ -1.4% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 64, PayloadSize: 1024)` | 1.09 ns | 0.01 ns | 1.11 ns | 0 | ≈ +1.0% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 64, PayloadSize: 1024)` | 1.06 ns | 0.00 ns | 1.06 ns | 0 | ≈ +2.3% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 1024, PayloadSize: 8)` | 0.35 ns | 0.01 ns | 0.36 ns | 0 | ≈ -2.8% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 1024, PayloadSize: 8)` | 5.04 ns | 0.02 ns | 5.06 ns | 0 | ≈ +0.4% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 1024, PayloadSize: 8)` | 1.42 ns | 0.00 ns | 1.42 ns | 0 | ≈ +0.9% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 1024, PayloadSize: 64)` | 0.36 ns | 0.00 ns | 0.36 ns | 0 | ≈ +2.5% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 1024, PayloadSize: 64)` | 5.47 ns | 0.01 ns | 5.48 ns | 0 | ≈ -0.3% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 1024, PayloadSize: 64)` | 1.44 ns | 0.02 ns | 1.47 ns | 0 | ≈ +4.0% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 1024, PayloadSize: 256)` | 0.35 ns | 0.00 ns | 0.36 ns | 0 | ≈ +1.6% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 1024, PayloadSize: 256)` | 8.35 ns | 0.02 ns | 8.37 ns | 0 | ≈ -0.1% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 1024, PayloadSize: 256)` | 1.41 ns | 0.01 ns | 1.43 ns | 0 | ≈ +1.5% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 1024, PayloadSize: 1024)` | 0.35 ns | 0.00 ns | 0.36 ns | 0 | ≈ -0.1% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 1024, PayloadSize: 1024)` | 1.11 ns | 0.03 ns | 1.15 ns | 0 | ≈ -3.2% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 1024, PayloadSize: 1024)` | 1.09 ns | 0.04 ns | 1.17 ns | 0 | ≈ -0.6% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 65536, PayloadSize: 8)` | 0.38 ns | 0.01 ns | 0.40 ns | 0 | ≈ +7.9% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 65536, PayloadSize: 8)` | 4.85 ns | 0.00 ns | 4.86 ns | 0 | ≈ +0.1% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 65536, PayloadSize: 8)` | 1.39 ns | 0.00 ns | 1.40 ns | 0 | ≈ +0.0% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 65536, PayloadSize: 64)` | 0.33 ns | 0.00 ns | 0.33 ns | 0 | ≈ -7.9% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 65536, PayloadSize: 64)` | 5.75 ns | 0.03 ns | 5.80 ns | 0 | ≈ +3.8% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 65536, PayloadSize: 64)` | 1.41 ns | 0.03 ns | 1.46 ns | 0 | ≈ -0.1% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 65536, PayloadSize: 256)` | 0.35 ns | 0.01 ns | 0.37 ns | 0 | ≈ +2.7% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 65536, PayloadSize: 256)` | 9.19 ns | 0.02 ns | 9.22 ns | 0 | ≈ -4.8% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 65536, PayloadSize: 256)` | 1.40 ns | 0.01 ns | 1.41 ns | 0 | ≈ -1.1% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPeek_Empty(Capacity: 65536, PayloadSize: 1024)` | 0.35 ns | 0.01 ns | 0.36 ns | 0 | ≈ +4.9% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.RoundTrip(Capacity: 65536, PayloadSize: 1024)` | 25.17 ns | 0.12 ns | 25.38 ns | 0 | ≈ +0.3% |
+| `Relay.Benchmarks.ByteRingBufferBenchmarks.TryPublish_Full(Capacity: 65536, PayloadSize: 1024)` | 1.40 ns | 0.01 ns | 1.41 ns | 0 | ≈ +0.5% |
+
+### Relay.Benchmarks.ByteEnqueueBenchmarks — 01:15:39Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
+
+| benchId | Mean | StdDev | P99 | Alloc B/op | Δ vs prior |
+|---|---|---|---|---|---|
+| `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth1_Byte_Healthy` | 0.34 ns | 0.00 ns | 0.35 ns | 0 | ≈ -9.0% |
+| `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth2_Byte_AcceptReject` | 3.20 ns | 0.01 ns | 3.22 ns | 0 | ▼ -49.5% |
+| `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth2_Byte_HeadUnhealthy` | 4.36 ns | 0.03 ns | 4.42 ns | 0 | ≈ +3.0% |
+| `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth3_Byte_AllUnhealthy` | 4.98 ns | 0.01 ns | 4.99 ns | 0 | ≈ +0.1% |
+| `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth1_Byte_TryEnqueue_Healthy` | 0.81 ns | 0.04 ns | 0.87 ns | 0 | ≈ +13.3% |
+| `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth1_Byte_TryEnqueue_Reject` | 0.33 ns | 0.04 ns | 0.38 ns | 0 | ≈ -10.6% |
+| `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth1_Byte_Drop_NextNull_Unhealthy` | 6.23 ns | 0.01 ns | 6.25 ns | 0 | ≈ -0.1% |
+| `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth1_Byte_Drop_NextNull_Reject` | 6.47 ns | 0.18 ns | 6.74 ns | 0 | ≈ +3.5% |
 
 ### Relay.Benchmarks.Sinks.UnixSocketSinkBenchmarks — 01:11:20Z  ·  _linux-cloud · env 6db0cb7a · 5a28711_
 
