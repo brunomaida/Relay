@@ -9,7 +9,7 @@ created: 2026-12-26
 # Linux cloud benchmark reference (S27)
 
 Second reference beside the Windows history, tag `linux-cloud`, not gated.
-Rules: [methodology](../bench-methodology.md). Numbers: [bench history](bench-history/bench-history.md).
+Rules: [methodology](../bench-methodology.md). Numbers: [bench history](bench-history/bench-history.md). Plan: [S27](../superpowers/plans/2026-12-25-s27-linux-cloud-bench.md).
 
 ## Setup
 
