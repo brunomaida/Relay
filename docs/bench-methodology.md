@@ -65,9 +65,12 @@ calibration.
 ## Linux cloud reference
 
 Second reference, tag `linux-cloud`: a 4 vCPU cloud VM, same .NET patch (9.0.14) as the Windows history.
+The CPU differs between sessions: each report states its own `lscpu`. The S27 session ran on a KVM guest,
+`Intel Xeon Processor @ 2.10GHz`, family 6 model 207, 1 thread per core, AVX-512.
 Each session runs the same binary twice (A1, A2); the A/A spread is the noise of that host. The tag is not gated.
 
 - Allocation is comparable with Windows. Absolute ns is not: CPU, ISA and OS differ.
+- Never ingest a gated tag (`micro` or any other) on the cloud host.
 - The CPU name is masked, so two hosts can share one `env_key`. Trust deltas only inside one session.
 - One suite at a time, nothing else running on the VM. Contention and multi-thread throughput suites are indicative only on 4 vCPU.
 - Named memory maps are Windows-only: `SharedMemorySinkBenchmarks` and `SharedMemorySpscReceiverBenchmark` do not run.
@@ -85,7 +88,7 @@ and the ```json fence intact.
   "version": 2,
   "defaults": { "regressionPct": 0.05, "noiseSigma": 2.0, "noiseFloorNs": 10, "gateMaxRegression": 0.05, "gated": true },
   "perTag": {
-    "linux-cloud": {"gated": false, "run": "dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj -- --filter \"*\" --exporters json"},
+    "linux-cloud": {"gated": false, "gateBenchIds": [], "noiseFloorNs": 1, "run": "dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj -- --filter \"*\" --exporters json"},
     "micro": { "run": "dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj -- --filter \"*\"" }
   }
 }
