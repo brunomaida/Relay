@@ -69,8 +69,8 @@ The CPU differs between sessions: each report states its own `lscpu`. The S27 se
 `Intel Xeon Processor @ 2.10GHz`, family 6 model 207, 1 thread per core, AVX-512.
 Each session runs the same binary twice (A1, A2); the A/A spread is the noise of that host. The tag is not gated.
 
-- Allocation of single-operation cases is comparable with Windows, and so is a change from 0 to non-zero. Threaded cases vary in fixed steps
-  even on one host, see the [S27 report](reports/2026-12-26-s27-linux-cloud-bench.md). Absolute ns is not: CPU, ISA and OS differ.
+- Allocation of single-operation cases is comparable with Windows, and so is a change from 0 to non-zero. Threaded cases vary between
+  two rounds of one binary (1 B to 12 KB in S27); only the one-op-per-iteration contention suites move in 336 B steps, see the [S27 report](reports/2026-12-26-s27-linux-cloud-bench.md). Absolute ns is not: CPU, ISA and OS differ.
 - Never ingest a gated tag (`micro` or any other) on the cloud host.
 - The CPU name is masked, so two hosts can share one `env_key`. Trust deltas only inside one session.
 - One suite at a time, nothing else running on the VM. Contention and multi-thread throughput suites are indicative only on 4 vCPU.

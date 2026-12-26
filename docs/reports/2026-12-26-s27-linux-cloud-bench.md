@@ -90,21 +90,25 @@ Values 88, 424 and 760 are 336 B apart, as are 128 and 464, and 17736 and 18072;
 
 ### What the data proves
 
-- **No managed allocation per item** in dispatch or consume. The contention suites move at least 1,000,000 items per op with at most 760 B.
+- **No managed allocation per item** in the ring or in sink dispatch. The contention suites drive the ring directly and move at least 1,000,000 items per op with at most 760 B;
+  `QueueSinkLatencyBenchmark` enqueues 5,000,000 items per op through a sink with at most 30408 B.
 - **The 336 B step is not Relay code.**
   - It exists inside the Windows history at one commit: 88 and 424, 128 and 464.
   - It moves between A1 and A2 of the same binary: `Mpsc_Throughput_TotalItems(ProducerCount: 8)` reads 760 and 424.
   - `LegacySlotLayout_Throughput` runs a ring that lives in the benchmark project and shows the same 424 to 760 as `StrideLayout_Throughput`, which runs the Relay ring.
-- **The larger differences of the queue sinks follow the duration of the op, not the item count.** `Push_Single_SlowBackend(ItemCount: 100000)`
+- **Between Linux rounds, the `*_SlowBackend` cases of `QueuePipeThroughputBenchmarks` follow the duration of the op, not the item count.** `Push_Single_SlowBackend(ItemCount: 100000)`
   reads 17451 B at 94 ms and 17512 B at 140 ms; the 1,000,000-item case reads the same two values at 99 ms and 142 ms.
 - **The source changes since the Windows runs do not add managed allocation**, as far as the diff from 37311f3 shows: native buffers, their counters and comments.
 
-The base of about 17 KB in the queue and latency suites is construction inside the op by design: a pinned consume buffer
+The base of about 17 KB in `QueuePipeThroughputBenchmarks` and `QueueSinkLatencyBenchmark` is construction inside the op by design: a pinned consume buffer
 (`GC.AllocateArray`, 256 items of 64 B) and the consumer thread.
+The two packet queue suites have their own base of about 66.5 KB, not broken down here.
 
 ### What it does not prove
 
 - Which object takes 336 B. A fixed cost per iteration of the harness or runtime fits the pattern; it was not traced.
+- Why 16 of the 54 differences are 40 B short of a multiple of 336 B: the Linux base of the two contention suites is 40 B lower, not traced.
+- Why the queue sinks read higher on Linux than on Windows. Duration does not explain it: `Push_Single_SlowBackend(ItemCount: 100000)` reads 17408 B at 122 ms on Windows and 17451 B at 94 ms on Linux.
 - The extra 12,336 B of `QueueSinkLatencyBenchmark` `NormalPinned` in A2 (30408 against 18072 in A1).
 - The growth in `NamedPipeSinkBenchmarks`. Its server loop is asynchronous and runs in the measured process, a likely source, not traced.
 - Anything about native allocation, which `MemoryDiagnoser` does not see.

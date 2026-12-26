@@ -10,9 +10,9 @@ created: 2026-12-26
 
 Measure the benchmarks and tests of this repository on a Linux cloud VM and archive the result beside the Windows runs, with a report.
 
-This is the Relay part of the cross-repository plan the owner approved on 2026-12-25. It was written into the repository on 2026-12-26, after the measurement, because the canonical copy had been left out. Request: [text spec](../../text-specs/2026-12-25-s27-linux-cloud-bench.md). Result: [report](../../reports/2026-12-26-s27-linux-cloud-bench.md). No separate design spec: the owner approved the plan directly.
-
 ## Context
+
+This is the Relay part of the cross-repository plan the owner approved on 2026-12-25. It was written into the repository on 2026-12-26, after the measurement, because the canonical copy had been left out. Request: [text spec](../../text-specs/2026-12-25-s27-linux-cloud-bench.md). Result: [report](../../reports/2026-12-26-s27-linux-cloud-bench.md). No separate design spec: the owner approved the plan directly.
 
 - The bench history held Windows runs only (i7-12700).
 - The cloud VM has 4 vCPU without SMT. Two suites at the same time would share cores and caches, so everything on one VM runs in series.
@@ -70,8 +70,10 @@ throwaway clone at 5a28711 ─▶ build ─▶ tests ─▶ rounds in series
 | 1 | gen | Standard | Workhorse | judgment on failures and exclusions |
 | 2.1 | gen | Standard | Workhorse | convention check and docs |
 | 2.2 Pre-merge review | review | Architectural | Architect | verifier ≥ generator |
+| 2.2 Fixes | gen | Standard | Workhorse | text corrections from the findings |
+| 2.3 | gen | Standard | Workhorse | one command, run inline |
 
-Executor: none — the measuring session needed judgment on every failed case.
+Executor: none — the bench commands ran inline in the measuring session, on a VM that had to stay idle.
 
 > [!DECISION] gh-issue-gate
 > Issue-worthy: **No**: a measurement without a code change.
@@ -80,4 +82,5 @@ Executor: none — the measuring session needed judgment on every failed case.
 > Decided 2026-12-25: new leaf `S27`, not a fork of an existing row. Branch: `chore/261225-s27-linux-cloud-bench`.
 
 > [!DECISION] execution
+> Method: Native, in the measuring session; the pre-merge review runs as a subagent.
 > Decided 2026-12-25: one cloud session per repository, push of this branch only. No PR and no merge without the owner's answer.
