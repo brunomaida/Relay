@@ -12,7 +12,7 @@ Measure the benchmarks and tests of this repository on a Linux cloud VM and arch
 
 ## Context
 
-This is the Relay part of the cross-repository plan the owner approved on 2026-12-25. It was written into the repository on 2026-12-26, after the measurement, because the canonical copy had been left out. Request: [text spec](../../text-specs/2026-12-25-s27-linux-cloud-bench.md). Result: [report](../../reports/2026-12-26-s27-linux-cloud-bench.md). No separate design spec was written: this plan is the only design record.
+This is the Relay part of the cross-repository plan the owner approved on 2026-12-25. It was written into the repository on 2026-12-26, after the measurement, because the canonical copy had been left out. Request: [text spec](../../text-specs/2026-12-25-s27-linux-cloud-bench.md). Result: [report](../../reports/2026-12-26-s27-linux-cloud-bench.md). No separate design spec: the owner waived it on 2026-12-26, so this plan is the only design record.
 
 - The bench history held Windows runs only (i7-12700).
 - The cloud VM has 4 vCPU without SMT. Two suites at the same time would share cores and caches, so everything on one VM runs in series.
