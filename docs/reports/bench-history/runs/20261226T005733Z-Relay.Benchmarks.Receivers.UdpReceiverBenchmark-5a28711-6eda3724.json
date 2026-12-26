@@ -1,0 +1,57 @@
+{
+  "timestamp_utc": "2026-12-26T00:57:33Z",
+  "suite": "Relay.Benchmarks.Receivers.UdpReceiverBenchmark",
+  "tag": "linux-cloud",
+  "env_key": "6db0cb7a",
+  "env": {
+    "cpu": "Intel Xeon Processor 2.10GHz",
+    "cores": 4,
+    "os": "Ubuntu 24.04.5 LTS (Noble Numbat)",
+    "runtime": ".NET 9.0.14 (9.0.1426.11910)",
+    "bdn_version": "0.13.12",
+    "arch": "X64"
+  },
+  "git_sha": "5a28711",
+  "git_dirty": false,
+  "source": "ingest",
+  "confidence": "high",
+  "baseline": false,
+  "records": [
+    {
+      "bench_id": "Relay.Benchmarks.Receivers.UdpReceiverBenchmark.Poll_Empty",
+      "suite": "Relay.Benchmarks.Receivers.UdpReceiverBenchmark",
+      "unit": "ns",
+      "mean": 352.7054332494736,
+      "median": 352.56354331970215,
+      "stddev": 0.6478581124064519,
+      "min": 352.16727590560913,
+      "max": 353.52737045288086,
+      "p95": 353.4362204790115,
+      "p99": 353.4362204790115,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    },
+    {
+      "bench_id": "Relay.Benchmarks.Receivers.UdpReceiverBenchmark.Roundtrip_PerFrame",
+      "suite": "Relay.Benchmarks.Receivers.UdpReceiverBenchmark",
+      "unit": "ns",
+      "mean": 2054.191620826721,
+      "median": 2050.861852645874,
+      "stddev": 10.175658860436238,
+      "min": 2046.542667388916,
+      "max": 2068.5001106262207,
+      "p95": 2066.387009429932,
+      "p99": 2066.387009429932,
+      "alloc_bytes": 72,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    }
+  ],
+  "run_id": "6eda3724a3605241",
+  "methodology_version": "1"
+}
