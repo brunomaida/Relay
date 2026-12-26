@@ -186,6 +186,12 @@
             "progress": 60,
             "docs": [
               {
+                "name": "2026-12-25-s27-linux-cloud-bench.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-12-25-s27-linux-cloud-bench.md",
+                "title": "S27 Linux Cloud Benchmark Reference: Implementation Plan"
+              },
+              {
                 "name": "2026-12-26-s27-linux-cloud-bench.md",
                 "type": "report",
                 "path": "/docs/reports/2026-12-26-s27-linux-cloud-bench.md",
@@ -195,7 +201,7 @@
                 "name": "chore-261225-s27-linux-cloud-bench.md",
                 "type": "report",
                 "path": "/changelog.d/chore-261225-s27-linux-cloud-bench.md",
-                "title": "Summary"
+                "title": "chore/261225-s27-linux-cloud-bench — 2026-12-26"
               }
             ],
             "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair in a Linux container, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
