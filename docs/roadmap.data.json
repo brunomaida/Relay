@@ -165,8 +165,8 @@
             "id": "S27",
             "type": "spec",
             "name": "Linux Cloud Benchmark Reference",
-            "start": "2026-12-26",
-            "end": "2026-12-28",
+            "start": "2026-12-25",
+            "end": "2026-12-27",
             "status": "wip",
             "statusLabel": "In Progress",
             "tags": [
@@ -180,6 +180,12 @@
                 "type": "report",
                 "path": "/[](reports/2026-12-26-s27-linux-cloud-bench.md)",
                 "title": "2026-12-26-s27-linux-cloud-bench.md)"
+              },
+              {
+                "name": "chore-261225-s27-linux-cloud-bench.md",
+                "type": "report",
+                "path": "/changelog.d/chore-261225-s27-linux-cloud-bench.md",
+                "title": "Summary"
               }
             ],
             "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair in a Linux container, with a noise and exclusion report",
@@ -240,8 +246,8 @@
         "id": "P8",
         "type": "phase",
         "name": "Phase 8: Robustness Follow-ups",
-        "start": "2026-12-19",
-        "end": "2026-12-21",
+        "start": "2026-12-27",
+        "end": "2026-12-29",
         "status": "todo",
         "statusLabel": "Registered",
         "tags": [
@@ -255,8 +261,8 @@
             "id": "S25",
             "type": "spec",
             "name": "TcpSink refused-connect socket leak",
-            "start": "2026-12-19",
-            "end": "2026-12-21",
+            "start": "2026-12-27",
+            "end": "2026-12-29",
             "status": "todo",
             "statusLabel": "Registered",
             "tags": [
