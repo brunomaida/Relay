@@ -204,7 +204,7 @@
                 "title": "chore/261225-s27-linux-cloud-bench — 2026-12-26"
               }
             ],
-            "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair in a Linux container, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
+            "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair on a Linux cloud VM, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
