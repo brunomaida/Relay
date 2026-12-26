@@ -7,7 +7,7 @@ adr: none
 #### Changed
 - The S27 implementation report has frontmatter and working relative links.
 - The S27 bench report and plan have status `implemented`; no number changed.
-- `bench-history.md` has frontmatter and a link to the methodology; `render` drops both, so restore them after each run.
+- `bench-history.md` has frontmatter and a link to the methodology; `bench-report render` drops both and `retrofit_docs.py` puts them back.
 
 #### Perf
 - none — docs only, no source or bench data changed.

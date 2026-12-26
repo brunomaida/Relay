@@ -1157,6 +1157,7 @@ _Methodology: `docs/bench-methodology.md` (v2)_
 | `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth1_Byte_Drop_NextNull_Unhealthy` | 3.85 ns | 0.02 ns | 3.87 ns | 0 | new |
 | `Relay.Benchmarks.ByteEnqueueBenchmarks.Depth1_Byte_Drop_NextNull_Reject` | 3.93 ns | 0.10 ns | 4.02 ns | 0 | new |
 
+<!-- doc-links:auto -->
 ## Related
 
 - [Bench methodology](../../bench-methodology.md)
