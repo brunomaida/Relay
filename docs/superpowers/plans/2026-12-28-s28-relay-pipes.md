@@ -164,7 +164,7 @@ public void IsValid_OneByteChanged_ReturnsFalse(int index, byte value)
 **Interfaces:**
 - Consumes: `PipeHandshake.Size`, `Write(Span<byte>, int)`, `IsValid(ReadOnlySpan<byte>, int)`.
 - Produces, internal: `sealed class PipeSlot<T> where T : unmanaged` with `PipeSlot(string pipeName, int index, int ringCapacity, int maxClients)`, `bool Accepting`, `long DroppedRingFull`, `long Discarded`, `Exception? LastError`, `bool TryPublish(in T item)`, `void Start()`, `bool TryOpen()`, `void BeginStop()`, `void Cancel()`, `bool Join(TimeSpan limit)` (true when there is no thread), `void FreeRing()`.
-- Produces, test helpers: `[StructLayout(LayoutKind.Sequential, Size = 40)] struct Entry40 { public long Value; }`; `RawPipeClient(string name)` with `Connect(int timeoutMs = 5_000)`, `byte[] ReadExactly(int count, int timeoutMs = 5_000)`, `Dispose()`, opened `InOut` and asynchronous; `RawPipeServer(string name)` with `Accept()`, `Write(ReadOnlySpan<byte>)`, `Dispose()`; `WaitUntil(Func<bool> condition, int timeoutMs = 5_000)`, which fails the test at the deadline; `StallClient(sink)`, which publishes in groups of 16 until `DroppedRingFull` grows and the ring is still full after a 100 ms pause. A single burst is not a stall: it only means that the producer outran the thread.
+- Produces, test helpers: `[StructLayout(LayoutKind.Sequential, Size = 40)] struct Entry40 { public long Value; }`; `RawPipeClient(string name)` with `Connect(int timeoutMs = 5_000)`, `byte[] ReadExactly(int count, int timeoutMs = 5_000)`, `Dispose()`, opened `InOut` and asynchronous; `RawPipeServer(string name)` with `Accept()`, `Write(ReadOnlySpan<byte>)`, `Dispose()`; `WaitUntil(Func<bool> condition, int timeoutMs = 5_000)`, which fails the test at the deadline; `StallClient(sink)`, which publishes in groups of 16 until `DroppedRingFull` grows, then checks that the ring is still full after 5 ms, and only then checks again after 100 ms. If either check fails, it goes back to publishing. "Still full" means that one more publish adds one drop. A single burst is not a stall: it only means that the producer outran the thread. With the 100 ms pause after every burst the helper needs about 6 s, more than the 5 s limit of a wait; with the 5 ms check first, about 0.4 s (Linux probe).
 - Produces, public:
 
 ```csharp
@@ -247,11 +247,11 @@ public sealed class PipeBroadcastSink<T> : DispatchSink<T> where T : unmanaged
 | `QueuedClient_SurvivesOnlySlotFreed` | Linux only; `maxClients: 1`; client 2 queues while client 1 is connected; client 1 leaves; client 2 gets its handshake |
 | `AbandonedClients_DoNotDelayLiveClient` | Linux only; `maxClients: 2`, both busy; 5 clients connect and leave; a live client queues; free one slot; it gets its handshake within 2 s |
 | `Disconnect_LeftoverItems_CountedAndNotSentToNextClient` | `StallClient` on client 1, which then leaves; `DiscardedOnDisconnect > 0` before any new client; client 2 then receives only the new items |
-| `Stop_BlockedWrite_ReturnsWithinLimit` | `StallClient`; `Stop(200)` takes at least 200 ms and returns in under 2 s; `DiscardedOnDisconnect > 0` |
+| `Stop_BlockedWrite_ReturnsWithinLimit` | `StallClient`; `Stop(200)` takes at least 150 ms (a timed join can return slightly early) and returns in under 2 s; `DiscardedOnDisconnect > 0` |
 | `Stop_WaitingForClient_ReturnsAtOnce` | `Stop()` returns in under 1 s; `LastError` is null |
 | `Stop_ReadingClient_ReceivesRemainingItems` | publish 100, `Stop()`; the client reads all 100; `LastError` is null |
 | `Slot_TryOpenAfterBeginStop_ReturnsFalse` | on a `PipeSlot<Entry64>` that is not started, no threads: `TryOpen()` is true and `Accepting` is true; on a second one, `BeginStop()` first: `TryOpen()` is false and `Accepting` is false |
-| `Stop_ThenNextStops_WithStalledClient_Ends` | `Next` is a `SpscQueueSink<Entry64>` test subclass set through the builder, `flushIntervalMs: 1`, whose `WriteToBackend` waits on a `ManualResetEventSlim`; `StallClient`; publish until `Next` holds items; stop the sink; release the backend; `Next.Stop(2_000)` returns in under 1 s |
+| `Stop_ThenNextStops_WithStalledClient_Ends` | `Next` is a `SpscQueueSink<Entry64>` test subclass set through the builder, ring of 4,096 items, `flushIntervalMs: 1`, whose `WriteToBackend` waits on a `ManualResetEventSlim`; `StallClient`; publish until `Next` has accepted at least 20 more items, because its thread takes the first ones out of the ring; stop the sink; release the backend; `Next.Stop(2_000)` returns in under 1 s |
 | `Enqueue_AfterStop_GoesToNext` | `Next` receives the item |
 | `UnusablePath_ProcessSurvives` | Linux only; pipe name `/nonexistent-relay/p`; `LastError` becomes non-null; `Stop()` returns |
 | `NameHeldByOtherServer_ServesAfterRelease` | a `RawPipeServer` with one instance holds the name; `LastError` is set; dispose it; a client gets the sink's handshake |
@@ -269,7 +269,7 @@ A stop during the handshake write has no test of its own: 8 bytes always fit the
   - **`BeginStop`:** when the old state was not `Accepting`, cancel the slot at once. An accepting slot keeps draining until its ring is empty.
   - **`Stop`:** `BeginStop` on every slot; join all against one shared deadline of `drainTimeoutMs`, while accepting slots drain; `Cancel` the rest; join for 1 s more in total; return even if a thread is stuck.
   - **`Dispose`:** `Stop`, then `FreeRing` only for slots whose `Join` returned true. A leaked ring is better than a use-after-free.
-- [ ] **Step 4: Prove the stop-order test can fail.** In `Stop_ThenNextStops_WithStalledClient_Ends`, stop `Next` before the sink. Expected: `Next.Stop(2_000)` uses its full 2,000 ms and the test fails. If it passes, the client is not stalled: fix the helper. Restore the order.
+- [ ] **Step 4: Prove the stop-order test can fail.** In `Stop_ThenNextStops_WithStalledClient_Ends`, swap the order: release the backend, `Next.Stop(2_000)`, then stop the sink. The backend must be free first, otherwise it causes the wait and the step proves nothing. Expected: `Next.Stop(2_000)` uses its full 2,000 ms and the test fails. If it passes, the client is not stalled: fix the helper. Restore the order.
 - [ ] **Step 5: Run the tests 5 times in a row, then the commit gate.** Expected: PASS every time.
 - [ ] **Step 6: Commit** `feat(S28): harden PipeBroadcastSink lifecycle (S28 Task 3)`
 
