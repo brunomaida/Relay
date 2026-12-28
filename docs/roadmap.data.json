@@ -21,7 +21,7 @@
       "testing",
       "tests"
     ],
-    "progress": 50,
+    "progress": 60,
     "docs": [],
     "children": [
       {
@@ -225,12 +225,12 @@
         "name": "Phase 11: Named-Pipe Fan-out",
         "start": "2026-12-28",
         "end": "2026-12-30",
-        "status": "todo",
-        "statusLabel": "Registered",
+        "status": "wip",
+        "statusLabel": "In Progress",
         "tags": [
           "core"
         ],
-        "progress": 0,
+        "progress": 60,
         "docs": [],
         "children": [
           {
@@ -239,12 +239,12 @@
             "name": "Relay.Pipes broadcast sink and reconnecting reader",
             "start": "2026-12-28",
             "end": "2026-12-30",
-            "status": "todo",
-            "statusLabel": "Registered",
+            "status": "wip",
+            "statusLabel": "In Progress",
             "tags": [
               "core"
             ],
-            "progress": 0,
+            "progress": 60,
             "docs": [
               {
                 "name": "2026-12-28-s28-relay-pipes-design.md",

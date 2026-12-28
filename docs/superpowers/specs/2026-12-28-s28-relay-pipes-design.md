@@ -167,8 +167,10 @@ One background thread per slot, `BelowNormal`, named `relay-pipe-<pipeName>-<slo
 create server stream ─> wait for client ─> write handshake ─> empty ring ─> accepting = true
         ^                                                                          │
         │                                                                          v
-        └── dispose stream <── accepting = false <── client gone or I/O error <── drain batches
+        └── Disconnect() <──── accepting = false <── client gone or I/O error <── drain batches
 ```
+
+After a client leaves, the slot calls `Disconnect()` on its stream and waits for the next client on the same stream. It disposes the stream only at the end, or when the stream itself fails. On Linux all instances of one name share a listening socket; when the last instance is disposed, that socket closes and every queued client is reset.
 
 - **Stream options:** `PipeDirection.InOut`, byte mode, `PipeOptions.Asynchronous`, `maxNumberOfServerInstances = maxClients`, and an explicit output buffer of 64 KiB. The .NET default is 0, and on Windows a write to a pipe without a buffer waits for the client to read. Asynchronous mode is what makes a blocked accept or write cancellable; disposing the handle under a blocked synchronous call is not a reliable way out.
 - **Drain:** `TryConsumeBatch` into a pinned staging buffer of up to 256 items, then one `WriteAsync` of the whole batch with the stop token. The thread takes the result inline when it completed synchronously, and blocks on it otherwise.
@@ -176,7 +178,7 @@ create server stream ─> wait for client ─> write handshake ─> empty ring �
 - **Dead client while idle:** a write is the only other way to notice a dead client, so on a quiet symbol a dead client would hold its slot for a long time. The slot keeps one 1-byte `ReadAsync` pending per connection. The client never writes, so any completion of that read means the connection is over.
 - **Create or accept failure:** record `LastError`, wait 1 s on the stop signal, try again. Without the wait, a process with no free file descriptor would spin.
 - **Handshake write failure:** accept the next client at once, without a wait. On Linux, clients that gave up stay in the accept queue; a wait for each would block a live client for minutes.
-- **Exceptions:** the loop catches every exception, stores it in `LastError` and takes the matching path above. A list of types is not safe: on Linux a create, accept or connect can throw `SocketException`, which is not an `IOException`, and an exception that leaves a thread ends the process.
+- **Exceptions:** the loop catches every exception, stores it in `LastError` and takes the matching path above. A cancellation caused by `Stop` is not an error and is not stored. A list of types is not safe: on Linux a create, accept or connect can throw `SocketException`, which is not an `IOException`, and an exception that leaves a thread ends the process.
 - **Stop race:** after setting `accepting = true` the thread issues a full fence and reads the stop flag again. If a stop has begun, it clears `accepting` itself. `Stop` sets the stop flag before it clears `accepting`, so no order of the two leaves a stopping slot open.
 
 ### Ring lifetime
@@ -233,7 +235,7 @@ Records already in the reader's ring stay readable after a disconnect and after 
 
 **Stop and lifetime:** `Stop` cancels the pending connect or read and joins for up to 2 s. `TryRead` must have stopped before `Dispose`. If the thread did not end, the ring is not freed, as in the sink.
 
-**Exceptions:** as in the slot thread, the loop catches every exception, stores it in `LastError` and backs off.
+**Exceptions:** as in the slot thread, the loop catches every exception, stores it in `LastError` and backs off. A cancellation caused by `Stop` is not stored.
 
 **Backoff:** every attempt after the first waits, including the one right after a disconnect, so a server that accepts and drops cannot cause a tight loop. The wait starts at `initialBackoffMs`, doubles on each failure, is capped at `maxBackoffMs`, and is reset by a successful handshake. The due time comes from `IClock.NowTicks`; the thread checks it every 10 ms on the stop signal, so `ManualClock` controls it in tests. The connect and handshake limits use real time, because the operating system call does.
 
@@ -278,7 +280,7 @@ Exit "Relay BDN unchanged": the diff of `src/Relay` is empty, and the owner's of
 
 These need the owner's machine or Windows, and are recorded in the S28 roadmap row:
 
-- Windows validation. .NET named pipes on Linux run over Unix sockets, so buffer sizes, the all-slots-busy behaviour and cancellation must be checked on Windows. Include a reader that runs under another account or elevation than the server: the default Windows pipe permissions may refuse the duplex open. Include also a client that leaves before its accept completes, which may surface as an accept error.
+- Windows validation. .NET named pipes on Linux run over Unix sockets, so buffer sizes, the all-slots-busy behaviour and cancellation must be checked on Windows. Include a reader that runs under another account or elevation than the server: the default Windows pipe permissions may refuse the duplex open. Include also a client that leaves before its accept completes, which may surface as an accept error, `Disconnect()` and reuse of the stream, and a pipe name already held by another process. On Linux the last case is not detected: .NET enforces the instance limit only inside one process, and the newer server takes over the name.
 - Official benchmark baselines.
 - Tag and feed publish.
 

@@ -31,11 +31,12 @@ created: 2026-12-28
 - Pipe names in tests are unique and short (`"rp-" + Guid.NewGuid().ToString("N")[..8]`), because Linux limits the socket path length.
 - Every wait in a test has a deadline of at most 5 s; no fixed sleep decides a result.
 - Commits: `feat(S28): … (S28 Task N)`, with no AI attribution.
+- An implementer gets only its own task text, so each task repeats the rules it needs.
 - Commit gate: `dotnet test Relay.sln -c Release --filter "Category!=Endurance&Category!=Stress&Category!=Perf"`, 0 failures.
 
 ## Review Focus
 
-1. Another process already serves the same pipe name with a different instance limit: the sink keeps retrying, exposes `LastError`, and serves once the name is free. (Task 3)
+1. Another server in the same process (on Windows, in any process) already holds the pipe name: the sink keeps retrying, exposes `LastError`, and serves once the name is free. (Task 3)
 2. `Stop` or `Dispose` called twice, or `Dispose` without `Stop`: no exception and no double free. (Tasks 3 and 4)
 3. The reader meets a server that sends raw structs without a handshake, as Wave does today: rejected and counted, never delivered as data. (Task 4)
 4. `Stop` during a backoff while the injected clock never advances: returns within 2 s. (Task 4)
@@ -111,14 +112,16 @@ any state ──Stop──▶ Stopped
 - Consumes: nothing.
 - Produces: `internal static class PipeHandshake` with `const int Size = 8`, `static void Write(Span<byte> destination, int itemSize)`, `static bool IsValid(ReadOnlySpan<byte> source, int itemSize)`.
 
-- [ ] **Step 1: Check the assumptions of the spec, § Assumptions about S5.1**
+- [ ] **Step 1: Update the branch and check what S5.1 left**
+
+Bring the branch up to date with `origin/develop` first.
 
 Run: `grep -n '"Prim"' Directory.Packages.props src/Relay/Relay.csproj`, then the commit gate.
-Expected: Prim is pinned in the first file and referenced in the second; the gate passes. Also confirm that `SpscRing<T>` still has `TryPublish(in T)`, `TryConsume(out T)`, `TryConsumeBatch(Span<T>)` and `Dispose()`, that `IClock.NowTicks` exists, and that the members of `DispatchSink<T>` are unchanged. Anything different: stop and report to the owner.
+Expected: Prim is pinned in the first file and referenced in the second; the gate passes. Also confirm that `SpscRing<T>` still has `TryPublish(in T)`, `TryConsume(out T)`, `TryConsumeBatch(Span<T>)` and `Dispose()`, that `IClock.NowTicks`, `SystemClock.Instance` and `ManualClock.Advance(long)` exist, and that the members of `DispatchSink<T>` are unchanged. Anything different: stop and report to the owner.
 
 - [ ] **Step 2: Create the project**
 
-Copy the shape of `src/Relay.Sinks.Http/Relay.Sinks.Http.csproj`, with name, namespace and `PackageId` `Relay.Pipes`, a `Description`, `InternalsVisibleTo` `Relay.Tests`, a `ProjectReference` to Relay, and `PackageReference`s to `Prim` and to `Microsoft.CodeAnalysis.PublicApiAnalyzers` (`PrivateAssets="All"`; add `PackageVersion` `3.3.4`). Both API files start with `#nullable enable`. Add the project to `Relay.sln` in the `src` folder and to the `ProjectReference`s of `Relay.Tests`.
+Copy the shape of `src/Relay.Sinks.Http/Relay.Sinks.Http.csproj`, with name, namespace and `PackageId` `Relay.Pipes`, a `Description`, `InternalsVisibleTo` `Relay.Tests`, `net9.0`, `LangVersion` 13, `Nullable` enabled, `ImplicitUsings` disabled, `AllowUnsafeBlocks` true, a `ProjectReference` to Relay, and `PackageReference`s to `Prim` and to `Microsoft.CodeAnalysis.PublicApiAnalyzers` (`PrivateAssets="All"`; add the `PackageVersion` that Prim's `Directory.Packages.props` uses, `4.14.0` today). Both API files start with `#nullable enable`. Add the project to `Relay.sln` in the `src` folder and to the `ProjectReference`s of `Relay.Tests`.
 
 In `path-tiers.json` replace `hot: ["src/"]` with `["src/Relay/", "src/Relay.Sinks.Http/", "src/Relay.Sinks.Observability/"]` and set `warm` to `["src/Relay.Pipes/"]`.
 
@@ -147,7 +150,7 @@ public void IsValid_OneByteChanged_ReturnsFalse(int index, byte value)
 ```
 
 - [ ] **Step 4: Run them.** `dotnet test tests/Relay.Tests -c Release --filter "FullyQualifiedName~PipeHandshakeTests"`. Expected: build error, `PipeHandshake` not found.
-- [ ] **Step 5: Implement `PipeHandshake`** with `BinaryPrimitives` for the little-endian `int32`.
+- [ ] **Step 5: Implement `PipeHandshake`:** ASCII `RLP`, version byte 1, then `itemSize`, with `BinaryPrimitives` for the little-endian `int32`.
 - [ ] **Step 6: Run the tests again, then the commit gate.** Expected: PASS.
 - [ ] **Step 7: Commit** `feat(S28): add the Relay.Pipes project and handshake (S28 Task 1)`
 
@@ -155,14 +158,36 @@ public void IsValid_OneByteChanged_ReturnsFalse(int index, byte value)
 
 **Files:**
 - Create: `src/Relay.Pipes/PipeSlot.cs`, `src/Relay.Pipes/PipeBroadcastSink.cs`, `tests/Relay.Tests/Pipes/PipeTestSupport.cs`
+- Modify: `src/Relay.Pipes/PublicAPI.Unshipped.txt`
 - Test: `tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs`
 
 **Interfaces:**
-- Consumes: `PipeHandshake`.
-- Produces:
-  - `PipeBroadcastSink<T>` as in the spec.
-  - `internal sealed class PipeSlot<T> where T : unmanaged` with `PipeSlot(string pipeName, int index, int ringCapacity, int maxClients)`, `bool Accepting`, `long DroppedRingFull`, `long Discarded`, `Exception? LastError`, `bool TryPublish(in T item)` (counts a full ring), `void Start()`, `void BeginStop()`, `void Cancel()`, `bool Join(TimeSpan limit)`, `void FreeRing()`.
-  - Test helpers: `[StructLayout(LayoutKind.Sequential, Size = 40)] struct Entry40 { public long Value; }`; `RawPipeClient(string name)` with `Connect()`, `byte[] ReadExactly(int count)` and `Dispose()`; `RawPipeServer(string name)` with `Accept()`, `Write(ReadOnlySpan<byte>)` and `Dispose()`; `WaitUntil(Func<bool> condition, int timeoutMs = 5_000)`, which fails the test at the deadline.
+- Consumes: `PipeHandshake.Size`, `Write(Span<byte>, int)`, `IsValid(ReadOnlySpan<byte>, int)`.
+- Produces, internal: `sealed class PipeSlot<T> where T : unmanaged` with `PipeSlot(string pipeName, int index, int ringCapacity, int maxClients)`, `bool Accepting`, `long DroppedRingFull`, `long Discarded`, `Exception? LastError`, `bool TryPublish(in T item)`, `void Start()`, `void BeginStop()`, `void Cancel()`, `bool Join(TimeSpan limit)` (true when there is no thread), `void FreeRing()`.
+- Produces, test helpers: `[StructLayout(LayoutKind.Sequential, Size = 40)] struct Entry40 { public long Value; }`; `RawPipeClient(string name)` with `Connect(int timeoutMs = 5_000)`, `byte[] ReadExactly(int count, int timeoutMs = 5_000)`, `Dispose()`, opened `InOut` and asynchronous; `RawPipeServer(string name)` with `Accept()`, `Write(ReadOnlySpan<byte>)`, `Dispose()`; `WaitUntil(Func<bool> condition, int timeoutMs = 5_000)`, which fails the test at the deadline.
+- Produces, public:
+
+```csharp
+public sealed class PipeBroadcastSink<T> : DispatchSink<T> where T : unmanaged
+{
+    public PipeBroadcastSink(string pipeName, int ringCapacity, int maxClients = 4); // maxClients 1..254
+    public int  MaxClients { get; }
+    public int  ConnectedClients { get; }      // slots with Accepting
+    public long DroppedRingFull { get; }       // sum over all slots
+    public long GetDroppedRingFull(int slot);
+    public long DroppedNoClient { get; }
+    public long DiscardedOnDisconnect { get; } // sum of Discarded
+    public Exception? LastError { get; }       // most recent of any slot
+    public void Start();                       // second call: no-op; after Stop: InvalidOperationException
+    public void Stop(int drainTimeoutMs = 5_000);
+    public override bool IsHealthy { get; }
+    protected override bool Accept(in T item);
+    public override void Flush();              // no-op
+    public override void Dispose();
+}
+```
+
+**Test rules:** pipe names are `"rp-" + Guid.NewGuid().ToString("N")[..8]`. Every wait has a deadline of at most 5 s; no fixed sleep decides a result. The handshake is sent **before** the slot accepts items, so a test publishes only after `WaitUntil(() => sink.ConnectedClients == n)`. Rings hold at least 1,024 items for 1,000 published and 16,384 for 10,000, unless the test wants a full ring.
 
 - [ ] **Step 1: Write the test helpers and the failing tests**
 
@@ -173,27 +198,38 @@ public void IsValid_OneByteChanged_ReturnsFalse(int index, byte value)
 | `Enqueue_40BytePayload_RoundTrips` | `Entry40` values are equal; the handshake says 40 |
 | `Enqueue_NoClientNoNext_CountsDrop` | after 3 items `DroppedNoClient == 3`, `IsHealthy` is true |
 | `Enqueue_NoClientWithNext_GoesToNext` | `Next` receives 3, `DroppedNoClient == 0`, `IsHealthy` is false |
-| `Enqueue_OneStalledClient_OtherReceivesAll` | ring 16; client A never reads. Publish in steps, waiting for B to read each one, until `DroppedRingFull > 0`. B has every item; the drops belong to one slot; `Next` received 0 |
-| `Enqueue_AllClientsFull_GoesToNext` | one stalled client; `Next` received exactly `DroppedRingFull` items |
-| `Connect_ClientBeyondMax_ServedAfterSlotFrees` | `maxClients: 1`; dispose client 1; client 2 then gets a handshake |
-| `IsHealthy_BeforeStart_IsFalse` | false |
+| `Enqueue_OneStalledClient_OtherReceivesAll` | ring 16; client A never reads. Publish one item, wait until B read it, repeat until `DroppedRingFull > 0`. B has every item; all drops belong to one slot; `Next` received 0 |
+| `Enqueue_AllClientsFull_GoesToNext` | one stalled client, ring 16; publish until `DroppedRingFull > 0`; `Next` received exactly `DroppedRingFull` items |
+| `IsHealthy_BeforeStart_IsFalse` | false, with and without `Next` |
+| `Start_AfterStop_Throws` | `InvalidOperationException` |
 | `Ctor_InvalidArguments_Throw` | empty name; `maxClients` 0 and 255; capacity 3 |
 
-- [ ] **Step 2: Run them.** `dotnet test tests/Relay.Tests -c Release --filter "FullyQualifiedName~PipeBroadcastSinkTests"`. Expected: build error, type not found.
-- [ ] **Step 3: Implement `PipeSlot<T>`** by the spec, § Slot thread. Fixed values: output buffer 65,536 bytes; staging buffer 256 items, pinned; idle cadence 10 spins of `SpinWait(20)`, 5 yields, then `Sleep(1)`; thread name `relay-pipe-<pipeName>-<index>`, `BelowNormal`, background. Cancellation uses one `CancellationTokenSource` per slot. The result of a `ValueTask` is taken directly when `IsCompleted`, else through `AsTask().GetAwaiter().GetResult()`.
+`Next` is set with `RelayBuilder.Start<T, PipeBroadcastSink<T>>(sink).To(next).Build()`.
 
-Opening the gate has one correct order:
+- [ ] **Step 2: Run them.** `dotnet test tests/Relay.Tests -c Release --filter "FullyQualifiedName~PipeBroadcastSinkTests"`. Expected: build error, type not found.
+- [ ] **Step 3: Implement `PipeSlot<T>`.** This task delivers the connection loop on the success path and a plain stop; Task 3 adds the failure rules.
+  - Ring: Prim `SpscRing<T>`, created in the constructor. `TryPublish` adds one to `DroppedRingFull` when the ring is full.
+  - Thread: background, `BelowNormal`, named `relay-pipe-<pipeName>-<index>`.
+  - Stream: `NamedPipeServerStream`, `InOut`, byte mode, `PipeOptions.Asynchronous`, `maxNumberOfServerInstances = maxClients`, output buffer 65,536 bytes, input buffer 0.
+  - Loop: wait for a client, write the 8-byte handshake, open the gate, drain. When the client is gone, close the gate, call `Disconnect()` and wait again on the same stream.
+  - Drain: `TryConsumeBatch` into a pinned staging buffer of 256 items, then one `WriteAsync` of the whole batch with the slot's token. When empty: 10 times `SpinWait(20)`, 5 times `Yield`, then `Sleep(1)`.
+  - Asynchronous calls: use the `ValueTask` result directly when `IsCompleted`, else `AsTask().GetAwaiter().GetResult()`. One `CancellationTokenSource` per slot.
+  - Opening the gate has one correct order:
 
 ```csharp
-DiscardRing();                       // counts leftovers
+DiscardRing();                       // empties the ring, adds the count to Discarded
 Volatile.Write(ref _accepting, 1);
 Interlocked.MemoryBarrier();
 if (Volatile.Read(ref _stopping) != 0) Volatile.Write(ref _accepting, 0);
 ```
 
-- [ ] **Step 4: Implement `PipeBroadcastSink<T>`** by the spec, § Producer path and § Health. `Accept` calls `TryPublish` on **every** accepting slot, without a short circuit. When no slot is accepting and `Next` is null it adds one to `DroppedNoClient`. A second `Start` does nothing; `Start` after `Stop` throws `InvalidOperationException`.
+- [ ] **Step 4: Implement `PipeBroadcastSink<T>`**
+  - `Accept` calls `TryPublish` on **every** accepting slot, without a short circuit, and returns true when at least one took the item. When no slot is accepting and `Next` is null, it adds one to `DroppedNoClient`.
+  - `IsHealthy` is false before `Start` and once `Stop` begins. Between them it is true when a slot is accepting **or** `Next` is null. The second case exists because `Enqueue` skips `Accept` on an unhealthy sink, and the drop would not be counted.
+  - `Stop` sets the stop flag, stops the slots and joins them; Task 3 refines it.
+  - XML docs state: single producer; stop order producer, then this sink, then `Next`; nothing is kept while no client is connected; a new client may receive at most one stale item; `T` should be a multiple of 64 bytes at high rates, and another size cannot use a typed queue sink as `Next`; without `Next` the sink reports healthy with no client, so a `MultiSink` branch needs its own `Next`.
 - [ ] **Step 5: Run the tests, then the commit gate.** Expected: PASS.
-- [ ] **Step 6: Add the public members to `PublicAPI.Unshipped.txt`.** Build with `-warnaserror`. Expected: no `RS0016`.
+- [ ] **Step 6: List the public members in `PublicAPI.Unshipped.txt`.** Run `dotnet build src/Relay.Pipes -c Release -warnaserror`. Expected: no `RS0016`.
 - [ ] **Step 7: Commit** `feat(S28): add PipeBroadcastSink (S28 Task 2)`
 
 ### Task 3: Sink disconnects, failures and stop
@@ -203,41 +239,78 @@ if (Volatile.Read(ref _stopping) != 0) Volatile.Write(ref _accepting, 0);
 - Test: `tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs`
 
 **Interfaces:**
-- Consumes: everything Task 2 produces.
-- Produces: no new member; the lifecycle rules of the spec, § Ring lifetime and § Stop.
+- Consumes: `PipeSlot<T>`, `PipeBroadcastSink<T>`, `RawPipeClient`, `RawPipeServer`, `WaitUntil`, `Entry40`, all in the files above and in `tests/Relay.Tests/Pipes/PipeTestSupport.cs`.
+- Produces: no new member.
+
+**Test rules:** pipe names are `"rp-" + Guid.NewGuid().ToString("N")[..8]`. Every wait has a deadline of at most 5 s; no fixed sleep decides a result. The handshake is sent **before** the slot accepts items, so a test publishes only after `WaitUntil(() => sink.ConnectedClients == n)`. Rings hold at least 1,024 items for 1,000 published and 16,384 for 10,000, unless the test wants a full ring. "Linux only" means a file-local `FactAttribute` that sets `Skip`, as `WindowsFactAttribute` in `tests/Relay.Tests/SwanRoutes/ReceiverSharedMemoryRouteTests.cs`.
 
 - [ ] **Step 1: Write the failing tests**
 
 | Test | Assertions |
 |---|---|
 | `IdleClient_Closes_SlotIsFreed` | no item published; dispose the client; `ConnectedClients` becomes 0 |
+| `Connect_ClientBeyondMax_ServedAfterSlotFrees` | `maxClients: 2`, both busy. Client 3 connects and reads on its own task: no handshake within 300 ms; free one slot; the handshake arrives |
+| `QueuedClient_SurvivesOnlySlotFreed` | Linux only; `maxClients: 1`; client 2 queues while client 1 is connected; client 1 leaves; client 2 gets its handshake |
+| `AbandonedClients_DoNotDelayLiveClient` | Linux only; `maxClients: 2`, both busy; 5 clients connect and leave; a live client queues; free one slot; it gets its handshake within 2 s |
 | `Disconnect_LeftoverItems_CountedAndNotSentToNextClient` | client 1 stalls with a full ring and leaves; `DiscardedOnDisconnect > 0` before any new client; client 2 then receives only the new items |
-| `AbandonedClients_DoNotDelayLiveClient` | `maxClients: 1` and busy; 5 clients connect and leave; free the slot; a live client gets its handshake within 2 s |
 | `Stop_BlockedWrite_ReturnsWithinLimit` | stalled client; `Stop(200)` returns in under 2 s |
-| `Stop_WaitingForClient_ReturnsAtOnce` | `Stop()` returns in under 1 s |
-| `Stop_ReadingClient_ReceivesRemainingItems` | publish 100, `Stop()`; the client reads all 100 |
-| `Stop_RacingConnect_LeavesNothingAccepting` | 200 rounds of connect and `Stop(100)` at the same time; each ends with `ConnectedClients == 0` and `IsHealthy` false |
-| `Stop_ThenNextStops_WithStalledClient_Ends` | `Next` is a `SpscQueueSink<Entry64>` test subclass; stop the sink, then `Next`; `Next.Stop(2_000)` returns in under 1 s |
+| `Stop_WaitingForClient_ReturnsAtOnce` | `Stop()` returns in under 1 s; `LastError` is null |
+| `Stop_ReadingClient_ReceivesRemainingItems` | publish 100, `Stop()`; the client reads all 100; `LastError` is null |
+| `Slot_AfterBeginStop_NeverAccepts` | on `PipeSlot<Entry64>`: 200 rounds; connect with `Connect(200)` on another task and call `BeginStop()` at a varying moment; from its return until `Join` succeeds, `Accepting` is never true |
+| `Stop_ThenNextStops_WithStalledClient_Ends` | `Next` is a `SpscQueueSink<Entry64>` test subclass set through the builder, with `flushIntervalMs: 1` and a `WriteToBackend` that sleeps 1 ms; one stalled client; publish until `Next` holds more than 200 items; stop the sink, then `Next.Stop(2_000)` returns in under 1.5 s and the backend got every item |
 | `Enqueue_AfterStop_GoesToNext` | `Next` receives the item |
-| `UnusablePath_ProcessSurvives` | Linux only (a file-local `FactAttribute`, as `WindowsFactAttribute` in `ReceiverSharedMemoryRouteTests.cs`): pipe name `/nonexistent-relay/p`; `LastError` becomes non-null; `Stop()` returns |
+| `UnusablePath_ProcessSurvives` | Linux only; pipe name `/nonexistent-relay/p`; `LastError` becomes non-null; `Stop()` returns |
 | `NameHeldByOtherServer_ServesAfterRelease` | a `RawPipeServer` with one instance holds the name; `LastError` is set; dispose it; a client gets the sink's handshake |
 | `StopAndDispose_Repeated_DoNotThrow` | `Stop` twice, `Dispose` twice, `Dispose` without `Start`, `Dispose` without `Stop` |
-| `ConnectDisconnect_WhilePublishing_Survives` | 100 rounds with a publishing thread; `ConnectedClients` ends at 0; `LastError` is null, an `IOException` or a `SocketException` |
+| `ConnectDisconnect_WhilePublishing_Survives` | 100 rounds with a publishing thread; `ConnectedClients` ends at 0; the sink still serves a new client |
 
-- [ ] **Step 2: Run them.** `dotnet test tests/Relay.Tests -c Release --filter "FullyQualifiedName~PipeBroadcastSinkLifecycleTests"`. Expected: failures for the rules Task 2 did not need. Record which tests already pass.
-- [ ] **Step 3: Implement the missing rules.** One 1-byte `ReadAsync` stays pending per connection, and any completion ends the connection. A create or accept error waits 1 s; a handshake error does not wait. The loop catches every exception. `Stop` sets every stop flag, then clears every `accepting`, then joins against one shared deadline of `drainTimeoutMs`, cancels, and joins for 1 s more in total. `Dispose` calls `FreeRing` only for slots whose `Join` returned true.
-- [ ] **Step 4: Run the tests 5 times in a row, then the commit gate.** Expected: PASS every time.
-- [ ] **Step 5: Commit** `feat(S28): harden PipeBroadcastSink lifecycle (S28 Task 3)`
+A stop during the handshake write has no test of its own: 8 bytes always fit the pipe buffer, so the state cannot be held. `Slot_AfterBeginStop_NeverAccepts` crosses it.
+
+- [ ] **Step 2: Run them.** `dotnet test tests/Relay.Tests -c Release --filter "FullyQualifiedName~PipeBroadcastSinkLifecycleTests"`. Expected: failures for the missing rules. Record which tests already pass.
+- [ ] **Step 3: Implement the rules**
+  - **Dead client:** one 1-byte `ReadAsync` stays pending per connection. The client never writes, so any completion ends the connection. It must be finished before `Disconnect()`.
+  - **Stream reuse:** the stream is disposed only at the end or when it fails, `Disconnect()` included; then a new one is created.
+  - **Waits:** a create or accept error waits 1 s on the stop signal. A failed handshake write accepts again at once.
+  - **Exceptions:** the loop catches every exception and stores it in `LastError`; on Linux `SocketException` is not an `IOException`. An `OperationCanceledException` after the stop flag is not stored.
+  - **Leftovers:** the ring is emptied into `Discarded` right after a disconnect, before the gate opens, and when the thread ends. A batch whose write failed or was cancelled counts too.
+  - **`BeginStop`:** set the stop flag, then `Interlocked.Exchange(ref _accepting, 0)`. If the old value was 0, cancel the slot at once.
+  - **`Stop`:** `BeginStop` on every slot; join all against one shared deadline of `drainTimeoutMs`, while accepting slots drain; `Cancel` the rest; join for 1 s more in total; return even if a thread is stuck.
+  - **`Dispose`:** `Stop`, then `FreeRing` only for slots whose `Join` returned true. A leaked ring is better than a use-after-free.
+- [ ] **Step 4: Prove two tests can fail.** Remove the re-check after the memory barrier, then make `IsHealthy` ignore the stop flag; `Slot_AfterBeginStop_NeverAccepts` and `Stop_ThenNextStops_WithStalledClient_Ends` must fail, one for each change. If one passes, sharpen it. Restore the code.
+- [ ] **Step 5: Run the tests 5 times in a row, then the commit gate.** Expected: PASS every time.
+- [ ] **Step 6: Commit** `feat(S28): harden PipeBroadcastSink lifecycle (S28 Task 3)`
 
 ### Task 4: Reconnecting reader
 
 **Files:**
 - Create: `src/Relay.Pipes/ReconnectDelay.cs`, `src/Relay.Pipes/PipeReaderState.cs`, `src/Relay.Pipes/ReconnectingPipeReader.cs`
+- Modify: `src/Relay.Pipes/PublicAPI.Unshipped.txt`
 - Test: `tests/Relay.Tests/Pipes/ReconnectDelayTests.cs`, `tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs`
 
 **Interfaces:**
-- Consumes: `PipeHandshake`, `RawPipeServer`, `WaitUntil`, `Entry40`.
-- Produces: `ReconnectingPipeReader<T>` and `PipeReaderState` as in the spec; `internal struct ReconnectDelay` with `ReconnectDelay(int initialMs, int maxMs)`, `int NextMs()` and `void Reset()`.
+- Consumes: `PipeHandshake.Size`, `Write(Span<byte>, int)`, `IsValid(ReadOnlySpan<byte>, int)`; `RawPipeServer`, `WaitUntil`, `Entry40` from `tests/Relay.Tests/Pipes/PipeTestSupport.cs`; Prim `IClock`, `ManualClock`, `HfClock.Frequency`.
+- Produces, internal: `struct ReconnectDelay` with `ReconnectDelay(int initialMs, int maxMs)`, `int NextMs()`, `void Reset()`.
+- Produces, public:
+
+```csharp
+public enum PipeReaderState { Idle, Connecting, Connected, Stopped }
+
+public sealed class ReconnectingPipeReader<T> : IDisposable where T : unmanaged
+{
+    public ReconnectingPipeReader(string pipeName, int ringCapacity, IClock? clock = null,
+        int initialBackoffMs = 500, int maxBackoffMs = 5_000, int connectTimeoutMs = 2_000); // null clock: SystemClock.Instance
+    public PipeReaderState State { get; }
+    public int  ConsecutiveFailures { get; }   // reset by a valid handshake
+    public long HandshakeRejects { get; }
+    public Exception? LastError { get; }
+    public void Start();                       // second call: no-op; after Stop: InvalidOperationException
+    public bool TryRead(out T item);           // single consumer thread
+    public void Stop();
+    public void Dispose();
+}
+```
+
+**Test rules:** pipe names are `"rp-" + Guid.NewGuid().ToString("N")[..8]`. Every wait has a deadline of at most 5 s; no fixed sleep decides a result. "Linux only" means a file-local `FactAttribute` that sets `Skip`, as `WindowsFactAttribute` in `tests/Relay.Tests/SwanRoutes/ReceiverSharedMemoryRouteTests.cs`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -256,23 +329,34 @@ if (Volatile.Read(ref _stopping) != 0) Volatile.Write(ref _accepting, 0);
 |---|---|
 | `TryRead_AfterHandshake_ReturnsItemsInOrder` | 1,000 items equal; `State` is `Connected`; `ConsecutiveFailures == 0` |
 | `Start_BeforeServer_ConnectsLater` | server created after the first failure; the item arrives |
-| `ServerRestart_ReconnectsAndContinues` | items from both servers arrive; `State` passes through `Connecting` |
+| `ServerRestart_ReconnectsAndContinues` | items from both servers arrive; `State` is `Connecting` in between |
 | `PartialRecord_AtDisconnect_IsDiscarded` | the server sends 1.5 records and closes; the next server sends one; exactly 2 whole records are read |
 | `RecordSplitAcrossWrites_IsReassembled` | one record in two writes is read once, equal |
 | `BadHandshake_IsRejectedCountedAndRetried` | wrong magic, version and size in turn: `HandshakeRejects == 3`; then a good server works |
 | `RawStructServer_WithoutHandshake_DeliversNothing` | the server sends 64-byte records; `HandshakeRejects >= 1`; `TryRead` is false |
 | `SilentServer_HandshakeTimesOut` | `connectTimeoutMs: 200`; the server accepts and sends nothing; `ConsecutiveFailures >= 1` |
-| `Backoff_WaitsForClock` | `ManualClock`; no server until the first failure, then a server starts; no connection within 300 ms; after `Advance` of 500 ms in ticks it connects |
+| `Backoff_WaitsForClock` | `ManualClock`, `connectTimeoutMs: 200`; no server until the first failure, then one starts; no connection within 300 ms; after advancing 500 ms in ticks it connects |
+| `Backoff_ResetByHandshake` | `ManualClock`; two failures (500, then 1,000 ms), connect, server closes; advancing 500 ms is enough to reconnect |
 | `RingFull_AppliesBackPressure_NoLoss` | ring 16; 10,000 items; a slow consumer reads all in order |
 | `Stop_DuringBackoffWithFrozenClock_Returns` | `Stop()` returns in under 2 s; `State` is `Stopped` |
+| `Stop_WhileConnected_LeavesNoError` | `LastError` is null |
 | `StopAndDispose_WithFullRing_DoNotThrow` | items already in the ring are readable after `Stop`; `Dispose` twice |
-| `UnusablePath_ProcessSurvives` | Linux only, as in Task 3; `LastError` is set |
+| `UnusablePath_ProcessSurvives` | Linux only; pipe name `/nonexistent-relay/p`; `LastError` is set |
 | `Ctor_InvalidArguments_Throw` | empty name; `initialBackoffMs` 0; `initialBackoffMs` above `maxBackoffMs`; `connectTimeoutMs` 0 |
 
 - [ ] **Step 2: Run them.** `dotnet test tests/Relay.Tests -c Release --filter "FullyQualifiedName~Reconnect"`. Expected: build error, types not found.
-- [ ] **Step 3: Implement `ReconnectDelay`, then `ReconnectingPipeReader<T>`** by the spec, § Reader thread. Fixed values: staging buffer 256 items; clock poll every 10 ms on the stop signal; stop join 2 s; thread `relay-pipe-reader-<pipeName>`, background. The handshake read uses a linked `CancellationTokenSource` with `CancelAfter(connectTimeoutMs)`. `Start` follows the rules of the sink.
+- [ ] **Step 3: Implement `ReconnectDelay`, then `ReconnectingPipeReader<T>`**
+  - **Thread:** background, named `relay-pipe-reader-<pipeName>`; one `CancellationTokenSource` for the stop.
+  - **Connect:** `NamedPipeClientStream`, `InOut` (the server detects a dead client through its own read), `PipeOptions.Asynchronous`, limit `connectTimeoutMs`.
+  - **Handshake:** read 8 bytes within `connectTimeoutMs`, through a linked source with `CancelAfter`. On Linux a client can connect while all slots are busy and then receives nothing. An invalid handshake adds one to `HandshakeRejects` and counts as a failure.
+  - **Read:** staging buffer of 256 items; publish whole records to the ring and move the partial tail to the front. Discard the tail on a disconnect.
+  - **Ring full:** retry with `Sleep(1)` while watching the stop signal. Never drop.
+  - **Backoff:** wait before every attempt except the first, also after a disconnect. Due time = `clock.NowTicks` + delay in ticks; check it every 10 ms on the stop signal. A valid handshake resets the delay and `ConsecutiveFailures`.
+  - **Exceptions:** catch every one, store it in `LastError`, back off. A cancellation after the stop flag is not stored.
+  - **Stop:** cancel and join for up to 2 s. `Dispose` frees the ring only if the thread ended or never started.
+  - XML docs state: one consumer thread; `TryRead` must have stopped before `Dispose`; items stay readable after `Stop`; items published while disconnected are lost.
 - [ ] **Step 4: Run the tests 5 times in a row, then the commit gate.** Expected: PASS every time.
-- [ ] **Step 5: Update `PublicAPI.Unshipped.txt`,** build with `-warnaserror`. Expected: no `RS0016`.
+- [ ] **Step 5: List the public members in `PublicAPI.Unshipped.txt`.** Run `dotnet build src/Relay.Pipes -c Release -warnaserror`. Expected: no `RS0016`.
 - [ ] **Step 6: Commit** `feat(S28): add ReconnectingPipeReader (S28 Task 4)`
 
 ### Task 5: Both ends together, allocation and benchmark
@@ -282,8 +366,10 @@ if (Volatile.Read(ref _stopping) != 0) Volatile.Write(ref _accepting, 0);
 - Modify: `benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj` (reference `Relay.Pipes`)
 
 **Interfaces:**
-- Consumes: `PipeBroadcastSink<T>`, `ReconnectingPipeReader<T>`.
+- Consumes: `PipeBroadcastSink<T>(string pipeName, int ringCapacity, int maxClients = 4)` with `Start`, `Stop`, `ConnectedClients`, `DroppedRingFull`; `ReconnectingPipeReader<T>(string pipeName, int ringCapacity, …)` with `Start`, `TryRead(out T)`, `State`; `WaitUntil` from `tests/Relay.Tests/Pipes/PipeTestSupport.cs`.
 - Produces: the evidence for the leaf's exit.
+
+**Test rules:** pipe names are `"rp-" + Guid.NewGuid().ToString("N")[..8]`. Every wait has a deadline of at most 5 s; no fixed sleep decides a result. The handshake is sent **before** the slot accepts items, so a test publishes only after `WaitUntil(() => sink.ConnectedClients == n)`. Rings hold at least 1,024 items for 1,000 published and 16,384 for 10,000, unless the test wants a full ring. The reader's `State == Connected` is not enough: it is set before the slot accepts.
 
 - [ ] **Step 1: Write the tests**
 
@@ -294,25 +380,25 @@ if (Volatile.Read(ref _stopping) != 0) Volatile.Write(ref _accepting, 0);
 | `Enqueue_WithTwoClients_AllocatesZero` | warm up, then 10,000 `Enqueue`: `GC.GetAllocatedBytesForCurrentThread` difference is 0 |
 | `TryRead_AllocatesZero` | the same for 10,000 `TryRead` |
 
-- [ ] **Step 2: Run them.** `dotnet test tests/Relay.Tests -c Release --filter "FullyQualifiedName~PipeEndToEndTests"`. Expected: PASS. A failure is a defect of Task 2, 3 or 4: fix it there, in its own commit.
-- [ ] **Step 3: Write the benchmark:** `[MemoryDiagnoser]`, `[Params(0, 1, 4)] int Clients`, one method `Enqueue()` with `Entry64`. Each client is drained by its own thread.
+- [ ] **Step 2: Run them.** `dotnet test tests/Relay.Tests -c Release --filter "FullyQualifiedName~PipeEndToEndTests"`. Expected: PASS. A failure is a defect of an earlier task: fix it in its own commit.
+- [ ] **Step 3: Write the benchmark.** `[MemoryDiagnoser]`, `[Params(0, 1, 4)] int Clients`, `Entry64`, ring 65,536, each client drained by its own thread. One method publishes 32,768 items with `OperationsPerInvoke = 32_768`. `[IterationSetup]` waits until the clients have read everything. `[GlobalCleanup]` throws if `DroppedRingFull` is not 0. An unpaced loop would measure the full-ring path instead.
 - [ ] **Step 4: Smoke run.** `dotnet run -c Release --project benchmarks/Relay.Benchmarks -- --filter "*PipeBroadcastSink*" --job dry --inProcess`. Expected: 3 cases, no error. Do not store the numbers.
-- [ ] **Step 5: Prove the exit.** `git diff --stat origin/develop -- src/Relay`. Expected: no output.
+- [ ] **Step 5: Prove the exit.** `git diff --stat origin/develop...HEAD -- src/Relay`. Expected: no output.
 - [ ] **Step 6: Commit** `test(S28): cover both pipe ends and add the benchmark (S28 Task 5)`
 
 ### Task 6: Documentation
 
 **Files:**
-- Modify: `docs/architecture-decisions.md`, `docs/TOPOLOGY.md`, `README.md`, `CLAUDE.md`, `docs/roadmap.md`
+- Modify: `docs/architecture-decisions.md`, `docs/TOPOLOGY.md`, `README.md`, `CLAUDE.md`, `docs/roadmap.md`, and what the rebuild regenerates (`docs/roadmap.data.json`, `docs/_index.md`)
 - Create: `changelog.d/<branch-slug>.md`
 
 **Interfaces:**
 - Consumes: the final public surface.
 - Produces: nothing for later tasks.
 
-- [ ] **Step 1: ADR.** Next free number, in the format of the file: `Relay.Pipes` accepts payloads that are not a multiple of 64 bytes. Reason, limit on `Next` and scope come from the spec, § Payload size. Add a pointer to it at the end of ADR-4.
+- [ ] **Step 1: ADR.** Next free number, in the format of the file: `Relay.Pipes` accepts payloads that are not a multiple of 64 bytes. Reason: Wave's `QuoteSnapshot` has 40 bytes, and padding it to 64 adds 60% to every pipe write to avoid some false sharing on a warm path. Limit: such a `T` cannot use a typed queue sink as `Next`, whose constructor rejects it. Scope: `Relay.Pipes` only. Add a pointer to it at the end of ADR-4.
 - [ ] **Step 2: Reference docs.** TOPOLOGY: assembly tree, dependency lines and the tier table (warm). README: project table, and one usage example with a sink, a reader, the stop order and the live-only rule. `CLAUDE.md`: § Tier, because the hot scope is no longer all of `src/`, and one row for the sink in § Concrete Sinks.
-- [ ] **Step 3: Pending items.** In the S28 row keep the four owner items: Windows validation, official baselines, tag, feed publish. Windows validation covers buffer size, all slots busy, cancellation, a client that leaves during accept, and a reader under another account.
+- [ ] **Step 3: Pending items.** In the S28 row keep the four owner items: Windows validation, official baselines, tag, feed publish. Windows validation covers buffer size, all slots busy, cancellation, `Disconnect()` and stream reuse, a client that leaves during accept, a name held by another process, and a reader under another account.
 - [ ] **Step 4: Changelog fragment** through the `changelog-draft` skill.
 - [ ] **Step 5: Rebuild** with `python ~/.claude/design/_build_proto.py .`, run the commit gate, and check that every relative link in the changed files resolves. Expected: gate passes, no dead link.
 - [ ] **Step 6: Commit** `docs(S28): document Relay.Pipes (S28 Task 6)`
