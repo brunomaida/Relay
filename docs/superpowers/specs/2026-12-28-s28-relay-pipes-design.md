@@ -77,7 +77,7 @@ This design therefore targets **Relay as S5.1 leaves it**: the core already depe
 ┌──────────────┐   Accept   ┌──────────────────────────────┐            ┌───────────────────────────┐
 │ Enqueue(in T)├──────┬────>│ slot 0: SpscRing ─> thread 0 ├── pipe ───>│ ReconnectingPipeReader<T> │
 └──────────────┘      ├────>│ slot 1: SpscRing ─> thread 1 ├── pipe ───>│  I/O thread ─> SpscRing   │
-                      └──x  │ slot 2: no client, accepting │            │  TryRead(out T)           │
+                      └──x  │ slot 2: waiting for a client │            │  TryRead(out T)           │
    no slot took it          └──────────────────────────────┘            └───────────────────────────┘
         └──> Next (if set)
 ```
@@ -92,7 +92,7 @@ public sealed class PipeBroadcastSink<T> : DispatchSink<T> where T : unmanaged
     public PipeBroadcastSink(string pipeName, int ringCapacity, int maxClients = 4);
 
     public int  MaxClients { get; }
-    public int  ConnectedClients { get; }
+    public int  ConnectedClients { get; }           // slots with accepting = true
     public long DroppedRingFull { get; }            // sum over all slots
     public long GetDroppedRingFull(int slot);
     public long DroppedNoClient { get; }            // no client and no Next
@@ -174,9 +174,9 @@ create server stream ─> wait for client ─> write handshake ─> empty ring �
 - **Drain:** `TryConsumeBatch` into a pinned staging buffer of up to 256 items, then one `WriteAsync` of the whole batch with the stop token. The thread takes the result inline when it completed synchronously, and blocks on it otherwise.
 - **Idle:** spin, yield, then `Sleep(1)`, the cadence of the core sinks.
 - **Dead client while idle:** a write is the only other way to notice a dead client, so on a quiet symbol a dead client would hold its slot for a long time. The slot keeps one 1-byte `ReadAsync` pending per connection. The client never writes, so any completion of that read means the connection is over.
-- **Create failure:** record `LastError`, wait 1 s on the stop signal, try again.
-- **Handshake failure:** accept the next client at once, without a wait. On Linux, clients that gave up stay in the accept queue; a wait for each would block a live client for minutes.
-- **Exceptions that never end the thread:** `IOException`, `UnauthorizedAccessException`, `ObjectDisposedException`, and `OperationCanceledException` outside of a stop.
+- **Create or accept failure:** record `LastError`, wait 1 s on the stop signal, try again. Without the wait, a process with no free file descriptor would spin.
+- **Handshake write failure:** accept the next client at once, without a wait. On Linux, clients that gave up stay in the accept queue; a wait for each would block a live client for minutes.
+- **Exceptions:** the loop catches every exception, stores it in `LastError` and takes the matching path above. A list of types is not safe: on Linux a create, accept or connect can throw `SocketException`, which is not an `IOException`, and an exception that leaves a thread ends the process.
 - **Stop race:** after setting `accepting = true` the thread issues a full fence and reads the stop flag again. If a stop has begun, it clears `accepting` itself. `Stop` sets the stop flag before it clears `accepting`, so no order of the two leaves a stopping slot open.
 
 ### Ring lifetime
@@ -184,17 +184,17 @@ create server stream ─> wait for client ─> write handshake ─> empty ring �
 A ring is native memory. Freeing it while the producer can still publish is a use-after-free. So:
 
 - Rings are allocated in the constructor and freed only in `Dispose`, never on a disconnect.
-- Items left in the ring after a disconnect are emptied by the slot thread, the only consumer, after the next handshake and just before `accepting = true`. They are added to `DiscardedOnDisconnect`, with the batch whose write failed.
+- Items left in the ring are emptied by the slot thread, the only consumer, at three points: right after a disconnect, just before `accepting = true`, and when the thread ends. Each time they are added to `DiscardedOnDisconnect`, as is a batch whose write failed or was cancelled.
 - An `Enqueue` call that read `accepting = true` just before the disconnect may publish after that emptying. The next client can then receive **at most one** stale item. This is documented, not prevented: preventing it needs a producer handshake on every item.
 - `Dispose` requires that the producer has stopped, as for every Relay sink.
-- If a slot thread does not end after cancellation and a second join of 1 s, its ring is **not** freed. A leak at shutdown is better than a crash.
+- If a slot thread does not end within the join limits of `Stop`, its ring is **not** freed. A leak at shutdown is better than a crash.
 
 ### Stop
 
 1. Set the stop flag, then `accepting = false` on every slot. From here a late `Enqueue` goes to `Next`.
 2. A slot that is waiting for a client, writing a handshake or waiting after a create failure is cancelled at once.
 3. A slot with a client drains its ring until it is empty or `drainTimeoutMs` ends. At the deadline its blocked write is cancelled.
-4. Join every thread.
+4. Join the threads. The limits are shared by all slots, not per slot: `drainTimeoutMs`, then 1 s after the cancellation. `Stop` returns after that even if a thread is stuck.
 
 ### Wire format
 
@@ -233,7 +233,7 @@ Records already in the reader's ring stay readable after a disconnect and after 
 
 **Stop and lifetime:** `Stop` cancels the pending connect or read and joins for up to 2 s. `TryRead` must have stopped before `Dispose`. If the thread did not end, the ring is not freed, as in the sink.
 
-**Exceptions that lead to a retry:** `IOException`, `TimeoutException`, `UnauthorizedAccessException`, and `OperationCanceledException` outside of a stop. Each is stored in `LastError`.
+**Exceptions:** as in the slot thread, the loop catches every exception, stores it in `LastError` and backs off.
 
 **Backoff:** every attempt after the first waits, including the one right after a disconnect, so a server that accepts and drops cannot cause a tight loop. The wait starts at `initialBackoffMs`, doubles on each failure, is capped at `maxBackoffMs`, and is reset by a successful handshake. The due time comes from `IClock.NowTicks`; the thread checks it every 10 ms on the stop signal, so `ManualClock` controls it in tests. The connect and handshake limits use real time, because the operating system call does.
 
@@ -264,7 +264,7 @@ Real pipes, xUnit, no mocks. Pipe names are unique per test.
 | Fan-out | N clients receive the same sequence; client N+1 gets no handshake and connects after a slot is free |
 | Isolation | One client that never reads: the other receives everything; drops are counted only for the stalled slot |
 | `Next` | No client, with and without `Next`; one full client among two; all clients full; stop order with a queue sink as `Next` and a stalled client |
-| Lifecycle | Dead idle client frees its slot; stop with a blocked write ends within the limit; stop while waiting for a client and during a handshake; no slot left accepting after a stop; dispose without start |
+| Lifecycle | Dead idle client frees its slot; stop with a blocked write ends within the limit; stop while waiting for a client and during a handshake; no slot left accepting after a stop; dispose without start; an unusable pipe path does not end the process, for sink and reader |
 | Stale data | Items left by client 1 do not reach client 2 and are counted as discarded |
 | Abandoned clients | With all slots taken, several clients connect and leave; a live client then gets the next free slot without a wait per dead one |
 | Handshake | Wrong magic, version and size are rejected, counted and retried |
@@ -278,7 +278,7 @@ Exit "Relay BDN unchanged": the diff of `src/Relay` is empty, and the owner's of
 
 These need the owner's machine or Windows, and are recorded in the S28 roadmap row:
 
-- Windows validation. .NET named pipes on Linux run over Unix sockets, so buffer sizes, the all-slots-busy behaviour and cancellation must be checked on Windows. Include a reader that runs under another account or elevation than the server: the default Windows pipe permissions may refuse the duplex open.
+- Windows validation. .NET named pipes on Linux run over Unix sockets, so buffer sizes, the all-slots-busy behaviour and cancellation must be checked on Windows. Include a reader that runs under another account or elevation than the server: the default Windows pipe permissions may refuse the duplex open. Include also a client that leaves before its accept completes, which may surface as an accept error.
 - Official benchmark baselines.
 - Tag and feed publish.
 
