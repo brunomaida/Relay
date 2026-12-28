@@ -21,7 +21,7 @@
       "testing",
       "tests"
     ],
-    "progress": 60,
+    "progress": 50,
     "docs": [],
     "children": [
       {
@@ -214,6 +214,42 @@
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P11",
+        "type": "phase",
+        "name": "Phase 11: Named-Pipe Fan-out",
+        "start": "2026-12-27",
+        "end": "2026-12-29",
+        "status": "todo",
+        "statusLabel": "Registered",
+        "tags": [
+          "core"
+        ],
+        "progress": 0,
+        "docs": [],
+        "children": [
+          {
+            "id": "S28",
+            "type": "spec",
+            "name": "Relay.Pipes broadcast sink and reconnecting reader",
+            "start": "2026-12-27",
+            "end": "2026-12-29",
+            "status": "todo",
+            "statusLabel": "Registered",
+            "tags": [
+              "core"
+            ],
+            "progress": 0,
+            "docs": [],
+            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Pending on the owner's machine: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
             "version": "Unreleased",
             "verBadge": null
           }
