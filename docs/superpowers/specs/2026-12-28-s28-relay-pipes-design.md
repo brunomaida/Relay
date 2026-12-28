@@ -170,7 +170,7 @@ create server stream ─> wait for client ─> write handshake ─> empty ring �
         └── Disconnect() <──── accepting = false <── client gone or I/O error <── drain batches
 ```
 
-After a client leaves, the slot calls `Disconnect()` on its stream and waits for the next client on the same stream. It disposes the stream only at the end, or when the stream itself fails. On Linux all instances of one name share a listening socket; when the last instance is disposed, that socket closes and every queued client is reset.
+After a client leaves, the slot calls `Disconnect()` on its stream and waits for the next client on the same stream. Before `Disconnect()` it cancels the pending 1-byte read through a token of that connection and waits for it: after a failed write the peer may still hold its end open, and the read would never complete by itself. A failed handshake write takes the same path. The slot disposes the stream, and creates a new one, only after an accept error or when `Disconnect()` fails. On a stop it disposes the stream **without** `Disconnect()`, which on Windows discards data the client has not read yet. On Linux all instances of one name share a listening socket; when the last instance is disposed, that socket closes and every queued client is reset.
 
 - **Stream options:** `PipeDirection.InOut`, byte mode, `PipeOptions.Asynchronous`, `maxNumberOfServerInstances = maxClients`, and an explicit output buffer of 64 KiB. The .NET default is 0, and on Windows a write to a pipe without a buffer waits for the client to read. Asynchronous mode is what makes a blocked accept or write cancellable; disposing the handle under a blocked synchronous call is not a reliable way out.
 - **Drain:** `TryConsumeBatch` into a pinned staging buffer of up to 256 items, then one `WriteAsync` of the whole batch with the stop token. The thread takes the result inline when it completed synchronously, and blocks on it otherwise.
@@ -179,7 +179,7 @@ After a client leaves, the slot calls `Disconnect()` on its stream and waits for
 - **Create or accept failure:** record `LastError`, wait 1 s on the stop signal, try again. Without the wait, a process with no free file descriptor would spin.
 - **Handshake write failure:** accept the next client at once, without a wait. On Linux, clients that gave up stay in the accept queue; a wait for each would block a live client for minutes.
 - **Exceptions:** the loop catches every exception, stores it in `LastError` and takes the matching path above. A cancellation caused by `Stop` is not an error and is not stored. A list of types is not safe: on Linux a create, accept or connect can throw `SocketException`, which is not an `IOException`, and an exception that leaves a thread ends the process.
-- **Stop race:** after setting `accepting = true` the thread issues a full fence and reads the stop flag again. If a stop has begun, it clears `accepting` itself. `Stop` sets the stop flag before it clears `accepting`, so no order of the two leaves a stopping slot open.
+- **Stop race:** the gate is one state field: closed, accepting or stopping. The slot opens it only with a compare-exchange from closed to accepting; `Stop` writes stopping with an exchange. A slot can therefore never open after `Stop` has reached it. In this document `accepting = true` means that state.
 
 ### Ring lifetime
 
