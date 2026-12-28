@@ -2,7 +2,7 @@
 title: "S28 Relay.Pipes: Design"
 type: spec
 solution: Relay
-status: draft
+status: approved
 created: 2026-12-28
 ---
 
