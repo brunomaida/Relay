@@ -1,5 +1,5 @@
 ---
-adr: ADR-11
+adr: updated
 budget: docs/TOPOLOGY.md +60 names the Prim types that replace the deleted internal ones
 ---
 
