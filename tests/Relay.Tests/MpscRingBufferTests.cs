@@ -2,12 +2,12 @@ using System;
 using System.Runtime.InteropServices;
 using System.Threading;
 using FluentAssertions;
-using Relay.Buffers;
+using Prim.Buffers;
 using Xunit;
 
 namespace Relay.Tests;
 
-/// <summary>Unit tests for the internal <see cref="MpscRingBuffer{T}"/>.</summary>
+/// <summary>Unit tests for the internal <see cref="MpscRing{T}"/>.</summary>
 public sealed class MpscRingBufferTests
 {
     // ── constructor validation ────────────────────────────────────────────────
@@ -18,7 +18,7 @@ public sealed class MpscRingBufferTests
     [InlineData(100)]
     public void Constructor_NonPowerOfTwo_Throws(int capacity)
     {
-        var act = () => new MpscRingBuffer<TestEntry64>(capacity);
+        var act = () => new MpscRing<TestEntry64>(capacity);
         act.Should().Throw<ArgumentException>();
     }
 
@@ -27,7 +27,7 @@ public sealed class MpscRingBufferTests
     [InlineData(16)]
     public void Constructor_PowerOfTwo_Succeeds(int capacity)
     {
-        var act = () => new MpscRingBuffer<TestEntry64>(capacity);
+        var act = () => new MpscRing<TestEntry64>(capacity);
         act.Should().NotThrow();
     }
 
@@ -36,7 +36,7 @@ public sealed class MpscRingBufferTests
     [InlineData(-1)]
     public void Constructor_ZeroOrNegative_Throws(int capacity)
     {
-        var act = () => new MpscRingBuffer<TestEntry64>(capacity);
+        var act = () => new MpscRing<TestEntry64>(capacity);
         act.Should().Throw<ArgumentException>();
     }
 
@@ -45,7 +45,7 @@ public sealed class MpscRingBufferTests
     [Fact]
     public void TryPublish_SingleItem_RoundTripSucceeds()
     {
-        var ring = new MpscRingBuffer<TestEntry64>(4);
+        var ring = new MpscRing<TestEntry64>(4);
         var item = new TestEntry64 { A = unchecked((long)0xDEADBEEF_CAFEBABE), B = unchecked((long)0x1234_5678_9ABC_DEF0) };
 
         ring.TryPublish(in item).Should().BeTrue();
@@ -60,7 +60,7 @@ public sealed class MpscRingBufferTests
     public void TryPublish_FillToCapacity_ReturnsFalseWhenFull()
     {
         const int capacity = 16;
-        var ring = new MpscRingBuffer<TestEntry64>(capacity);
+        var ring = new MpscRing<TestEntry64>(capacity);
         var item = new TestEntry64 { A = 1 };
 
         for (int i = 0; i < capacity; i++)
@@ -78,7 +78,7 @@ public sealed class MpscRingBufferTests
     [Fact]
     public void TryConsume_Empty_ReturnsFalse()
     {
-        var ring = new MpscRingBuffer<TestEntry64>(4);
+        var ring = new MpscRing<TestEntry64>(4);
         ring.TryConsume(out _).Should().BeFalse();
     }
 
@@ -87,7 +87,7 @@ public sealed class MpscRingBufferTests
     [Fact]
     public void IsEmpty_TracksPublished()
     {
-        var ring = new MpscRingBuffer<TestEntry64>(4);
+        var ring = new MpscRing<TestEntry64>(4);
         var item = new TestEntry64 { A = 7 };
 
         ring.IsEmpty.Should().BeTrue("fresh ring is empty");
@@ -104,7 +104,7 @@ public sealed class MpscRingBufferTests
     [Fact]
     public void Reset_ClearsState()
     {
-        var ring = new MpscRingBuffer<TestEntry64>(4);
+        var ring = new MpscRing<TestEntry64>(4);
         var item = new TestEntry64 { A = 5 };
 
         ring.TryPublish(in item);
@@ -127,7 +127,7 @@ public sealed class MpscRingBufferTests
     public void SingleProducerSingleConsumer_1KItems_InOrderDelivery()
     {
         const int count = 1024;
-        var ring = new MpscRingBuffer<TestEntry64>(count);
+        var ring = new MpscRing<TestEntry64>(count);
 
         for (int i = 0; i < count; i++)
         {
@@ -155,7 +155,7 @@ public sealed class MpscRingBufferTests
 
         // Ring large enough that TryPublish rarely returns false; producers do NOT retry.
         // We use a larger ring and confirm count at the end rather than mid-run.
-        var ring    = new MpscRingBuffer<TestEntry64>(65536);
+        var ring    = new MpscRing<TestEntry64>(65536);
         var barrier = new ManualResetEventSlim(false);
         var threads = new Thread[producers];
 
@@ -225,7 +225,7 @@ public sealed class MpscRingBufferTests
         const int total        = producers * itemsPerProd;
 
         // Small ring forces frequent full-ring fallback; producers spin-retry.
-        var ring    = new MpscRingBuffer<TestEntry64>(1024);
+        var ring    = new MpscRing<TestEntry64>(1024);
         var barrier = new ManualResetEventSlim(false);
         var threads = new Thread[producers];
 

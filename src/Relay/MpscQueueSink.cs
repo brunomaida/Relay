@@ -2,9 +2,9 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using Prim.Buffers;
 using Prim.Threading;
 using Prim.Time;
-using Relay.Buffers;
 using Relay.Internal;
 
 namespace Relay;
@@ -36,7 +36,7 @@ public abstract class MpscQueueSink<T> : DispatchSink<T> where T : unmanaged
     private const int SleepMs   = 1;
     private const int BatchSize = 256;
 
-    private readonly MpscRingBuffer<T> _ring;
+    private readonly MpscRing<T> _ring;
     private readonly long              _flushIntervalTicks;
     private readonly string            _pipeName;
     private readonly T[]               _consumeBuf;
@@ -96,7 +96,7 @@ public abstract class MpscQueueSink<T> : DispatchSink<T> where T : unmanaged
         int            affinityCpu    = -1)
     {
         SinkConstraints.AssertCacheLineAligned<T>();
-        _ring               = new MpscRingBuffer<T>(ringCapacity);
+        _ring               = new MpscRing<T>(ringCapacity);
         _flushIntervalTicks = (long)flushIntervalMs * (Stopwatch.Frequency / 1_000);
         _pipeName           = pipeName;
         _consumeBuf         = GC.AllocateArray<T>(BatchSize, pinned: true);

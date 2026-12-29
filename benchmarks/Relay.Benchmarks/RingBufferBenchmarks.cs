@@ -1,18 +1,18 @@
 using BenchmarkDotNet.Attributes;
-using Relay.Buffers;
+using Prim.Buffers;
 
 namespace Relay.Benchmarks;
 
 /// <summary>
-/// Measures SpscRingBuffer primitives on a single thread.
+/// Measures SpscRing primitives on a single thread.
 /// No consumer thread — isolates atomic read/write cost from thread coordination.
 /// </summary>
 [MemoryDiagnoser]
 [DisassemblyDiagnoser(maxDepth: 3)]
 public class RingBufferBenchmarks
 {
-    private SpscRingBuffer<Entry64> _ring = null!;
-    private SpscRingBuffer<Entry64> _ringFull = null!;
+    private SpscRing<Entry64> _ring = null!;
+    private SpscRing<Entry64> _ringFull = null!;
     private Entry64[] _batch = null!;
     private Entry64[] _scratch = null!;
     private Entry64 _item;
@@ -26,10 +26,10 @@ public class RingBufferBenchmarks
     [GlobalSetup]
     public void GlobalSetup()
     {
-        _ring = new SpscRingBuffer<Entry64>(Capacity);
+        _ring = new SpscRing<Entry64>(Capacity);
         _item = new Entry64 { A = 42, B = 99 };
 
-        _ringFull = new SpscRingBuffer<Entry64>(Capacity);
+        _ringFull = new SpscRing<Entry64>(Capacity);
         for (int i = 0; i < Capacity; i++)
             _ringFull.TryPublish(in _item);
 

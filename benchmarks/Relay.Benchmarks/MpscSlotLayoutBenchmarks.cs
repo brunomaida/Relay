@@ -3,12 +3,12 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 using BenchmarkDotNet.Attributes;
-using Relay.Buffers;
+using Prim.Buffers;
 
 namespace Relay.Benchmarks;
 
 /// <summary>
-/// Compares <see cref="MpscRingBuffer{T}"/> (v4 stride layout: Published on its own
+/// Compares <see cref="MpscRing{T}"/> (v4 stride layout: Published on its own
 /// 64-byte cache line, Value on the next) against the legacy Slot-based layout
 /// (Value at offset 4/8, straddles cache lines for all valid T).
 /// </summary>
@@ -30,7 +30,7 @@ public class MpscSlotLayoutBenchmarks
     [Params(1_024, 65_536)]
     public int Capacity;
 
-    private MpscRingBuffer<Entry64>       _ring       = null!;
+    private MpscRing<Entry64>       _ring       = null!;
     private MpscRingBufferLegacy<Entry64> _legacyRing = null!;
     private Entry64                       _item;
     private Thread[]                      _producers    = null!;
@@ -47,7 +47,7 @@ public class MpscSlotLayoutBenchmarks
     [IterationSetup(Target = nameof(StrideLayout_Throughput))]
     public void SetupStride()
     {
-        _ring = new MpscRingBuffer<Entry64>(Capacity);
+        _ring = new MpscRing<Entry64>(Capacity);
         InitShared();
 
         for (int i = 0; i < ProducerCount; i++)

@@ -1,10 +1,11 @@
 using System;
 using System.Reflection;
 using FluentAssertions;
-using Relay.Buffers;
+using Prim.Buffers;
 using Relay.Memory;
 using Relay.Sinks;
 using Xunit;
+using NativeBuffer = Relay.Memory.NativeBuffer;
 
 namespace Relay.Tests.Memory;
 
@@ -38,13 +39,13 @@ public sealed class AllocationAccountingTests
     [Fact]
     public void SpscRingBuffer_Dispose_ReturnsAllOutstandingAlignedBytes()
     {
-        long before = NativeBuffer.AlignedBytesOutstanding;
+        long before = Prim.Buffers.NativeBuffer.BytesOutstanding;
 
-        var ring = new SpscRingBuffer<Payload64>(64);
-        NativeBuffer.AlignedBytesOutstanding.Should().Be(before + 64 * 64);
+        var ring = new SpscRing<Payload64>(64);
+        Prim.Buffers.NativeBuffer.BytesOutstanding.Should().Be(before + 64 * 64);
 
         ring.Dispose();
-        NativeBuffer.AlignedBytesOutstanding.Should().Be(before);
+        Prim.Buffers.NativeBuffer.BytesOutstanding.Should().Be(before);
     }
 
     [Fact]

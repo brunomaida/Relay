@@ -122,7 +122,7 @@ public sealed class NativeAllocationGateTests
         // would make offendingFiles vacuously empty regardless of whether the regex logic is sound.
         // A known real call site must survive the skip/exempt filters, or the scan itself is broken.
         scannedRelativePaths.Should().Contain(
-            Path.Combine("Buffers", "MpscRingBuffer.cs"),
+            Path.Combine("Buffers", "SpscByteRingBuffer.cs"),
             "the scan must actually reach known non-exempt source files — an empty/over-filtered scan would make the assertion below vacuously pass");
 
         offendingFiles.Should().BeEmpty(
@@ -171,7 +171,7 @@ public sealed class NativeAllocationGateTests
     [Fact]
     public void Detector_IgnoresXmlDocReferences()
     {
-        // Mirrors the real false-positive case in SpscRingBuffer.cs:19.
+        // Mirrors the real false-positive case in Sinks/MemorySink.cs.
         const string fixture = """
             /// Backing memory is allocated via <see cref="NativeMemory.AlignedAlloc(nuint, nuint)"/> with
             /// 64-byte alignment.

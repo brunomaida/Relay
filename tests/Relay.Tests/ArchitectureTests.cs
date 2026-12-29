@@ -11,7 +11,8 @@ public sealed class ArchitectureTests
 {
     private static readonly Assembly s_relay = typeof(DispatchSink<>).Assembly;
 
-    private static readonly string[] MovedToPrim = ["HfClock", "ThreadAffinity"];
+    private static readonly string[] MovedToPrim =
+        ["HfClock", "ThreadAffinity", "SpscRingBuffer", "MpscRingBuffer", "PaddedLong"];
 
     [Fact]
     public void Relay_DefinesNoTypeThatPrimShips() =>

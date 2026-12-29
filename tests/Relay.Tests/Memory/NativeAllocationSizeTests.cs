@@ -1,10 +1,11 @@
 using System;
 using System.Reflection;
 using FluentAssertions;
-using Relay.Buffers;
+using Prim.Buffers;
 using Relay.Memory;
 using Relay.Sinks;
 using Xunit;
+using NativeBuffer = Relay.Memory.NativeBuffer;
 
 namespace Relay.Tests.Memory;
 
@@ -41,7 +42,7 @@ public sealed unsafe class NativeAllocationSizeTests
 
     private static void AssertSpscBlockSize<T>(int capacity) where T : unmanaged
     {
-        using var ring = new SpscRingBuffer<T>(capacity);
+        using var ring = new SpscRing<T>(capacity);
         void* basePtr = GetPrivatePointer(ring, "_basePtr");
         nuint expected = (nuint)(capacity * sizeof(T));
         AssertInBand(NativeSizeProbe.AlignedMsize(basePtr), expected);
@@ -49,7 +50,7 @@ public sealed unsafe class NativeAllocationSizeTests
 
     private static void AssertMpscBlockSize<T>(int capacity) where T : unmanaged
     {
-        using var ring = new MpscRingBuffer<T>(capacity);
+        using var ring = new MpscRing<T>(capacity);
         void* basePtr = GetPrivatePointer(ring, "_basePtr");
         int   stride  = 64 + sizeof(T);
         nuint expected = (nuint)(capacity * stride);
@@ -64,7 +65,7 @@ public sealed unsafe class NativeAllocationSizeTests
         AssertInBand(NativeSizeProbe.Msize(buffer), expected);
     }
 
-    // --- SpscRingBuffer<T> — aligned family, expected = capacity * sizeof(T) ---
+    // --- SpscRing<T> — aligned family, expected = capacity * sizeof(T) ---
 
     [OracleTheory]
     [InlineData(4)]
@@ -94,7 +95,7 @@ public sealed unsafe class NativeAllocationSizeTests
     public void SpscRingBuffer_Payload256_BlockSizeMatchesCapacityTimesSizeOfT(int capacity) =>
         AssertSpscBlockSize<Payload256>(capacity);
 
-    // --- MpscRingBuffer<T> — aligned family, expected = capacity * (64 + sizeof(T)) stride ---
+    // --- MpscRing<T> — aligned family, expected = capacity * (64 + sizeof(T)) stride ---
 
     [OracleTheory]
     [InlineData(4)]

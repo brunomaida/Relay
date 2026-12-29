@@ -2,12 +2,12 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using BenchmarkDotNet.Attributes;
-using Relay.Buffers;
+using Prim.Buffers;
 
 namespace Relay.Benchmarks;
 
 /// <summary>
-/// Measures <see cref="MpscRingBuffer{T}"/> throughput under multi-producer contention.
+/// Measures <see cref="MpscRing{T}"/> throughput under multi-producer contention.
 /// Closes coverage gap M10 (cost-map §8 "MPSC CAS-retry distribution") by surfacing
 /// throughput at producer counts 1, 2, 4, 8 — retry rate is implicit in the throughput
 /// curve.
@@ -35,7 +35,7 @@ public class MpscContentionBenchmarks
     [Params(1, 2, 4, 8)]
     public int ProducerCount;
 
-    private MpscRingBuffer<Entry64> _ring     = null!;
+    private MpscRing<Entry64> _ring     = null!;
     private Entry64                 _item;
     private Thread[]                _producers = null!;
     private Thread                  _consumer = null!;
@@ -52,7 +52,7 @@ public class MpscContentionBenchmarks
     [IterationSetup]
     public void IterationSetup()
     {
-        _ring         = new MpscRingBuffer<Entry64>(RingCapacity);
+        _ring         = new MpscRing<Entry64>(RingCapacity);
         _startGate    = new ManualResetEventSlim(false);
         _producerDone = new CountdownEvent(ProducerCount);
         Interlocked.Exchange(ref _consumed, 0L);

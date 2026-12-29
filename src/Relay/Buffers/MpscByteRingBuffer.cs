@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Prim.Buffers;
 using Relay.Memory;
 
 namespace Relay.Buffers;
