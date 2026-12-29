@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2026-12-31",
+    "end": "2027-01-01",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -21,7 +21,7 @@
       "testing",
       "tests"
     ],
-    "progress": 51,
+    "progress": 60,
     "docs": [],
     "children": [
       {
@@ -73,8 +73,8 @@
         "id": "P8",
         "type": "phase",
         "name": "Phase 8: Robustness Follow-ups",
-        "start": "2026-12-29",
-        "end": "2026-12-31",
+        "start": "2026-12-30",
+        "end": "2027-01-01",
         "status": "todo",
         "statusLabel": "Registered",
         "tags": [
@@ -88,8 +88,8 @@
             "id": "S25",
             "type": "spec",
             "name": "TcpSink refused-connect socket leak",
-            "start": "2026-12-29",
-            "end": "2026-12-31",
+            "start": "2026-12-30",
+            "end": "2027-01-01",
             "status": "todo",
             "statusLabel": "Registered",
             "tags": [
@@ -274,12 +274,12 @@
         "name": "Phase 12: Prim Adoption",
         "start": "2026-12-29",
         "end": "2026-12-31",
-        "status": "todo",
-        "statusLabel": "Registered",
+        "status": "wip",
+        "statusLabel": "In Progress",
         "tags": [
           "core"
         ],
-        "progress": 0,
+        "progress": 60,
         "docs": [],
         "children": [
           {
@@ -288,18 +288,24 @@
             "name": "Relay adopts Prim: typed rings, clock, affinity, native buffers",
             "start": "2026-12-29",
             "end": "2026-12-31",
-            "status": "todo",
-            "statusLabel": "Registered",
+            "status": "wip",
+            "statusLabel": "In Progress",
             "tags": [
               "core"
             ],
-            "progress": 0,
+            "progress": 60,
             "docs": [
               {
                 "name": "2026-12-29-s29-prim-adoption-design.md",
                 "type": "spec",
                 "path": "/docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md",
                 "title": "S29 Relay adopts Prim: Design"
+              },
+              {
+                "name": "refactor-261229-s29-prim-adoption.md",
+                "type": "report",
+                "path": "/changelog.d/refactor-261229-s29-prim-adoption.md",
+                "title": "refactor/261229-s29-prim-adoption — 2026-12-29"
               }
             ],
             "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.1]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. Pending on the owner's machine: Prim 0.2.1 publish, quiet-host A/B against v1.2.0, lock files, official baselines, tag, feed publish. New group P12: first production dependency",
@@ -316,7 +322,7 @@
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2026-12-31",
+        "end": "2027-01-01",
         "statusLabel": "Reference",
         "tags": [
           "bug",
