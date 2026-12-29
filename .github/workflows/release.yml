@@ -1,8 +1,11 @@
 name: Release
-# Pack only. No push to any feed or mirror until O1 (spec C2); the owner packs and pushes to the local feed by hand.
+# Pack only: no push to any feed. Prim comes from GitHub Packages through NuGet.ci.config.
 on:
   push:
     tags: ['v*']
+permissions:
+  contents: read
+  packages: read
 jobs:
   pack:
     runs-on: ubuntu-latest
@@ -13,7 +16,10 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '9.x'
-      - run: dotnet build -c Release -warnaserror
-      - run: dotnet test -c Release --no-build --filter "Category!=Endurance&Category!=Stress&Category!=Perf"
+      - run: dotnet restore Relay.sln --configfile NuGet.ci.config
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: dotnet build Relay.sln -c Release -warnaserror --no-restore
+      - run: dotnet test Relay.sln -c Release --no-build --filter "Category!=Endurance&Category!=Stress&Category!=Perf"
       - name: Pack
-        run: dotnet pack -c Release --no-build -o ./artifacts
+        run: dotnet pack Relay.sln -c Release --no-build -o ./artifacts

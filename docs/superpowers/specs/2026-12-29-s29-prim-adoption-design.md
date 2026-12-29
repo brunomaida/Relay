@@ -35,7 +35,7 @@ The same clock, ring and affinity code exists in eight places across the owner's
 |---|---|
 | Is the cloud spike enough? | Start now. A quiet-host A/B on the owner's machine is a gate before the merge |
 | Prim pin | Exact `[0.2.1]`. The merge waits for the publish |
-| Hosted CI | Same as Reply and Journal: `build.yml` does not gate, `release.yml` only packs, until O1 is decided |
+| Hosted CI | Same as Reply and Journal: `build.yml` does not gate, `release.yml` only packs. O1 was decided on 2026-12-29: both restore Prim from GitHub Packages through `NuGet.ci.config` |
 | `MemorySink<T>` | Keeps its lazy allocation, in a small internal Relay helper |
 
 ## Spike evidence (cloud VM, indicative only)
@@ -100,9 +100,10 @@ A disposed sink still reports healthy, so a fallback that drains to a disposed p
 ### Package wiring
 
 - `Directory.Packages.props`: `Prim` at `[0.2.1]`, and transitive pinning on.
-- `NuGet.config`: new, the same file Reply commits. Own ids resolve only from the local feed.
+- `NuGet.config`: new, the sources and mapping that Reply commits. Own ids resolve only from the local feed.
+- `NuGet.ci.config`: new, for hosted runners only. It maps `Prim` to GitHub Packages. The mirror is not in `NuGet.config`, because every local restore would then need a token.
 - `Relay.csproj` references `Prim`. The packed `.nuspec` then shows one dependency, `Prim [0.2.1]`.
-- `build.yml` and `release.yml`: the Reply wording. `release.yml` loses its push steps and its `packages: write` permission.
+- `build.yml` and `release.yml`: restore through `NuGet.ci.config`; `build.yml` runs on Linux and Windows. `release.yml` loses its push steps and its `packages: write` permission.
 - Lock files and `--locked-mode` land in the owner-side step below, because their hashes must come from the published package.
 
 An exact pin reaches Relay's consumers. Reply and Journal pin Prim `[0.1.0]` and must move to `[0.2.1]` when they take this Relay version; so must any solution that combines it with Metrics or KStream. The orchestrator tracks that work.
