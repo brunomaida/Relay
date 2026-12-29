@@ -17,7 +17,7 @@ doc-scopes:
 - `AllowUnsafeBlocks`: **enabled** — unsafe required for native memory and `Unsafe.CopyBlockUnaligned`
 - `Nullable`: **enabled** — no `#nullable` suppressions without justification
 - Central package management: `Directory.Packages.props`
-- **Zero external production dependencies.** Test project uses `xunit 2.9.2` and `FluentAssertions 6.12.1` — version in `Directory.Packages.props`; never pin ad-hoc in `.csproj`
+- **One production dependency: `Prim` (ADR-11).** Test project uses `xunit 2.9.2` and `FluentAssertions 6.12.1` — version in `Directory.Packages.props`; never pin ad-hoc in `.csproj`
 - Adding any production dependency requires explicit justification in a commit message
 
 # Project Layout
@@ -28,11 +28,11 @@ Full type tree and directory map: `docs/TOPOLOGY.md`.
 | Namespace | Content |
 |---|---|
 | `Relay` | `DispatchSink<T>`, `SpscQueueSink<T>`, `MpscQueueSink<T>`, `MultiSink<T>`, `Multi2Sink<T,TC1,TC2>`, `FilterSink<T>`, `NullSink<T>`, `ForkSink<T>`, `PacketSink`, `SpscQueueSink`, `MpscQueueSink`, `NullSink` |
-| `Relay.Buffers` | `SpscRingBuffer<T>`, `MpscRingBuffer<T>`, `SpscByteRingBuffer`, `MpscByteRingBuffer` (internal to lib) |
+| `Relay.Buffers` | `SpscByteRingBuffer`, `MpscByteRingBuffer` (internal); typed rings are `Prim.Buffers` |
 | `Relay.Sinks` | Concrete backends: `FileStreamSink<T>`, `MmfSink<T>`, `TcpSink<T>`, `MemorySink<T>` |
 | `Relay.Builder` | `RelayBuilder`, `SinkChain<T,THead>`, `MultiBuilder<T>`, `FilterBinding<T,THead>` |
-| `Relay.Memory` | `RelayMemory`, `NativeBuffer` (internal) |
-| `Relay.Internal` | `HfClock`, `SinkConstraints` (internal) |
+| `Relay.Memory` | `RelayMemory`, `LazyNativeBuffer` (internal) |
+| `Relay.Internal` | `SinkConstraints` (internal) |
 
 # Performance — Everything Is Hot Path
 
@@ -43,7 +43,7 @@ Full type tree and directory map: `docs/TOPOLOGY.md`.
 - **No LINQ.** Not on any path.
 - **No `lock` / `Monitor`.** Volatile + Interlocked only.
 - **No `async`/`await`** in the dispatch or consume path.
-- **No `DateTime.UtcNow`.** Use `HfClock.NowTicks` (`Stopwatch.GetTimestamp()`).
+- **No `DateTime.UtcNow`.** Use Prim `HfClock.NowTicks` (`Stopwatch.GetTimestamp()`).
 - **`[MethodImpl(AggressiveInlining)]`** on `Enqueue`, `Accept`, `TryPublish`, `TryConsume`, and `IsFull`.
 - Hot path structs must be a positive multiple of 64 bytes (64, 128, 192, 256, 320, …) so adjacent ring slots never share a cache line. `SinkConstraints.AssertCacheLineAligned<T>()` enforces this in DEBUG.
 
@@ -114,7 +114,7 @@ Full type tree and directory map: `docs/TOPOLOGY.md`.
 
 ## MPSC ring buffers
 
-Both `MpscRingBuffer<T>` (typed) and `MpscByteRingBuffer` (byte) share the Log2 `FIX #18`
+Both Prim `MpscRing<T>` (typed) and `MpscByteRingBuffer` (byte) share the Log2 `FIX #18`
 layout:
 
 - Three `PaddedLong` counters (128-byte isolated cache lines): `_claimedTail`, `_headCache`,
@@ -125,8 +125,8 @@ layout:
   eliminates the dominant cache-line bounce.
 - Single consumer — multi-consumer is undefined behaviour.
 
-**Typed (`MpscRingBuffer<T>`):**
-- Per-slot inline struct `Slot { int Published; T Value; }` on a POH-pinned `Slot[]`.
+**Typed (`MpscRing<T>`):**
+- Native slots, stride 64 + `sizeof(T)`: an `int Published` flag, then `T Value`.
 - Producer CAS on `_claimedTail` by 1 → write `slot.Value` → `Volatile.Write(Published, 1)`.
 - Consumer: `Volatile.Read(Published)` → copy out `T` → zero `Value` → `Volatile.Write(Published, 0)` → advance head.
 
@@ -172,7 +172,7 @@ cleaner and costs nothing at runtime.
   the record at offset 0. Consumer reads the padding marker and skips to the next wrap boundary.
 - This eliminates the split-payload scratch copy required by naive byte ring designs —
   `TryPeek(out ReadOnlySpan<byte> payload, out int advanceBytes)` always returns a zero-copy span.
-- Head/tail padding: same 128-byte `PaddedLong` as `SpscRingBuffer<T>`.
+- Head/tail padding: same 128-byte `PaddedLong` as `SpscRing<T>`.
 
 ### When to use which tree
 | Use typed `DispatchSink<T>` when... | Use `PacketSink` when... |
@@ -185,7 +185,7 @@ cleaner and costs nothing at runtime.
 - `MpscQueueSink` (abstract base) exists; no concrete MPSC backends yet — add if
   multi-producer contention is demonstrated by BDN.
 
-## `SpscRingBuffer<T>` contract
+## `SpscRing<T>` contract (Prim)
 - SPSC: one producer thread, one consumer thread. Violating this is undefined behaviour.
 - Head and tail use `PaddedLong` (128B `[StructLayout(Explicit, Size=128)]`) to prevent false sharing.
 - `TryPublish` uses `Volatile.Write` on tail (mfence on x64, ~15c). `TryConsume` uses `Volatile.Write` on head.

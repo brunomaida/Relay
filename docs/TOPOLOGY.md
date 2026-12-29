@@ -22,7 +22,7 @@ created: 2026-06-11
        │  Flush() / Dispose()         ← abstract lifecycle
        │
        ├── SpscQueueSink<T>  (abstract)
-       │       │  _ring: SpscRingBuffer<T>       ← SPSC lock-free, POH pinned
+       │       │  _ring: SpscRing<T>             ← SPSC lock-free, native memory (Prim)
        │       │  _healthy: volatile bool        ← consumer thread only
        │       │  Prev: DispatchSink<T>?         ← set by SinkChain.To() on fallback nodes
        │       │  IsHealthy => _healthy && !_ring.IsFull
@@ -35,7 +35,7 @@ created: 2026-06-11
        │       └── MmfSink<T>         (sealed)  ← MemoryMappedViewAccessor
        │
        ├── MpscQueueSink<T>  (abstract)
-       │       │  _ring: MpscRingBuffer<T>       ← MPSC lock-free (Log2 FIX #18 layout)
+       │       │  _ring: MpscRing<T>             ← MPSC lock-free (Log2 FIX #18 layout, Prim)
        │       │  Prev: DispatchSink<T>?
        │       │  (same lifecycle API as SpscQueueSink<T>)
        │
@@ -138,8 +138,8 @@ created: 2026-06-11
   │                            ForkSink, MultiSink, Multi2PacketSink<TC1,TC2>,
   │                            FilterSink, NullSink, BatchSink,
   │                            PacketCallback<TState>, PacketReceiver
-  ├── namespace Relay.Buffers  SpscRingBuffer<T>, MpscRingBuffer<T>,
-  │                            SpscByteRingBuffer, MpscByteRingBuffer    [internal]
+  ├── namespace Relay.Buffers  SpscByteRingBuffer, MpscByteRingBuffer    [internal]
+  │                            (SpscRing<T>, MpscRing<T>, PaddedLong: Prim.Buffers)
   ├── namespace Relay.Sinks    FileStreamSink<T>, MmfSink<T>, TcpSink<T>, MemorySink<T>
   │                            FileSink, RotatingFileSink, NamedPipeSink,
   │                            UdpSink, TcpSink, MemorySink, SharedMemorySpscSink,
@@ -152,8 +152,8 @@ created: 2026-06-11
   │                            FilterBinding<THead>                      [packet chain]
   │                            RelayBuilder.From<TState>, FromTcp<TState>,
   │                            FromSharedMemory<TState>, FromNamedPipe<TState>
-  ├── namespace Relay.Memory   RelayMemory, NativeBuffer                 [internal]
-  └── namespace Relay.Internal HfClock, SinkConstraints                 [internal]
+  ├── namespace Relay.Memory   RelayMemory, LazyNativeBuffer             [internal]
+  └── namespace Relay.Internal SinkConstraints                          [internal]
 
   Relay.Sinks.Http.csproj  (src/Relay.Sinks.Http)
   └── namespace Relay.Sinks.Http     HttpBatchSink
@@ -529,8 +529,8 @@ created: 2026-06-11
     _headCache    ← producer local copy of _head (avoids cross-core reads)
     _head         ← consumer advance
 
-  Typed (MpscRingBuffer<T>):
-    Slot { int Published; T Value } on POH-pinned Slot[].
+  Typed (Prim MpscRing<T>):
+    Native slots, stride 64 + sizeof(T): int Published, then T Value.
     Producer: CAS(_claimedTail, +1) → write slot.Value → Volatile.Write(Published, 1)
     Consumer: Volatile.Read(Published) → copy out T → zero Value →
               Volatile.Write(Published, 0) → advance _head
@@ -675,15 +675,15 @@ created: 2026-06-11
   ┌────────────────────────┬──────────────────────────────────────────────────┐
   │ Primitive              │ Where used                                       │
   ├────────────────────────┼──────────────────────────────────────────────────┤
-  │ Volatile.Write (tail)  │ SpscRingBuffer.TryPublish  (producer)            │
-  │ Volatile.Read  (tail)  │ SpscRingBuffer.TryConsume  (consumer)            │
-  │ Volatile.Write (head)  │ SpscRingBuffer.TryConsume  (consumer)            │
-  │ Volatile.Read  (head)  │ SpscRingBuffer.TryPublish / IsFull (producer)    │
+  │ Volatile.Write (tail)  │ SpscRing.TryPublish  (producer)                  │
+  │ Volatile.Read  (tail)  │ SpscRing.TryConsume  (consumer)                  │
+  │ Volatile.Write (head)  │ SpscRing.TryConsume  (consumer)                  │
+  │ Volatile.Read  (head)  │ SpscRing.TryPublish / IsFull (producer)          │
   │ volatile bool _healthy │ Written: consumer thread only                    │
   │                        │ Read:    producer thread (IsHealthy check)       │
   │ volatile bool _running │ Written: Start/Stop (caller thread)              │
   │                        │ Read:    consumer thread (ConsumeLoop condition) │
-  │ CAS Interlocked        │ MpscRingBuffer: _claimedTail reservation         │
+  │ CAS Interlocked        │ MpscRing: _claimedTail reservation               │
   │ Interlocked.Increment  │ BatchSink._oversizedDropCount (consumer thread)  │
   │                        │ HttpBatchSink counters (consumer thread)         │
   │ Thread.MemoryBarrier() │ Multi2Sink batched-write (shared mfence for N)   │
@@ -697,10 +697,10 @@ created: 2026-06-11
                          MEMORY LAYOUT
 ================================================================================
 
-  SpscRingBuffer<T> (object on managed heap):
+  Prim SpscRing<T> (object on managed heap):
   ┌──────────────────────────────────────────────────────────────────┐
   │  object header          (8B)                                     │
-  │  T[] _buffer ref        (8B) → T[] on POH (capacity × sizeof(T))│
+  │  T*  _basePtr           (8B) → native, capacity × sizeof(T)     │
   │  int  _mask             (4B)                                     │
   │  int  Capacity          (4B)                                     │
   │  ─── alignment gap to 128B boundary ───                          │
@@ -724,9 +724,9 @@ created: 2026-06-11
     Capacity: 4096 entries × sizeof(T) bytes
 
   MemorySink<T> native ring:
-    NativeMemory.AllocZeroed(capacity × sizeof(T))
+    LazyNativeBuffer.AllocZeroed(capacity × sizeof(T)) — pages commit on first write
     Unmanaged heap — not subject to GC pressure
-    Freed explicitly in Dispose via NativeMemory.Free
+    Freed explicitly in Dispose via LazyNativeBuffer.Free
 
   BatchSink scratch buffer:
     GC.AllocateUninitializedArray<byte>(batchCapacity, pinned: true)
@@ -759,8 +759,8 @@ created: 2026-06-11
   ┌─────────────────────────────────────────────────────┬──────────┬──────────┐
   │ Operation                                           │ Cycles   │ ~ns      │
   ├─────────────────────────────────────────────────────┼──────────┼──────────┤
-  │ SpscRingBuffer.TryPublish (ring not full, cache hit)│   ~8-12c │   ~3 ns  │
-  │ SpscRingBuffer.TryPublish (ring not full, no cache) │   ~25c   │   ~7 ns  │
+  │ SpscRing.TryPublish (ring not full, cache hit)      │   ~8-12c │   ~3 ns  │
+  │ SpscRing.TryPublish (ring not full, no cache)       │   ~25c   │   ~7 ns  │
   │ SpscQueueSink<T>.IsHealthy (healthy, L1 hot)        │    ~7c   │   ~2 ns  │
   │ SpscQueueSink<T>.IsHealthy (unhealthy, short-circ.) │    ~1c   │  <1 ns   │
   │ Volatile.Write (mfence, x64)                        │   ~15c   │   ~4 ns  │
@@ -832,14 +832,14 @@ created: 2026-06-11
 
 | Assembly | Role | Latency tier | Key types |
 |---|---|---|---|
-| `Relay` | Core dispatch library — composable fallback-sink chains over `T : unmanaged` and byte-payload `PacketSink`; SPSC/MPSC lock-free ring buffers, builder API. Zero external production dependencies. | nanosecond (ultra-low-latency, zero-alloc `Enqueue`→`Accept` hot path) | `DispatchSink<T>`, `SpscQueueSink<T>`, `MpscQueueSink<T>`, `PacketSink`, `BatchSink`, `RelayBuilder` |
+| `Relay` | Core dispatch library — composable fallback-sink chains over `T : unmanaged` and byte-payload `PacketSink`; SPSC/MPSC lock-free ring buffers, builder API. One production dependency: `Prim`. | nanosecond (ultra-low-latency, zero-alloc `Enqueue`→`Accept` hot path) | `DispatchSink<T>`, `SpscQueueSink<T>`, `MpscQueueSink<T>`, `PacketSink`, `BatchSink`, `RelayBuilder` |
 | `Relay.Sinks.Http` | Abstract circuit-breaker HTTP batch-POST sink (`PacketSink` → `SpscQueueSink` → `BatchSink` chain) — subclasses supply endpoint, content-type, per-request headers | warm runtime (I/O-bound, background consumer thread — off the producer `Enqueue` path); enforcement tier is still `ultra-low-latency` — `banned-api-enforce` hot scope is `src/` per `.claude/config/path-tiers.json` (CLAUDE.md § Tier) | `HttpBatchSink` |
 | `Relay.Sinks.Observability` | Concrete `HttpBatchSink` for Seq — POSTs CLEF/JSON lines to `/api/events/raw` | warm runtime (I/O-bound, background consumer thread — off the producer `Enqueue` path); enforcement tier is still `ultra-low-latency` — `banned-api-enforce` hot scope is `src/` per `.claude/config/path-tiers.json` (CLAUDE.md § Tier) | `SeqSink` |
 
 ## Dependency Direction Graph
 
 ```
-src/Relay/Relay -> (no project references — Relay is the dependency root)
+src/Relay/Relay -> (no project references; package `Prim`)
 src/Relay.Sinks.Http/Relay.Sinks.Http -> Relay
 src/Relay.Sinks.Observability/Relay.Sinks.Observability -> Relay, Relay.Sinks.Http
 ```

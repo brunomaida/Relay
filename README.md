@@ -18,7 +18,7 @@ Zero allocation on the hot path. No locks. No LINQ. No `async`. Each item is del
 - **Typed + packet hierarchies** — `DispatchSink<T>` for `T : unmanaged` fixed structs; `PacketSink` for variable-length `ReadOnlySpan<byte>` payloads; `SerializeSink<T>` bridges both zero-copy
 - **Lock-free SPSC and MPSC rings** — 128-byte padded counters; `HeadCache` eliminates cross-core volatile reads under producer contention
 - **Fluent builder** — `RelayBuilder` / `SinkChainBuilder` wire `Next` + `Prev`, broadcast branches (`MultiSink`), conditional gates (`FilterSink`), and fork/audit patterns (`ForkSink`)
-- **Zero production dependencies** — `src/Relay` has no NuGet references
+- **One production dependency** — `src/Relay` references only `Prim`, which itself references only the BCL
 
 ---
 
@@ -111,16 +111,17 @@ Full type hierarchy, ring-buffer internals, builder operators, and recommended t
 | `Receivers/TcpReceiver<TState>` | TCP frame receive — non-blocking at frame boundaries; management-plane (mid-frame may block on segmentation) |
 | `Receivers/NamedPipeReceiver<TState>` | Synchronous named-pipe receive — management-plane |
 | `Receivers/SharedMemorySpscReceiver<TState>` | Windows-only SPSC MMF ring consumer (Log2 wire protocol) — hot path |
-| `Buffers/SpscRingBuffer<T>` | Lock-free SPSC ring with 128-byte padded head/tail |
-| `Buffers/MpscRingBuffer<T>` | Lock-free MPSC ring (Log2 FIX #18 layout) |
+| `Prim.Buffers.SpscRing<T>` | Lock-free SPSC ring with 128-byte padded head/tail |
+| `Prim.Buffers.MpscRing<T>` | Lock-free MPSC ring (Log2 FIX #18 layout) |
 | `Buffers/SpscByteRingBuffer` | Length-prefixed SPSC byte ring |
 | `Buffers/MpscByteRingBuffer` | Length-prefixed MPSC byte ring with publish-bit header |
 | `Builder/RelayBuilder` + `SinkChain<T,THead>` | Fluent typed chain assembly |
 | `Builder/SinkChainBuilder` + `SinkChain<THead>` | Fluent packet chain assembly |
 | `Builder/RelayBuilder.From*` | Factories: `From` (UDP), `FromTcp`, `FromSharedMemory`, `FromNamedPipe` |
 | `Memory/RelayMemory` | `PreFault` + `VirtualLock` on ring buffer pages |
-| `Memory/NativeBuffer` | Internal single entry point for `NativeMemory.*` allocation (ADR-7); tracks outstanding bytes |
-| `Internal/HfClock` | `Stopwatch.GetTimestamp()` wrapper — never `DateTime.UtcNow` |
+| `Prim.Buffers.NativeBuffer` | Aligned, zeroed native allocation; tracks outstanding bytes |
+| `Memory/LazyNativeBuffer` | Internal lazily committed allocation for `MemorySink<T>`; Relay's only `NativeMemory.*` call site (ADR-7, ADR-11) |
+| `Prim.Time.HfClock` | `Stopwatch.GetTimestamp()` wrapper — never `DateTime.UtcNow` |
 | `Internal/SinkConstraints` | DEBUG assertion: `T` must be cache-line-aligned |
 
 ---
@@ -828,7 +829,7 @@ while (running) { udpRecv.Poll(); shmRecv.Poll(); }
 | **POH buffer** | `GC.AllocateArray<byte>(size, pinned: true)` — allocated once, never moved by the GC, safe for native I/O. |
 | **`HfClock`** | All timestamps use `Stopwatch.GetTimestamp()`. `DateTime.UtcNow` is never used on any hot path. |
 | **Cache-line alignment** | `sizeof(T)` must be a positive multiple of 64B so adjacent ring slots never share a cache line. Enforced in DEBUG by `SinkConstraints.AssertCacheLineAligned<T>()`. |
-| **Zero production dependencies** | `src/Relay` has no NuGet references. `Relay.Sinks.Http` / `Relay.Sinks.Observability` use `System.Net.Http` only (inbox). Tests use xUnit 2.9.2 and FluentAssertions 6.12.1. |
+| **One production dependency** | `src/Relay` references only `Prim` (pinned exactly, ADR-11). `Relay.Sinks.Http` / `Relay.Sinks.Observability` use `System.Net.Http` only (inbox). Tests use xUnit 2.9.2 and FluentAssertions 6.12.1. |
 
 ---
 
@@ -853,7 +854,7 @@ Two parallel, type-safe hierarchies share the same fallback semantics: `Dispatch
        │  Flush() / Dispose()         ← abstract lifecycle
        │
        ├── SpscQueueSink<T>  (abstract)
-       │       │  _ring: SpscRingBuffer<T>       ← SPSC lock-free, POH pinned
+       │       │  _ring: SpscRing<T>             ← SPSC lock-free, native memory (Prim)
        │       │  _healthy: volatile bool        ← consumer thread only
        │       │  Prev: DispatchSink<T>?         ← set by SinkChain.To() on fallback nodes
        │       │  IsHealthy => _healthy && !_ring.IsFull
@@ -866,7 +867,7 @@ Two parallel, type-safe hierarchies share the same fallback semantics: `Dispatch
        │       └── MmfSink<T>         (sealed)  ← MemoryMappedViewAccessor
        │
        ├── MpscQueueSink<T>  (abstract)
-       │       │  _ring: MpscRingBuffer<T>       ← MPSC lock-free (Log2 FIX #18 layout)
+       │       │  _ring: MpscRing<T>             ← MPSC lock-free (Log2 FIX #18 layout, Prim)
        │       │  Prev: DispatchSink<T>?
        │       │  (same lifecycle API as SpscQueueSink<T>)
        │
