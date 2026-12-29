@@ -30,7 +30,7 @@ public class MpscSlotLayoutBenchmarks
     [Params(1_024, 65_536)]
     public int Capacity;
 
-    private MpscRing<Entry64>       _ring       = null!;
+    private MpscRing<Entry64>             _ring       = null!;
     private MpscRingBufferLegacy<Entry64> _legacyRing = null!;
     private Entry64                       _item;
     private Thread[]                      _producers    = null!;

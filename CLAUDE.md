@@ -189,7 +189,7 @@ cleaner and costs nothing at runtime.
 - SPSC: one producer thread, one consumer thread. Violating this is undefined behaviour.
 - Head and tail use `PaddedLong` (128B `[StructLayout(Explicit, Size=128)]`) to prevent false sharing.
 - `TryPublish` uses `Volatile.Write` on tail (mfence on x64, ~15c). `TryConsume` uses `Volatile.Write` on head.
-- Batched-write API (`TryReserveTail` / `WriteSlot` / `CommitTail`) enables a single mfence for N writes; use with `Thread.MemoryBarrier()` between write and commit.
+- Batched-write API (`TryReserveTail` / `WriteSlot` / `CommitTail`) publishes N writes with one `CommitTail`; no caller fence is needed.
 
 ## `SpscQueueSink<T>` lifecycle
 - `Start()` must be called before `Enqueue` — spawns consumer thread and pre-faults the ring.
@@ -234,5 +234,5 @@ Model routing: global `fact-workflow-and-planning`.
 # Release Process
 1. Merge `develop` → `master` via PR (no direct push to master)
 2. Tag: `vX.Y.Z` on master
-3. NuGet package published on tag push via CI
+3. Tag push only packs in CI; the owner pushes the packages to the local feed by hand
 4. Invoke `/release-1-checklist` before merging

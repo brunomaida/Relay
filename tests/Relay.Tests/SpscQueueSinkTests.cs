@@ -65,9 +65,25 @@ public sealed class SpscQueueSinkTests
     }
 
     [Fact]
-    public void AffinityCpuOutOfRange_ConsumerStillRuns()
+    public void AffinityCpu_PinsTheConsumerThread()
     {
-        using var pipe = new InMemoryPipe(ringCapacity: 16, affinityCpu: 1000);
+        for (int cpu = 0; cpu < Math.Min(Environment.ProcessorCount, 4); cpu++)
+        {
+            using var pipe = new InMemoryPipe(ringCapacity: 16, affinityCpu: cpu);
+            pipe.Start();
+            pipe.Enqueue(new Entry64 { A = 1 });
+            pipe.Stop(drainTimeoutMs: 2_000);
+
+            pipe.LastCpu.Should().Be(cpu);
+        }
+    }
+
+    [Theory]
+    [InlineData(63)]   // passes Prim's range check; the OS refuses it on smaller machines
+    [InlineData(1000)] // refused by Prim's range check
+    public void AffinityCpuOutOfRange_ConsumerStillRuns(int affinityCpu)
+    {
+        using var pipe = new InMemoryPipe(ringCapacity: 16, affinityCpu: affinityCpu);
         pipe.Start();
         pipe.Enqueue(new Entry64 { A = 1 });
 
@@ -87,8 +103,9 @@ public sealed class SpscQueueSinkTests
             : base(ringCapacity, 50, "test", affinityCpu: affinityCpu) => _consume = consumeItems;
 
         public int ConsumedCount => _count;
+        public int LastCpu { get; private set; } = -1;
 
-        protected override void WriteToBackend(in Entry64 item) { if (_consume) _count++; }
+        protected override void WriteToBackend(in Entry64 item) { LastCpu = Thread.GetCurrentProcessorId(); if (_consume) _count++; }
         protected override void FlushBackend()      { }
         protected override void TryRecoverBackend() { }
         protected override void DisposeBackend()    { }

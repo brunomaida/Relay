@@ -120,7 +120,7 @@ Full type hierarchy, ring-buffer internals, builder operators, and recommended t
 | `Builder/RelayBuilder.From*` | Factories: `From` (UDP), `FromTcp`, `FromSharedMemory`, `FromNamedPipe` |
 | `Memory/RelayMemory` | `PreFault` + `VirtualLock` on ring buffer pages |
 | `Prim.Buffers.NativeBuffer` | Aligned, zeroed native allocation; tracks outstanding bytes |
-| `Memory/LazyNativeBuffer` | Internal lazily committed allocation for `MemorySink<T>`; Relay's only `NativeMemory.*` call site (ADR-7, ADR-11) |
+| `Memory/LazyNativeBuffer` | Internal allocation, not resident until written, for `MemorySink<T>`; Relay's only `NativeMemory.*` call site (ADR-7, ADR-11) |
 | `Prim.Time.HfClock` | `Stopwatch.GetTimestamp()` wrapper — never `DateTime.UtcNow` |
 | `Internal/SinkConstraints` | DEBUG assertion: `T` must be cache-line-aligned |
 
@@ -181,7 +181,7 @@ head.Enqueue(in entry);                   // ~32 cycles, zero alloc
 
 // Shutdown
 head.Stop(drainTimeoutMs: 5_000);
-head.Dispose();
+head.Dispose();                           // a queue-sink fallback is disposed before the head
 ```
 
 ---
@@ -829,7 +829,7 @@ while (running) { udpRecv.Poll(); shmRecv.Poll(); }
 | **POH buffer** | `GC.AllocateArray<byte>(size, pinned: true)` — allocated once, never moved by the GC, safe for native I/O. |
 | **`HfClock`** | All timestamps use `Stopwatch.GetTimestamp()`. `DateTime.UtcNow` is never used on any hot path. |
 | **Cache-line alignment** | `sizeof(T)` must be a positive multiple of 64B so adjacent ring slots never share a cache line. Enforced in DEBUG by `SinkConstraints.AssertCacheLineAligned<T>()`. |
-| **One production dependency** | `src/Relay` references only `Prim` (pinned exactly, ADR-11). `Relay.Sinks.Http` / `Relay.Sinks.Observability` use `System.Net.Http` only (inbox). Tests use xUnit 2.9.2 and FluentAssertions 6.12.1. |
+| **One production dependency** | `src/Relay` references only `Prim` (pinned exactly, ADR-11). `Relay.Sinks.Http` / `Relay.Sinks.Observability` add only inbox `System.Net.Http`. Tests use xUnit 2.9.2 and FluentAssertions 6.12.1. |
 
 ---
 

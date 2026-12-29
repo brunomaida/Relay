@@ -35,7 +35,7 @@ public class MpscContentionBenchmarks
     [Params(1, 2, 4, 8)]
     public int ProducerCount;
 
-    private MpscRing<Entry64> _ring     = null!;
+    private MpscRing<Entry64>       _ring     = null!;
     private Entry64                 _item;
     private Thread[]                _producers = null!;
     private Thread                  _consumer = null!;

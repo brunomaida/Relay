@@ -34,7 +34,7 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
     private const int SleepMs   = 1;
     private const int BatchSize = 256;
 
-    private readonly SpscRing<T> _ring;
+    private readonly SpscRing<T>       _ring;
     private readonly long              _flushIntervalTicks;
     private readonly string            _pipeName;
     private readonly T[]               _consumeBuf;

@@ -91,9 +91,11 @@ The source-scan gate of ADR-7 stays: `NativeMemory` calls are allowed only in `L
 
 ### Behaviour change after `Dispose`
 
-Today, publishing to or draining a queue sink after `Dispose` touches freed native memory silently. Prim's rings null their pointer, so the same misuse throws `NullReferenceException`. Relay does not catch it: a visible fault is better than memory corruption. The changelog and the ADR record it.
+Today, publishing to or draining a queue sink after `Dispose` touches freed native memory silently. Prim's rings null their pointer, so the same misuse throws `NullReferenceException` in the typed sinks, once their threads are idle. A full SPSC ring returns false instead. A thread inside a ring call at the moment of `Dispose` can still touch freed memory, as before. Relay does not catch it: a visible fault is better than memory corruption. The changelog and the ADR record it.
 
-The consumer thread can meet this case when `Stop` times out with a stuck backend and `Dispose` then frees the ring. The consumer's existing `catch` stores the exception in `ConsumerException`. A test covers it.
+The consumer thread can meet this case when `Stop` times out with a stuck backend and `Dispose` then frees the ring. If the consumer then touches the ring, its existing `catch` stores the exception in `ConsumerException`. Tests cover both sinks.
+
+A disposed sink still reports healthy, so a fallback that drains to a disposed predecessor records the same exception and loses its backlog. Fallbacks are therefore disposed before the head.
 
 ### Package wiring
 
@@ -120,14 +122,14 @@ An exact pin reaches Relay's consumers. Reply and Journal pin Prim `[0.1.0]` and
 | Dependencies | `Relay` references only the BCL and `Prim`; the packed `.nuspec` holds exactly `Prim [0.2.1]` |
 | Lazy allocation | Constructing a large `MemorySink<T>` does not make its memory resident (Linux, reads `/proc/self/status`) |
 | Footprint | The existing allocation tests, on both counters |
-| After `Dispose` | Publishing throws `NullReferenceException`; a consumer outliving `Stop` records its exception |
+| After `Dispose` | Publishing throws `NullReferenceException`; a consumer that touches the ring after it outlived `Stop` records its exception |
 | Everything else | The existing suite, unchanged except for type names. The two tests of the deleted `ThreadAffinity` go; Prim owns them |
 
 The commit gate stays the one in `CLAUDE.md`. In the cloud, restore uses a scratch feed through the `RestoreConfigFile` environment variable; nothing cloud-specific is committed.
 
 ## Benchmarks
 
-The voting rows stay the 36 of S1.8. One non-voting benchmark is added: batch consume with 1, 4 and 32 items, to cover the case the spike missed.
+The voting rows stay the 36 of S1.8. One benchmark is added: batch consume with 1, 4 and 32 items, to cover the case the spike missed. Its 3 rows join the pre-merge A/B under the same rules, because batch 4 read slower with Prim in the cloud.
 
 ## Steps on the owner's machine, in order, before the merge
 

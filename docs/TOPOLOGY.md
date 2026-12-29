@@ -513,10 +513,9 @@ created: 2026-06-11
     _tail.Value - Volatile.Read(_head.Value) >= Capacity
     (read by producer as part of IsHealthy check; no cache used here — cold path)
 
-  Batched-write API (for Multi2Sink with shared mfence):
+  Batched-write API:
     TryReserveTail(out tail) → reserve slot without write (uses _cachedHead)
     WriteSlot(tail, in item) → Unsafe.Add write, no fence
-    Thread.MemoryBarrier()   → single mfence for N writes
     CommitTail(tail)         → Volatile.Write advances tail
 
 
@@ -724,7 +723,7 @@ created: 2026-06-11
     Capacity: 4096 entries × sizeof(T) bytes
 
   MemorySink<T> native ring:
-    LazyNativeBuffer.AllocZeroed(capacity × sizeof(T)) — pages commit on first write
+    LazyNativeBuffer.AllocZeroed(capacity × sizeof(T)) — not resident until written
     Unmanaged heap — not subject to GC pressure
     Freed explicitly in Dispose via LazyNativeBuffer.Free
 

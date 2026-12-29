@@ -12,9 +12,9 @@ namespace Relay.Benchmarks;
 [DisassemblyDiagnoser(maxDepth: 3)]
 public class MpscBenchmarks
 {
-    private MpscRing<Entry64>  _ring        = null!;
-    private MpscRing<Entry64>  _ringFull    = null!;
-    private SpscRing<Entry64>  _spscBaseline = null!;
+    private MpscRing<Entry64>        _ring        = null!;
+    private MpscRing<Entry64>        _ringFull    = null!;
+    private SpscRing<Entry64>        _spscBaseline = null!;
     private Entry64 _item;
 
     // 64 → 4 KB (L1), 1024 → 64 KB (L2), 65536 → 4 MB (L3 spill)

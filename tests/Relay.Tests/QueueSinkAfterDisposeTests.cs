@@ -50,6 +50,41 @@ public sealed class QueueSinkAfterDisposeTests
         prev.Accepted.Should().Be(0);
     }
 
+    [Fact]
+    public void Mpsc_ConsumerOutlivesStop_RecordsException()
+    {
+        var sink = new GatedMpscSink();
+        sink.Start();
+        sink.Enqueue(new Entry64 { A = 1 });
+        sink.Entered.Wait(TimeSpan.FromSeconds(5)).Should().BeTrue();
+
+        sink.Stop(drainTimeoutMs: 50);
+        sink.Dispose();
+        sink.Gate.Set();
+
+        sink.Closed.Wait(TimeSpan.FromSeconds(5)).Should().BeTrue();
+        sink.ConsumerException.Should().BeOfType<NullReferenceException>();
+    }
+
+    // Pins why fallbacks are disposed before the head: a disposed predecessor still reports healthy.
+    [Fact]
+    public void Spsc_PrevDisposedFirst_ShutdownDrainRecordsException()
+    {
+        var head = new IdleSpscSink();
+        using var fallback = new GatedSpscSink { Prev = head };
+        fallback.Start();
+        fallback.Enqueue(new Entry64 { A = 1 });
+        fallback.Entered.Wait(TimeSpan.FromSeconds(5)).Should().BeTrue();
+        fallback.Enqueue(new Entry64 { A = 2 });
+
+        head.Dispose();
+        fallback.Stop(drainTimeoutMs: 50);
+        fallback.Gate.Set();
+
+        fallback.Closed.Wait(TimeSpan.FromSeconds(5)).Should().BeTrue();
+        fallback.ConsumerException.Should().BeOfType<NullReferenceException>();
+    }
+
     private sealed class IdleSpscSink() : SpscQueueSink<Entry64>(16, 50, "idle")
     {
         protected override void WriteToBackend(in Entry64 item) { }
@@ -68,6 +103,18 @@ public sealed class QueueSinkAfterDisposeTests
 
     // Holds the consumer inside the backend so that Stop times out and Dispose frees the ring under it.
     private sealed class GatedSpscSink() : SpscQueueSink<Entry64>(16, flushIntervalMs: 1, "gated")
+    {
+        public readonly ManualResetEventSlim Entered = new();
+        public readonly ManualResetEventSlim Gate    = new();
+        public readonly ManualResetEventSlim Closed  = new();
+
+        protected override void WriteToBackend(in Entry64 item) { Entered.Set(); Gate.Wait(); }
+        protected override void FlushBackend()      { }
+        protected override void TryRecoverBackend() { }
+        protected override void DisposeBackend()    => Closed.Set();
+    }
+
+    private sealed class GatedMpscSink() : MpscQueueSink<Entry64>(16, flushIntervalMs: 1, "gated")
     {
         public readonly ManualResetEventSlim Entered = new();
         public readonly ManualResetEventSlim Gate    = new();

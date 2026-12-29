@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Relay.Tests;
 
-/// <summary>Unit tests for the internal <see cref="MpscRing{T}"/>.</summary>
+/// <summary>Unit tests for <see cref="MpscRing{T}"/>.</summary>
 public sealed class MpscRingBufferTests
 {
     // ── constructor validation ────────────────────────────────────────────────
