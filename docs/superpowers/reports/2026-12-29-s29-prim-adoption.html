@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Implementation Report — s29-prim-adoption</title>
+  <style>
+:root {
+  --bg:              #ffffff;
+  --bg-sidebar:      #fafafa;
+  --bg-header:       #ffffff;
+  --bg-footer:       #fafafa;
+  --bg-code:         #f4f4f5;
+  --bg-decision:     #f9f9f9;
+  --border:          #e8e8e8;
+  --border-decision: #d4d4d8;
+  --border-indent:   #e4e4e7;
+  --text:            #1c1c1e;
+  --text-muted:      #71717a;
+  --text-code:       #3f3f46;
+  --accent-active:   #1c1c1e;
+  --accent-active-bg:#f0f0f0;
+  --decision-icon:   #71717a;
+
+  --btn-approve-bg:     #f0fdf4;
+  --btn-approve-border: #bbf7d0;
+  --btn-approve-text:   #15803d;
+  --btn-decline-bg:     #fff1f2;
+  --btn-decline-border: #fecdd3;
+  --btn-decline-text:   #be123c;
+  --btn-revision-bg:    #f4f4f5;
+  --btn-revision-border:#d4d4d8;
+  --btn-revision-text:  #3f3f46;
+
+  --fs-scale:   1;
+  --fs-body:    calc(var(--fs-scale) * 17.5px);
+  --fs-sm:      calc(var(--fs-scale) * 16px);
+  --fs-xs:      calc(var(--fs-scale) * 14px);
+  --fs-code:    calc(var(--fs-scale) * 15.5px);
+  --fs-h2:      calc(var(--fs-scale) * 21px);
+  --fs-h3:      calc(var(--fs-scale) * 17.5px);
+  --fs-h4:      calc(var(--fs-scale) * 16px);
+  --fs-btn:     calc(var(--fs-scale) * 16px);
+  --fs-chip:    calc(var(--fs-scale) * 13.75px);
+  --fs-sidebar: calc(var(--fs-scale) * 16px);
+  --fs-sub-sidebar: calc(var(--fs-scale) * 15.5px);
+  --fs-label:   calc(var(--fs-scale) * 11px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: var(--fs-body);
+  color: var(--text);
+  background: var(--bg);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+header {
+  min-height: 52px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 10px 20px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 0 var(--border);
+}
+.header-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; row-gap: 2px; }
+.header-label {
+  font-weight: 700; font-size: 13px; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+}
+.header-sep { color: #d1d5db; font-size: 18px; }
+.header-filename {
+  font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 14px; font-weight: 600; color: var(--text);
+  overflow-wrap: anywhere; white-space: normal;
+}
+.header-center { display: flex; align-items: center; gap: 8px; justify-content: center; }
+.chip {
+  font-size: var(--fs-chip); padding: 3px 11px; border-radius: 999px;
+  background: var(--bg); border: 1px solid var(--border);
+  color: var(--text-muted); white-space: nowrap;
+}
+.chip-warn { background: #f4f4f5; border-color: #d4d4d8; color: #52525b; }
+
+.body { flex: 1; display: flex; overflow: hidden; }
+
+.sidebar {
+  width: 290px; flex-shrink: 0; background: var(--bg-sidebar);
+  border-right: 1px solid var(--border); display: flex;
+  flex-direction: column; overflow-y: auto;
+}
+.sidebar-title {
+  padding: 16px 18px 8px; font-size: var(--fs-label); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);
+}
+.tree { padding: 4px 10px 16px; list-style: none; }
+.tree-row { display: flex; align-items: center; }
+.tree-toggle {
+  background: none; border: none; color: var(--text-muted); cursor: pointer;
+  font-size: 10px; width: 22px; height: 30px; display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  border-radius: 4px; transition: background 0.1s; padding: 0;
+}
+.tree-toggle:hover { background: rgba(0,0,0,0.06); }
+.tree-toggle.hidden { visibility: hidden; pointer-events: none; }
+
+.tree-item > .tree-row > a {
+  flex: 1; display: flex; align-items: center; gap: 6px;
+  padding: 5px 8px 5px 4px; border-radius: 6px; text-decoration: none;
+  color: var(--text); font-size: var(--fs-sidebar); line-height: 1.3;
+  font-weight: 500; transition: background 0.15s ease, color 0.15s ease;
+}
+.tree-item > .tree-row > a:hover { background: rgba(0,0,0,0.035); }
+.tree-item.active > .tree-row > a {
+  background: var(--accent-active-bg); color: var(--accent-active); font-weight: 600;
+}
+
+.tree-children {
+  list-style: none; padding-left: 0; margin-left: 22px;
+  border-left: 2px solid var(--border-indent); padding-left: 8px;
+  margin-top: 2px; margin-bottom: 4px;
+}
+.tree-children.collapsed { display: none; }
+.tree-children .tree-item > .tree-row > a {
+  font-size: var(--fs-sub-sidebar); color: var(--text-muted); font-weight: 400;
+}
+.tree-children .tree-item.active > .tree-row > a {
+  color: var(--accent-active); background: var(--accent-active-bg); font-weight: 500;
+}
+.tree-num {
+  font-variant-numeric: tabular-nums; color: var(--text-muted);
+  font-size: 0.9em; margin-right: 2px;
+}
+.tree-badge {
+  font-size: 11px; padding: 1px 6px; border-radius: 4px;
+  background: #f4f4f5; color: #71717a;
+  border: 1px solid #d4d4d8; margin-left: auto;
+}
+.sidebar-divider { margin: 8px 18px; border: none; border-top: 1px solid var(--border); }
+.sidebar-legend {
+  padding: 2px 18px 16px; font-size: var(--fs-xs); color: var(--text-muted);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.legend-item { display: flex; align-items: center; gap: 7px; }
+
+.content { flex: 1; overflow-y: auto; min-width: 0; }
+.content-inner { max-width: 1280px; margin: 0 auto; padding: 32px 36px 24px; }
+
+.plan-preamble {
+  font-size: var(--fs-sm); color: var(--text-muted);
+  margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+}
+.plan-preamble p { margin: 0 0 8px; }
+.plan-preamble p:last-child { margin-bottom: 0; }
+
+section.top-section { margin-bottom: 44px; scroll-margin-top: 16px; }
+
+.section-heading {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+  padding: 10px 14px; background: #f4f4f5; border-radius: 8px;
+}
+.section-heading h2 { font-size: var(--fs-h2); font-weight: 700; margin: 0; flex: 1; }
+.section-heading h3 { font-size: var(--fs-h3); font-weight: 600; margin: 0; flex: 1; }
+.section-num-badge {
+  display: inline-flex; align-items: center; justify-content: flex-start;
+  min-width: 28px; color: #1c1c1e; font-size: 19px; font-weight: 800;
+  font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  flex-shrink: 0; margin-right: 4px;
+}
+
+.section-collapse {
+  background: none; border: none; color: var(--text-muted); cursor: pointer;
+  font-size: 12px; width: 22px; height: 22px; display: flex;
+  align-items: center; justify-content: center; border-radius: 4px;
+  flex-shrink: 0; transition: background 0.1s; padding: 0;
+}
+.section-collapse:hover { background: rgba(0,0,0,0.06); }
+
+.section-body {
+  display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: start;
+}
+.section-body.collapsed { display: none; }
+.section-body.no-aside { grid-template-columns: 1fr; }
+.section-main { min-width: 0; }
+
+.section-aside { position: sticky; top: 16px; }
+.aside-label {
+  font-size: var(--fs-label); font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 8px;
+}
+.aside-textarea {
+  width: 100%; min-height: 100px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg-sidebar); font-size: var(--fs-sm); font-family: inherit;
+  resize: vertical; color: var(--text); line-height: 1.55;
+  transition: border-color 0.15s, background 0.15s;
+}
+.aside-textarea:focus { outline: none; border-color: #a1a1aa; background: #fff; box-shadow: 0 0 0 3px rgba(161,161,170,0.1); }
+.aside-textarea::placeholder { color: #9ca3af; }
+
+.subsections {
+  margin-top: 8px; margin-left: 20px; padding-left: 24px;
+  border-left: 2px solid var(--border-indent);
+}
+.subsections.collapsed { display: none; }
+
+section.sub-section { margin-bottom: 36px; scroll-margin-top: 16px; }
+section.sub-section .section-heading {
+  background: #fafafa; border: 1px solid var(--border);
+  margin-bottom: 12px; padding: 7px 12px;
+}
+section.sub-section .section-num-badge { font-size: 15px; color: #52525b; min-width: 36px; }
+
+h4 { font-size: var(--fs-h4); font-weight: 600; margin: 16px 0 8px; color: var(--text-muted); }
+p { margin-bottom: 12px; line-height: 1.7; }
+
+code {
+  font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+  font-size: var(--fs-code); background: var(--bg-code);
+  padding: 2px 6px; border-radius: 4px; color: var(--text-code);
+}
+pre {
+  background: var(--bg-code); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px 18px; overflow-x: auto;
+  margin: 14px 0; font-size: var(--fs-code);
+}
+pre code { background: none; padding: 0; }
+
+ul, ol { padding-left: 22px; margin-bottom: 12px; }
+li { margin-bottom: 6px; line-height: 1.65; }
+
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: var(--fs-sm); table-layout: fixed; }
+th, td { padding: 10px 14px; border: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
+th { background: var(--bg-sidebar); font-weight: 600; }
+tr:nth-child(even) td { background: #fafafa; }
+
+blockquote {
+  border-left: 3px solid var(--border); padding: 4px 14px;
+  color: var(--text-muted); margin: 12px 0; font-style: italic;
+}
+
+strong { font-weight: 600; }
+
+.decision-callout {
+  background: #3f3f46; border: none; border-left: 3px solid #71717a;
+  border-radius: 10px; padding: 16px 18px; margin: 18px 0;
+}
+.decision-header {
+  display: flex; align-items: center; gap: 7px; font-weight: 600;
+  font-size: var(--fs-sm); color: #f4f4f5; margin-bottom: 10px;
+}
+.decision-body {
+  font-size: var(--fs-sm); color: #d4d4d8;
+  margin-bottom: 12px; line-height: 1.65;
+}
+.decision-body ul { padding-left: 20px; }
+.decision-body strong { color: #ffffff; }
+.decision-body code { background: #52525b; color: #f4f4f5; }
+.decision-callout textarea {
+  width: 100%; min-height: 56px; padding: 9px 12px;
+  border: 1px solid #52525b; border-radius: 8px; background: #52525b;
+  font-size: var(--fs-sm); font-family: inherit; resize: vertical;
+  color: #f4f4f5; line-height: 1.55;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.decision-callout textarea:focus {
+  outline: none; border-color: #a1a1aa;
+  box-shadow: 0 0 0 3px rgba(161,161,170,0.2);
+}
+.decision-callout textarea::placeholder { color: #a1a1aa; }
+
+footer {
+  background: var(--bg-footer); border-top: 1px solid var(--border);
+  padding: 18px 28px 20px; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.footer-notes-label {
+  font-size: var(--fs-xs); font-weight: 600;
+  color: var(--text-muted); margin-bottom: 8px;
+}
+.footer-notes-textarea {
+  width: 100%; min-height: 80px; padding: 10px 14px;
+  border: 1px solid var(--border); border-radius: 8px;
+  font-size: var(--fs-sm); font-family: inherit; color: var(--text);
+  background: var(--bg); resize: vertical; line-height: 1.6;
+}
+.footer-notes-textarea:focus { outline: none; border-color: #a1a1aa; box-shadow: 0 0 0 3px rgba(161,161,170,0.1); transition: border-color 0.15s, box-shadow 0.15s; }
+.footer-actions { display: flex; justify-content: center; gap: 14px; }
+
+button {
+  padding: 0 24px; height: 44px; border: 1px solid transparent;
+  border-radius: 10px; font-size: var(--fs-btn); font-weight: 500;
+  cursor: pointer; display: flex; align-items: center; gap: 7px;
+  transition: background 0.15s ease, border-color 0.15s ease,
+              box-shadow 0.15s ease, transform 0.1s ease, opacity 0.15s;
+}
+button:active:not(:disabled) { transform: scale(0.98); }
+button:disabled { opacity: 0.4; cursor: default; }
+
+.btn-approve {
+  background: var(--btn-approve-bg); border-color: var(--btn-approve-border);
+  color: var(--btn-approve-text); min-width: 144px; justify-content: center;
+}
+.btn-approve:hover:not(:disabled) { background: #dcfce7; box-shadow: 0 1px 4px rgba(21,128,61,0.12); }
+.btn-decline {
+  background: var(--btn-decline-bg); border-color: var(--btn-decline-border);
+  color: var(--btn-decline-text); min-width: 144px; justify-content: center;
+}
+.btn-decline:hover:not(:disabled) { background: #ffe4e6; box-shadow: 0 1px 4px rgba(190,18,60,0.12); }
+.btn-revision {
+  background: var(--btn-revision-bg); border-color: var(--btn-revision-border);
+  color: var(--btn-revision-text); min-width: 184px; justify-content: center;
+}
+.btn-revision:hover:not(:disabled) { background: #ececec; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+.decision-banner {
+  display: none; position: fixed; top: 60px; left: 50%;
+  transform: translateX(-50%); color: white; padding: 12px 28px;
+  border-radius: 9px; font-size: var(--fs-sm); font-weight: 500;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 200;
+  animation: slideDown 0.2s ease; white-space: nowrap;
+}
+@keyframes slideDown {
+  from { opacity: 0; top: 52px; }
+  to   { opacity: 1; top: 60px; }
+}
+
+.delta-pos { color: #be123c; font-weight: 600; }
+.delta-neg { color: #15803d; font-weight: 600; }
+.delta-zero { color: var(--text-muted); }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #e4e4e7; border-radius: 3px; transition: background 0.15s; }
+::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+
+.header-right {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0;
+}
+.header-json-name {
+  font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 12px; color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px;
+}
+.btn-copy-json {
+  background: none; border: 1px solid var(--border); border-radius: 6px;
+  padding: 0 9px; height: 26px; font-size: 12px; font-weight: 500;
+  cursor: pointer; color: var(--text-muted); flex-shrink: 0;
+  display: flex; align-items: center; gap: 5px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn-copy-json:hover:not(:disabled) { background: var(--accent-active-bg); color: var(--text); border-color: #a1a1aa; }
+.btn-copy-json.copied { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
+
+.mobile-toolbar { display: none; }
+
+@media (max-width: 768px) {
+  /* App-shell (fixed header/toolbar + internal scroll pane) wastes too much
+     of a phone's vertical space when the header wraps to 2-3 rows. Switch to
+     a normal scrolling document so header/toolbar scroll away with content
+     instead of staying pinned. */
+  body { height: auto; overflow: visible; }
+  .body { overflow: visible; }
+  .content { overflow: visible; }
+
+  .sidebar { display: none; }
+  .content-inner { padding: 16px 14px 20px; max-width: 100%; }
+  .section-body, .section-body.no-aside { grid-template-columns: 1fr; gap: 16px; }
+  .section-aside { position: static; }
+  header { grid-template-columns: 1fr; height: auto; row-gap: 6px; padding: 10px 14px; }
+  .header-center { flex-wrap: wrap; justify-content: flex-start; }
+
+  .section-heading {
+    background: none; border-radius: 0; padding: 8px 0; margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  section.sub-section .section-heading {
+    background: none; border: none; padding: 6px 0; margin-bottom: 10px;
+  }
+
+  .mobile-toolbar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-bottom: 1px solid var(--border);
+    background: var(--bg-header); flex-shrink: 0;
+  }
+  .mt-group { display: flex; gap: 4px; }
+  .mt-group button {
+    height: 26px; padding: 0 10px; font-size: 12px; min-width: 0;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text-muted);
+  }
+  .mt-group button.on { background: var(--accent-active-bg); color: var(--accent-active); font-weight: 600; }
+
+  body.density-compact .content-inner { padding: 10px 12px 16px; }
+  body.density-compact section.top-section { margin-bottom: 26px; }
+  body.density-compact section.sub-section { margin-bottom: 20px; }
+  body.density-compact p { margin-bottom: 8px; line-height: 1.5; }
+  body.density-compact li { margin-bottom: 3px; line-height: 1.45; }
+  body.density-compact .section-heading { padding: 4px 0; margin-bottom: 8px; }
+  body.density-compact th, body.density-compact td { padding: 6px 8px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="header-label">Implementation Report</span>
+    <span class="header-sep">›</span>
+    <span class="header-filename">s29-prim-adoption</span>
+  </div>
+  <div class="header-center">
+    <span class="chip">2026-12-29</span>
+    <span class="chip">8 sections</span>
+    <span class="chip">14 commits</span>
+    <span class="chip chip-warn">final</span>
+  </div>
+  <div></div>
+</header>
+
+<div class="body">
+
+  <nav class="sidebar">
+    <div class="sidebar-title">Structure</div>
+    <ul class="tree">
+<li class="tree-item" data-section="sec-1" id="tree-sec-1">
+  <div class="tree-row">
+    <button class="tree-toggle hidden">▼</button>
+    <a href="#sec-1"><span class="tree-num">1.</span> Resumo</a>
+  </div>
+</li>
+<li class="tree-item" data-section="sec-2" id="tree-sec-2">
+  <div class="tree-row">
+    <button class="tree-toggle" onclick="syncTree('sec-2')">▼</button>
+    <a href="#sec-2"><span class="tree-num">2.</span> Solicitação &amp; Spec</a>
+  </div>
+  <ul class="tree-children" id="tree-sec-2-children">
+    <li class="tree-item" data-section="sec-2-1">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-2-1"><span class="tree-num">2.1</span> Spec definida</a></div>
+    </li>
+  </ul>
+</li>
+<li class="tree-item" data-section="sec-3" id="tree-sec-3">
+  <div class="tree-row">
+    <button class="tree-toggle" onclick="syncTree('sec-3')">▼</button>
+    <a href="#sec-3"><span class="tree-num">3.</span> Mudanças</a>
+  </div>
+  <ul class="tree-children" id="tree-sec-3-children">
+    <li class="tree-item" data-section="sec-3-1">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-3-1"><span class="tree-num">3.1</span> Added (8)</a></div>
+    </li>
+    <li class="tree-item" data-section="sec-3-2">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-3-2"><span class="tree-num">3.2</span> Changed (44)</a></div>
+    </li>
+    <li class="tree-item" data-section="sec-3-3">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-3-3"><span class="tree-num">3.3</span> Removed (6)</a></div>
+    </li>
+    <li class="tree-item" data-section="sec-3-4">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-3-4"><span class="tree-num">3.4</span> Changelog fragment</a></div>
+    </li>
+  </ul>
+</li>
+<li class="tree-item" data-section="sec-4" id="tree-sec-4">
+  <div class="tree-row">
+    <button class="tree-toggle" onclick="syncTree('sec-4')">▼</button>
+    <a href="#sec-4"><span class="tree-num">4.</span> Arquivos tocados</a>
+  </div>
+  <ul class="tree-children" id="tree-sec-4-children">
+    <li class="tree-item" data-section="sec-4-1">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-4-1"><span class="tree-num">4.1</span> src (29)</a></div>
+    </li>
+    <li class="tree-item" data-section="sec-4-2">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-4-2"><span class="tree-num">4.2</span> test (14)</a></div>
+    </li>
+    <li class="tree-item" data-section="sec-4-3">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-4-3"><span class="tree-num">4.3</span> doc (10)</a></div>
+    </li>
+    <li class="tree-item" data-section="sec-4-4">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-4-4"><span class="tree-num">4.4</span> config (4)</a></div>
+    </li>
+    <li class="tree-item" data-section="sec-4-5">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-4-5"><span class="tree-num">4.5</span> build (1)</a></div>
+    </li>
+  </ul>
+</li>
+<li class="tree-item" data-section="sec-5" id="tree-sec-5">
+  <div class="tree-row">
+    <button class="tree-toggle hidden">▼</button>
+    <a href="#sec-5"><span class="tree-num">5.</span> Arquitetura impactada</a>
+  </div>
+</li>
+<li class="tree-item" data-section="sec-6" id="tree-sec-6">
+  <div class="tree-row">
+    <button class="tree-toggle hidden">▼</button>
+    <a href="#sec-6"><span class="tree-num">6.</span> Testes</a>
+  </div>
+</li>
+<li class="tree-item" data-section="sec-7" id="tree-sec-7">
+  <div class="tree-row">
+    <button class="tree-toggle" onclick="syncTree('sec-7')">▼</button>
+    <a href="#sec-7"><span class="tree-num">7.</span> Commits ↔ changelog</a>
+  </div>
+  <ul class="tree-children" id="tree-sec-7-children">
+    <li class="tree-item" data-section="sec-7-1">
+      <div class="tree-row"><button class="tree-toggle hidden">▼</button>
+        <a href="#sec-7-1"><span class="tree-num">7.1</span> Todos os commits</a></div>
+    </li>
+  </ul>
+</li>
+<li class="tree-item" data-section="sec-8" id="tree-sec-8">
+  <div class="tree-row">
+    <button class="tree-toggle hidden">▼</button>
+    <a href="#sec-8"><span class="tree-num">8.</span> Custo (tokens + tempo)</a>
+  </div>
+</li>
+    </ul>
+  </nav>
+
+  <div class="content" id="content">
+    <div class="content-inner">
+<section class="top-section" id="sec-1">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-1-body" onclick="toggleSection(this)">▼</button>
+    <h2><span class="section-num-badge">1</span> Resumo</h2>
+  </div>
+  <div class="section-body no-aside" id="sec-1-body">
+    <div class="section-main"><p><strong>S29 Relay adopts Prim: Design</strong></p>
+<p>title: &quot;S29 Relay adopts Prim: Design&quot; type: spec solution: Relay status: approved created: 2026-12-29 Relay deletes its internal copies of the typed rings, the clock, the CPU affinity helper and the native buffer, and references the <code>Prim</code> package instead. The byte rings stay in Relay. Roadmap leaf: S29 in the <a href="../../roadmap.md">Relay roadmap</a>. It implements row S5.1 of the Libs roadmap (Libs framework v1 design, §§ 5.6 and 8, in the Libs repository) and unblocks <a href="2026-12-28-s28-relay-pipes-design.md">S28 Relay.Pipes</a>. The same clock, ring and affinity code exists in eight places across the o…</p></div>
+  </div>
+  
+</section>
+<section class="top-section" id="sec-2">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-2-body" data-sub="sec-2-subs" data-tree="sec-2" onclick="toggleSection(this)">▼</button>
+    <h2><span class="section-num-badge">2</span> Solicitação &amp; Spec</h2>
+  </div>
+  <div class="section-body no-aside" id="sec-2-body">
+    <div class="section-main"></div>
+  </div>
+  <div class="subsections" id="sec-2-subs"><section class="sub-section" id="sec-2-1">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-2-1-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">2.1</span> Spec definida</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-2-1-body">
+    <div class="section-main"><p><strong>S29 Relay adopts Prim: Design</strong></p>
+<p>title: &quot;S29 Relay adopts Prim: Design&quot; type: spec solution: Relay status: approved created: 2026-12-29 Relay deletes its internal copies of the typed rings, the clock, the CPU affinity helper and the native buffer, and references the <code>Prim</code> package instead. The byte rings stay in Relay. Roadmap leaf: S29 in the <a href="../../roadmap.md">Relay roadmap</a>. It implements row S5.1 of the Libs roadmap (Libs framework v1 design, §§ 5.6 and 8, in the Libs repository) and unblocks <a href="2026-12-28-s28-relay-pipes-design.md">S28 Relay.Pipes</a>. The same clock, ring and affinity code exists in eight places across the o…</p>
+<p><a href="../specs/2026-12-29-s29-prim-adoption-design.md">Ver spec completa: <code>docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md</code></a></p></div>
+  </div>
+</section></div>
+</section>
+<section class="top-section" id="sec-3">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-3-body" data-sub="sec-3-subs" data-tree="sec-3" onclick="toggleSection(this)">▼</button>
+    <h2><span class="section-num-badge">3</span> Mudanças</h2>
+  </div>
+  <div class="section-body no-aside" id="sec-3-body">
+    <div class="section-main"></div>
+  </div>
+  <div class="subsections" id="sec-3-subs"><section class="sub-section" id="sec-3-1">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-3-1-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">3.1</span> Added (8)</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-3-1-body">
+    <div class="section-main"><ul><li><code>NuGet.config</code> (+37/-0, config)</li><li><code>benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs</code> (+42/-0, src)</li><li><code>changelog.d/refactor-261229-s29-prim-adoption.md</code> (+16/-0, doc)</li><li><code>docs/superpowers/plans/2026-12-29-s29-prim-adoption.md</code> (+223/-0, doc)</li><li><code>docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md</code> (+146/-0, test)</li><li><code>src/Relay/Memory/LazyNativeBuffer.cs</code> (+37/-0, src)</li><li><code>tests/Relay.Tests/ArchitectureTests.cs</code> (+27/-0, test)</li><li><code>tests/Relay.Tests/QueueSinkAfterDisposeTests.cs</code> (+137/-0, test)</li></ul></div>
+  </div>
+</section>
+<section class="sub-section" id="sec-3-2">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-3-2-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">3.2</span> Changed (44)</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-3-2-body">
+    <div class="section-main"><ul><li><code>.github/workflows/build.yml</code> (+2/-0, config)</li><li><code>.github/workflows/release.yml</code> (+2/-16, config)</li><li><code>CLAUDE.md</code> (+12/-12, doc)</li><li><code>Directory.Packages.props</code> (+2/-0, config)</li><li><code>README.md</code> (+10/-9, doc)</li><li><code>benchmarks/Relay.Benchmarks/Internal/QueueSinkLatencyBenchmark.cs</code> (+1/-1, src)</li><li><code>benchmarks/Relay.Benchmarks/MpscBenchmarks.cs</code> (+8/-8, src)</li><li><code>benchmarks/Relay.Benchmarks/MpscContentionBenchmarks.cs</code> (+4/-4, src)</li><li><code>benchmarks/Relay.Benchmarks/MpscSlotLayoutBenchmarks.cs</code> (+4/-4, src)</li><li><code>benchmarks/Relay.Benchmarks/RingBufferBenchmarks.cs</code> (+6/-6, src)</li><li><code>docs/TOPOLOGY.md</code> (+22/-23, doc)</li><li><code>docs/_index.md</code> (+3/-2, doc)</li><li><code>docs/architecture-decisions.md</code> (+8/-4, doc)</li><li><code>docs/roadmap.config.json</code> (+7/-0, doc)</li><li><code>docs/roadmap.data.json</code> (+56/-7, doc)</li><li><code>docs/roadmap.md</code> (+1/-0, doc)</li><li><code>src/Relay.Sinks.Http/HttpBatchSink.cs</code> (+1/-1, src)</li><li><code>src/Relay/Buffers/MpscByteRingBuffer.cs</code> (+1/-0, src)</li><li><code>src/Relay/Buffers/SpscByteRingBuffer.cs</code> (+2/-1, src)</li><li><code>src/Relay/MpscQueueSink.Packet.cs</code> (+4/-3, src)</li><li><code>src/Relay/MpscQueueSink.cs</code> (+7/-5, src)</li><li><code>src/Relay/Relay.csproj</code> (+1/-0, build)</li><li><code>src/Relay/Sinks/FileSink.cs</code> (+1/-1, src)</li><li><code>src/Relay/Sinks/FileStreamSink.cs</code> (+1/-1, src)</li><li><code>src/Relay/Sinks/MemorySink.Packet.cs</code> (+1/-1, src)</li><li><code>src/Relay/Sinks/MemorySink.cs</code> (+3/-3, src)</li><li><code>src/Relay/Sinks/NamedPipeSink.cs</code> (+1/-1, src)</li><li><code>src/Relay/Sinks/RotatingFileSink.cs</code> (+1/-1, src)</li><li><code>src/Relay/Sinks/TcpSink.Packet.cs</code> (+1/-1, src)</li><li><code>src/Relay/Sinks/TcpSink.cs</code> (+1/-1, src)</li><li><code>src/Relay/Sinks/UdpSink.cs</code> (+1/-1, src)</li><li><code>src/Relay/Sinks/UnixSocketSink.cs</code> (+1/-1, src)</li><li><code>src/Relay/SpscQueueSink.Packet.cs</code> (+4/-3, src)</li><li><code>src/Relay/SpscQueueSink.cs</code> (+7/-5, src)</li><li><code>tests/Relay.Tests/FileStreamSinkCrashTests.cs</code> (+1/-1, test)</li><li><code>tests/Relay.Tests/Memory/AllocationAccountingTests.cs</code> (+13/-13, test)</li><li><code>tests/Relay.Tests/Memory/NativeAllocationGateTests.cs</code> (+11/-11, test)</li><li><code>tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs</code> (+9/-10, test)</li><li><code>tests/Relay.Tests/Memory/NativeSizeProbe.cs</code> (+2/-2, test)</li><li><code>tests/Relay.Tests/MemorySinkTests.cs</code> (+28/-0, test)</li><li><code>tests/Relay.Tests/MpscRingBufferTests.cs</code> (+13/-13, test)</li><li><code>tests/Relay.Tests/MpscThroughputHarness.cs</code> (+4/-3, test)</li><li><code>tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs</code> (+2/-1, test)</li><li><code>tests/Relay.Tests/SpscQueueSinkTests.cs</code> (+33/-3, test)</li></ul></div>
+  </div>
+</section>
+<section class="sub-section" id="sec-3-3">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-3-3-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">3.3</span> Removed (6)</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-3-3-body">
+    <div class="section-main"><ul><li><code>src/Relay/Buffers/MpscRingBuffer.cs</code> (+0/-185, src)</li><li><code>src/Relay/Buffers/SpscRingBuffer.cs</code> (+0/-208, src)</li><li><code>src/Relay/Internal/HfClock.cs</code> (+0/-13, src)</li><li><code>src/Relay/Internal/ThreadAffinity.cs</code> (+0/-71, src)</li><li><code>src/Relay/Memory/NativeBuffer.cs</code> (+0/-84, src)</li><li><code>tests/Relay.Tests/Internal/ThreadAffinityTests.cs</code> (+0/-78, test)</li></ul></div>
+  </div>
+</section>
+<section class="sub-section" id="sec-3-4">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-3-4-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">3.4</span> Changelog fragment</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-3-4-body">
+    <div class="section-main"><p><strong>refactor/261229-s29-prim-adoption — 2026-12-29:</strong></p>
+<ul><li>Relay now depends on <code>Prim</code>, pinned as <code>[0.2.1]</code>: the typed rings, clock, thread affinity and aligned native buffer come from it, and the internal copies are gone (<a href="../docs/architecture-decisions.md">ADR-11</a>). No public API change. <code>Relay.Sinks.Http</code> and <code>Relay.Sinks.Observability</code> now list Prim too. Consumers that also reference Prim must pin the same version.</li><li><strong>Upgrade <code>Relay</code>, <code>Relay.Sinks.Http</code> and <code>Relay.Sinks.Observability</code> together.</strong> The 1.2.0 satellites call an internal clock that is gone: on the new <code>Relay</code>, their consumer thread stops with <code>TypeLoadException</code> at the first flush. NuGet does not report the mismatch.</li><li>A typed queue sink used after <code>Dispose</code> now throws <code>NullReferenceException</code>, except a full SPSC ring, which still refuses the item. Before, it read or wrote freed native memory.</li><li>Dispose fallbacks before the head. A fallback that drains to a disposed predecessor stops with <code>NullReferenceException</code> and loses its backlog; before, it wrote to freed memory.</li><li>Hosted CI no longer gates or publishes: <code>build.yml</code> cannot restore Prim until a remote feed exists, and <code>release.yml</code> only packs.</li><li><code>BatchConsumeBenchmarks</code>: publish plus drain of 1, 4 and 32 items.</li><li><a href="../docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md">Design</a> and <a href="../docs/superpowers/plans/2026-12-29-s29-prim-adoption.md">plan</a> for S29.</li></ul></div>
+  </div>
+</section></div>
+</section>
+<section class="top-section" id="sec-4">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-4-body" data-sub="sec-4-subs" data-tree="sec-4" onclick="toggleSection(this)">▼</button>
+    <h2><span class="section-num-badge">4</span> Arquivos tocados</h2>
+  </div>
+  <div class="section-body no-aside" id="sec-4-body">
+    <div class="section-main"></div>
+  </div>
+  <div class="subsections" id="sec-4-subs"><section class="sub-section" id="sec-4-1">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-4-1-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">4.1</span> src (29)</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-4-1-body">
+    <div class="section-main"><ul><li><a href="../../../benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs"><code>benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs</code></a> — A (+42/-0)</li><li><a href="../../../benchmarks/Relay.Benchmarks/Internal/QueueSinkLatencyBenchmark.cs"><code>benchmarks/Relay.Benchmarks/Internal/QueueSinkLatencyBenchmark.cs</code></a> — M (+1/-1)</li><li><a href="../../../benchmarks/Relay.Benchmarks/MpscBenchmarks.cs"><code>benchmarks/Relay.Benchmarks/MpscBenchmarks.cs</code></a> — M (+8/-8)</li><li><a href="../../../benchmarks/Relay.Benchmarks/MpscContentionBenchmarks.cs"><code>benchmarks/Relay.Benchmarks/MpscContentionBenchmarks.cs</code></a> — M (+4/-4)</li><li><a href="../../../benchmarks/Relay.Benchmarks/MpscSlotLayoutBenchmarks.cs"><code>benchmarks/Relay.Benchmarks/MpscSlotLayoutBenchmarks.cs</code></a> — M (+4/-4)</li><li><a href="../../../benchmarks/Relay.Benchmarks/RingBufferBenchmarks.cs"><code>benchmarks/Relay.Benchmarks/RingBufferBenchmarks.cs</code></a> — M (+6/-6)</li><li><a href="../../../src/Relay.Sinks.Http/HttpBatchSink.cs"><code>src/Relay.Sinks.Http/HttpBatchSink.cs</code></a> — M (+1/-1)</li><li><a href="../../../src/Relay/Buffers/MpscByteRingBuffer.cs"><code>src/Relay/Buffers/MpscByteRingBuffer.cs</code></a> — M (+1/-0)</li><li><code>src/Relay/Buffers/MpscRingBuffer.cs</code> — D (+0/-185)</li><li><a href="../../../src/Relay/Buffers/SpscByteRingBuffer.cs"><code>src/Relay/Buffers/SpscByteRingBuffer.cs</code></a> — M (+2/-1)</li><li><code>src/Relay/Buffers/SpscRingBuffer.cs</code> — D (+0/-208)</li><li><code>src/Relay/Internal/HfClock.cs</code> — D (+0/-13)</li><li><code>src/Relay/Internal/ThreadAffinity.cs</code> — D (+0/-71)</li><li><a href="../../../src/Relay/Memory/LazyNativeBuffer.cs"><code>src/Relay/Memory/LazyNativeBuffer.cs</code></a> — A (+37/-0)</li><li><code>src/Relay/Memory/NativeBuffer.cs</code> — D (+0/-84)</li><li><a href="../../../src/Relay/MpscQueueSink.Packet.cs"><code>src/Relay/MpscQueueSink.Packet.cs</code></a> — M (+4/-3)</li><li><a href="../../../src/Relay/MpscQueueSink.cs"><code>src/Relay/MpscQueueSink.cs</code></a> — M (+7/-5)</li><li><a href="../../../src/Relay/Sinks/FileSink.cs"><code>src/Relay/Sinks/FileSink.cs</code></a> — M (+1/-1)</li><li><a href="../../../src/Relay/Sinks/FileStreamSink.cs"><code>src/Relay/Sinks/FileStreamSink.cs</code></a> — M (+1/-1)</li><li><a href="../../../src/Relay/Sinks/MemorySink.Packet.cs"><code>src/Relay/Sinks/MemorySink.Packet.cs</code></a> — M (+1/-1)</li><li><a href="../../../src/Relay/Sinks/MemorySink.cs"><code>src/Relay/Sinks/MemorySink.cs</code></a> — M (+3/-3)</li><li><a href="../../../src/Relay/Sinks/NamedPipeSink.cs"><code>src/Relay/Sinks/NamedPipeSink.cs</code></a> — M (+1/-1)</li><li><a href="../../../src/Relay/Sinks/RotatingFileSink.cs"><code>src/Relay/Sinks/RotatingFileSink.cs</code></a> — M (+1/-1)</li><li><a href="../../../src/Relay/Sinks/TcpSink.Packet.cs"><code>src/Relay/Sinks/TcpSink.Packet.cs</code></a> — M (+1/-1)</li><li><a href="../../../src/Relay/Sinks/TcpSink.cs"><code>src/Relay/Sinks/TcpSink.cs</code></a> — M (+1/-1)</li><li><a href="../../../src/Relay/Sinks/UdpSink.cs"><code>src/Relay/Sinks/UdpSink.cs</code></a> — M (+1/-1)</li><li><a href="../../../src/Relay/Sinks/UnixSocketSink.cs"><code>src/Relay/Sinks/UnixSocketSink.cs</code></a> — M (+1/-1)</li><li><a href="../../../src/Relay/SpscQueueSink.Packet.cs"><code>src/Relay/SpscQueueSink.Packet.cs</code></a> — M (+4/-3)</li><li><a href="../../../src/Relay/SpscQueueSink.cs"><code>src/Relay/SpscQueueSink.cs</code></a> — M (+7/-5)</li></ul></div>
+  </div>
+</section>
+<section class="sub-section" id="sec-4-2">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-4-2-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">4.2</span> test (14)</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-4-2-body">
+    <div class="section-main"><ul><li><a href="../specs/2026-12-29-s29-prim-adoption-design.md"><code>docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md</code></a> — A (+146/-0)</li><li><a href="../../../tests/Relay.Tests/ArchitectureTests.cs"><code>tests/Relay.Tests/ArchitectureTests.cs</code></a> — A (+27/-0)</li><li><a href="../../../tests/Relay.Tests/FileStreamSinkCrashTests.cs"><code>tests/Relay.Tests/FileStreamSinkCrashTests.cs</code></a> — M (+1/-1)</li><li><code>tests/Relay.Tests/Internal/ThreadAffinityTests.cs</code> — D (+0/-78)</li><li><a href="../../../tests/Relay.Tests/Memory/AllocationAccountingTests.cs"><code>tests/Relay.Tests/Memory/AllocationAccountingTests.cs</code></a> — M (+13/-13)</li><li><a href="../../../tests/Relay.Tests/Memory/NativeAllocationGateTests.cs"><code>tests/Relay.Tests/Memory/NativeAllocationGateTests.cs</code></a> — M (+11/-11)</li><li><a href="../../../tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs"><code>tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs</code></a> — M (+9/-10)</li><li><a href="../../../tests/Relay.Tests/Memory/NativeSizeProbe.cs"><code>tests/Relay.Tests/Memory/NativeSizeProbe.cs</code></a> — M (+2/-2)</li><li><a href="../../../tests/Relay.Tests/MemorySinkTests.cs"><code>tests/Relay.Tests/MemorySinkTests.cs</code></a> — M (+28/-0)</li><li><a href="../../../tests/Relay.Tests/MpscRingBufferTests.cs"><code>tests/Relay.Tests/MpscRingBufferTests.cs</code></a> — M (+13/-13)</li><li><a href="../../../tests/Relay.Tests/MpscThroughputHarness.cs"><code>tests/Relay.Tests/MpscThroughputHarness.cs</code></a> — M (+4/-3)</li><li><a href="../../../tests/Relay.Tests/QueueSinkAfterDisposeTests.cs"><code>tests/Relay.Tests/QueueSinkAfterDisposeTests.cs</code></a> — A (+137/-0)</li><li><a href="../../../tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs"><code>tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs</code></a> — M (+2/-1)</li><li><a href="../../../tests/Relay.Tests/SpscQueueSinkTests.cs"><code>tests/Relay.Tests/SpscQueueSinkTests.cs</code></a> — M (+33/-3)</li></ul></div>
+  </div>
+</section>
+<section class="sub-section" id="sec-4-3">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-4-3-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">4.3</span> doc (10)</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-4-3-body">
+    <div class="section-main"><ul><li><a href="../../../CLAUDE.md"><code>CLAUDE.md</code></a> — M (+12/-12)</li><li><a href="../../../README.md"><code>README.md</code></a> — M (+10/-9)</li><li><a href="../../../changelog.d/refactor-261229-s29-prim-adoption.md"><code>changelog.d/refactor-261229-s29-prim-adoption.md</code></a> — A (+16/-0)</li><li><a href="../../TOPOLOGY.md"><code>docs/TOPOLOGY.md</code></a> — M (+22/-23)</li><li><a href="../../_index.md"><code>docs/_index.md</code></a> — M (+3/-2)</li><li><a href="../../architecture-decisions.md"><code>docs/architecture-decisions.md</code></a> — M (+8/-4)</li><li><a href="../../roadmap.config.json"><code>docs/roadmap.config.json</code></a> — M (+7/-0)</li><li><a href="../../roadmap.data.json"><code>docs/roadmap.data.json</code></a> — M (+56/-7)</li><li><a href="../../roadmap.md"><code>docs/roadmap.md</code></a> — M (+1/-0)</li><li><a href="../plans/2026-12-29-s29-prim-adoption.md"><code>docs/superpowers/plans/2026-12-29-s29-prim-adoption.md</code></a> — A (+223/-0)</li></ul></div>
+  </div>
+</section>
+<section class="sub-section" id="sec-4-4">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-4-4-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">4.4</span> config (4)</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-4-4-body">
+    <div class="section-main"><ul><li><a href="../../../.github/workflows/build.yml"><code>.github/workflows/build.yml</code></a> — M (+2/-0)</li><li><a href="../../../.github/workflows/release.yml"><code>.github/workflows/release.yml</code></a> — M (+2/-16)</li><li><a href="../../../Directory.Packages.props"><code>Directory.Packages.props</code></a> — M (+2/-0)</li><li><a href="../../../NuGet.config"><code>NuGet.config</code></a> — A (+37/-0)</li></ul></div>
+  </div>
+</section>
+<section class="sub-section" id="sec-4-5">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-4-5-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">4.5</span> build (1)</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-4-5-body">
+    <div class="section-main"><ul><li><a href="../../../src/Relay/Relay.csproj"><code>src/Relay/Relay.csproj</code></a> — M (+1/-0)</li></ul></div>
+  </div>
+</section></div>
+</section>
+<section class="top-section" id="sec-5">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-5-body" onclick="toggleSection(this)">▼</button>
+    <h2><span class="section-num-badge">5</span> Arquitetura impactada</h2>
+  </div>
+  <div class="section-body no-aside" id="sec-5-body">
+    <div class="section-main"><p><strong><code>docs/TOPOLOGY.md</code> diff:</strong></p>
+<pre><code>diff --git a/docs/TOPOLOGY.md b/docs/TOPOLOGY.md
+index cecbdd4..2fe2f83 100644
+--- a/docs/TOPOLOGY.md
++++ b/docs/TOPOLOGY.md
+@@ -22,7 +22,7 @@ created: 2026-06-11
+        │  Flush() / Dispose()         ← abstract lifecycle
+        │
+        ├── SpscQueueSink&lt;T&gt;  (abstract)
+-       │       │  _ring: SpscRingBuffer&lt;T&gt;       ← SPSC lock-free, POH pinned
++       │       │  _ring: SpscRing&lt;T&gt;             ← SPSC lock-free, native memory (Prim)
+        │       │  _healthy: volatile bool        ← consumer thread only
+        │       │  Prev: DispatchSink&lt;T&gt;?         ← set by SinkChain.To() on fallback nodes
+        │       │  IsHealthy =&gt; _healthy &amp;&amp; !_ring.IsFull
+@@ -35,7 +35,7 @@ created: 2026-06-11
+        │       └── MmfSink&lt;T&gt;         (sealed)  ← MemoryMappedViewAccessor
+        │
+        ├── MpscQueueSink&lt;T&gt;  (abstract)
+-       │       │  _ring: MpscRingBuffer&lt;T&gt;       ← MPSC lock-free (Log2 FIX #18 layout)
++       │       │  _ring: MpscRing&lt;T&gt;             ← MPSC lock-free (Log2 FIX #18 layout, Prim)
+        │       │  Prev: DispatchSink&lt;T&gt;?
+        │       │  (same lifecycle API as SpscQueueSink&lt;T&gt;)
+        │
+@@ -138,8 +138,8 @@ created: 2026-06-11
+   │                            ForkSink, MultiSink, Multi2PacketSink&lt;TC1,TC2&gt;,
+   │                            FilterSink, NullSink, BatchSink,
+   │                            PacketCallback&lt;TState&gt;, PacketReceiver
+-  ├── namespace Relay.Buffers  SpscRingBuffer&lt;T&gt;, MpscRingBuffer&lt;T&gt;,
+-  │                            SpscByteRingBuffer, MpscByteRingBuffer    [internal]
++  ├── namespace Relay.Buffers  SpscByteRingBuffer, MpscByteRingBuffer    [internal]
++  │                            (SpscRing&lt;T&gt;, MpscRing&lt;T&gt;, PaddedLong: Prim.Buffers)
+   ├── namespace Relay.Sinks    FileStreamSink&lt;T&gt;, MmfSink&lt;T&gt;, TcpSink&lt;T&gt;, MemorySink&lt;T&gt;
+   │                            FileSink, RotatingFileSink, NamedPipeSink,
+   │                            UdpSink, TcpSink, MemorySink, SharedMemorySpscSink,
+@@ -152,8 +152,8 @@ created: 2026-06-11
+   │                            FilterBinding&lt;THead&gt;                      [packet chain]
+   │                            RelayBuilder.From&lt;TState&gt;, FromTcp&lt;TState&gt;,
+   │                            FromSharedMemory&lt;TState&gt;, FromNamedPipe&lt;TState&gt;
+-  ├── namespace Relay.Memory   RelayMemory, NativeBuffer                 [internal]
+-  └── namespace Relay.Internal HfClock, SinkConstraints                 [internal]
++  ├── namespace Relay.Memory   RelayMemory, LazyNativeBuffer             [internal]
++  └── namespace Relay.Internal SinkConstraints                          [internal]
+ 
+   Relay.Sinks.Http.csproj  (src/Relay.Sinks.Http)
+   └── namespace Relay.Sinks.Http     HttpBatchSink
+@@ -513,10 +513,9 @@ created: 2026-06-11
+     _tail.Value - Volatile.Read(_head.Value) &gt;= Capacity
+     (read by producer as part of IsHealthy check; no cache used here — cold path)
+ 
+-  Batched-write API (for Multi2Sink with shared mfence):
++  Batched-write API:
+     TryReserveTail(out tail) → reserve slot without write (uses _cachedHead)
+     WriteSlot(tail, in item) → Unsafe.Add write, no fence
+-    Thread.MemoryBarrier()   → single mfence for N writes
+     CommitTail(tail)         → Volatile.Write advances tail
+ 
+ 
+@@ -529,8 +528,8 @@ created: 2026-06-11
+     _headCache    ← producer local copy of _head (avoids cross-core reads)
+     _head         ← consumer advance
+ 
+-  Typed (MpscRingBuffer&lt;T&gt;):
+-    Slot { int Published; T Value } on POH-pinned Slot[].
++  Typed (Prim MpscRing&lt;T&gt;):
++    Native slots, stride 64 + sizeof(T): int Published, then T Value.
+     Producer: CAS(_claimedTail, +1) → write slot.Value → Volatile.Write(Published, 1)
+     Consumer: Volatile.Read(Published) → copy out T → zero Value →
+               Volatile.Write(Published, 0) → advance _head
+@@ -675,15 +674,15 @@ created: 2026-06-11
+   ┌────────────────────────┬──────────────────────────────────────────────────┐
+   │ Primitive              │ Where used                                       │
+   ├────────────────────────</code></pre></div>
+  </div>
+  
+</section>
+<section class="top-section" id="sec-6">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-6-body" onclick="toggleSection(this)">▼</button>
+    <h2><span class="section-num-badge">6</span> Testes</h2>
+  </div>
+  <div class="section-body no-aside" id="sec-6-body">
+    <div class="section-main"><ul><li><strong>Atributos <code>[Fact]</code>/<code>[Theory]</code> em arquivos de teste tocados:</strong> 53</li></ul>
+<p><strong>Arquivos:</strong></p>
+<ul><li><a href="../../../tests/Relay.Tests/ArchitectureTests.cs"><code>tests/Relay.Tests/ArchitectureTests.cs</code></a></li><li><a href="../../../tests/Relay.Tests/FileStreamSinkCrashTests.cs"><code>tests/Relay.Tests/FileStreamSinkCrashTests.cs</code></a></li><li><a href="../../../tests/Relay.Tests/Memory/AllocationAccountingTests.cs"><code>tests/Relay.Tests/Memory/AllocationAccountingTests.cs</code></a></li><li><a href="../../../tests/Relay.Tests/Memory/NativeAllocationGateTests.cs"><code>tests/Relay.Tests/Memory/NativeAllocationGateTests.cs</code></a></li><li><a href="../../../tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs"><code>tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs</code></a></li><li><a href="../../../tests/Relay.Tests/Memory/NativeSizeProbe.cs"><code>tests/Relay.Tests/Memory/NativeSizeProbe.cs</code></a></li><li><a href="../../../tests/Relay.Tests/MemorySinkTests.cs"><code>tests/Relay.Tests/MemorySinkTests.cs</code></a></li><li><a href="../../../tests/Relay.Tests/MpscRingBufferTests.cs"><code>tests/Relay.Tests/MpscRingBufferTests.cs</code></a></li><li><a href="../../../tests/Relay.Tests/MpscThroughputHarness.cs"><code>tests/Relay.Tests/MpscThroughputHarness.cs</code></a></li><li><a href="../../../tests/Relay.Tests/QueueSinkAfterDisposeTests.cs"><code>tests/Relay.Tests/QueueSinkAfterDisposeTests.cs</code></a></li><li><a href="../../../tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs"><code>tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs</code></a></li><li><a href="../../../tests/Relay.Tests/SpscQueueSinkTests.cs"><code>tests/Relay.Tests/SpscQueueSinkTests.cs</code></a></li></ul></div>
+  </div>
+  
+</section>
+<section class="top-section" id="sec-7">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-7-body" data-sub="sec-7-subs" data-tree="sec-7" onclick="toggleSection(this)">▼</button>
+    <h2><span class="section-num-badge">7</span> Commits ↔ changelog</h2>
+  </div>
+  <div class="section-body no-aside" id="sec-7-body">
+    <div class="section-main"><ul><li><strong>refactor/261229-s29-prim-adoption — 2026-12-29:</strong> Relay now depends on <code>Prim</code>, pinned as <code>[0.2.1]</code>: the typed rings, clock, thread affinity and aligned native buffer come from it, and the internal copies are gone (<a href="../docs/architecture-decisions.md">ADR-11</a>). No public API change. <code>Relay.Sinks.Http</code> and <code>Relay.Sinks.Observability</code> now list Prim too. Consumers that also reference Prim must pin the same version.</li><li><a href="https://github.com/brunomaida/relay/commit/c31492979496f71289dedfc9c8addaa0515c4124"><code>c314929</code></a> docs(S29): reserve the roadmap leaf for the Prim adoption</li><li><a href="https://github.com/brunomaida/relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e"><code>ad93896</code></a> docs(S29): propose the Prim adoption design</li><li><a href="https://github.com/brunomaida/relay/commit/a4ceece9d37c0461bd23aff0e0006c369abbeb62"><code>a4ceece</code></a> docs(S29): approve the design and add the implementation plan</li><li><a href="https://github.com/brunomaida/relay/commit/7dad1e227df628baf7a7778c3505bb8f6ff11fa8"><code>7dad1e2</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af"><code>ab0e51d</code></a> refactor(S29): take the clock and affinity from Prim (S29 Task 1)</li><li><a href="https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4"><code>06b377c</code></a> refactor(S29): take the typed rings from Prim (S29 Task 2)</li><li><a href="https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73"><code>0c998df</code></a> refactor(S29): take the aligned native buffer from Prim (S29 Task 3)</li><li><a href="https://github.com/brunomaida/relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3"><code>5b05671</code></a> docs(S29): record the Prim dependency (S29 Task 5)</li><li><a href="https://github.com/brunomaida/relay/commit/93da0c8f3d79457dcd5a57699f8845ce34f6133c"><code>93da0c8</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92"><code>80e9c69</code></a> docs(S29): fit ADR-7 to its budget and amend it in place</li><li><a href="https://github.com/brunomaida/relay/commit/c63310a0ff93bfdea422af9c75df79b8365dfe77"><code>c63310a</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9"><code>d93004a</code></a> docs(S28): restore the roadmap row changed by mistake</li><li><strong>refactor/261229-s29-prim-adoption — 2026-12-29:</strong> <strong>Upgrade <code>Relay</code>, <code>Relay.Sinks.Http</code> and <code>Relay.Sinks.Observability</code> together.</strong> The 1.2.0 satellites call an internal clock that is gone: on the new <code>Relay</code>, their consumer thread stops with <code>TypeLoadException</code> at the first flush. NuGet does not report the mismatch.</li><li><a href="https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af"><code>ab0e51d</code></a> refactor(S29): take the clock and affinity from Prim (S29 Task 1)</li><li><strong>refactor/261229-s29-prim-adoption — 2026-12-29:</strong> A typed queue sink used after <code>Dispose</code> now throws <code>NullReferenceException</code>, except a full SPSC ring, which still refuses the item. Before, it read or wrote freed native memory.</li><li><a href="https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4"><code>06b377c</code></a> refactor(S29): take the typed rings from Prim (S29 Task 2)</li><li><a href="https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73"><code>0c998df</code></a> refactor(S29): take the aligned native buffer from Prim (S29 Task 3)</li><li><strong>refactor/261229-s29-prim-adoption — 2026-12-29:</strong> Dispose fallbacks before the head. A fallback that drains to a disposed predecessor stops with <code>NullReferenceException</code> and loses its backlog; before, it wrote to freed memory.</li><li><a href="https://github.com/brunomaida/relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92"><code>80e9c69</code></a> docs(S29): fit ADR-7 to its budget and amend it in place</li><li><strong>refactor/261229-s29-prim-adoption — 2026-12-29:</strong> Hosted CI no longer gates or publishes: <code>build.yml</code> cannot restore Prim until a remote feed exists, and <code>release.yml</code> only packs.</li><li><a href="https://github.com/brunomaida/relay/commit/c31492979496f71289dedfc9c8addaa0515c4124"><code>c314929</code></a> docs(S29): reserve the roadmap leaf for the Prim adoption</li><li><a href="https://github.com/brunomaida/relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e"><code>ad93896</code></a> docs(S29): propose the Prim adoption design</li><li><a href="https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af"><code>ab0e51d</code></a> refactor(S29): take the clock and affinity from Prim (S29 Task 1)</li><li><a href="https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4"><code>06b377c</code></a> refactor(S29): take the typed rings from Prim (S29 Task 2)</li><li><a href="https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73"><code>0c998df</code></a> refactor(S29): take the aligned native buffer from Prim (S29 Task 3)</li><li><a href="https://github.com/brunomaida/relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3"><code>5b05671</code></a> docs(S29): record the Prim dependency (S29 Task 5)</li><li><a href="https://github.com/brunomaida/relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9"><code>d93004a</code></a> docs(S28): restore the roadmap row changed by mistake</li><li><strong>refactor/261229-s29-prim-adoption — 2026-12-29:</strong> <code>BatchConsumeBenchmarks</code>: publish plus drain of 1, 4 and 32 items.</li><li><a href="https://github.com/brunomaida/relay/commit/c31492979496f71289dedfc9c8addaa0515c4124"><code>c314929</code></a> docs(S29): reserve the roadmap leaf for the Prim adoption</li><li><a href="https://github.com/brunomaida/relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e"><code>ad93896</code></a> docs(S29): propose the Prim adoption design</li><li><a href="https://github.com/brunomaida/relay/commit/a4ceece9d37c0461bd23aff0e0006c369abbeb62"><code>a4ceece</code></a> docs(S29): approve the design and add the implementation plan</li><li><a href="https://github.com/brunomaida/relay/commit/7dad1e227df628baf7a7778c3505bb8f6ff11fa8"><code>7dad1e2</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af"><code>ab0e51d</code></a> refactor(S29): take the clock and affinity from Prim (S29 Task 1)</li><li><a href="https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4"><code>06b377c</code></a> refactor(S29): take the typed rings from Prim (S29 Task 2)</li><li><a href="https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73"><code>0c998df</code></a> refactor(S29): take the aligned native buffer from Prim (S29 Task 3)</li><li><a href="https://github.com/brunomaida/relay/commit/1dfa69921187ed3e0036b5b132caf1a5f620e323"><code>1dfa699</code></a> test(S29): benchmark small batch consumes (S29 Task 4)</li><li><a href="https://github.com/brunomaida/relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3"><code>5b05671</code></a> docs(S29): record the Prim dependency (S29 Task 5)</li><li><a href="https://github.com/brunomaida/relay/commit/93da0c8f3d79457dcd5a57699f8845ce34f6133c"><code>93da0c8</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92"><code>80e9c69</code></a> docs(S29): fit ADR-7 to its budget and amend it in place</li><li><a href="https://github.com/brunomaida/relay/commit/28efcbfd92df236ac2bd8e1b8b30d0d99c1149aa"><code>28efcbf</code></a> fix(S29): address the whole-branch review</li><li><a href="https://github.com/brunomaida/relay/commit/c63310a0ff93bfdea422af9c75df79b8365dfe77"><code>c63310a</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9"><code>d93004a</code></a> docs(S28): restore the roadmap row changed by mistake</li><li><strong>refactor/261229-s29-prim-adoption — 2026-12-29:</strong> <a href="../docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md">Design</a> and <a href="../docs/superpowers/plans/2026-12-29-s29-prim-adoption.md">plan</a> for S29.</li><li><a href="https://github.com/brunomaida/relay/commit/c31492979496f71289dedfc9c8addaa0515c4124"><code>c314929</code></a> docs(S29): reserve the roadmap leaf for the Prim adoption</li><li><a href="https://github.com/brunomaida/relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e"><code>ad93896</code></a> docs(S29): propose the Prim adoption design</li><li><a href="https://github.com/brunomaida/relay/commit/a4ceece9d37c0461bd23aff0e0006c369abbeb62"><code>a4ceece</code></a> docs(S29): approve the design and add the implementation plan</li><li><a href="https://github.com/brunomaida/relay/commit/7dad1e227df628baf7a7778c3505bb8f6ff11fa8"><code>7dad1e2</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af"><code>ab0e51d</code></a> refactor(S29): take the clock and affinity from Prim (S29 Task 1)</li><li><a href="https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4"><code>06b377c</code></a> refactor(S29): take the typed rings from Prim (S29 Task 2)</li><li><a href="https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73"><code>0c998df</code></a> refactor(S29): take the aligned native buffer from Prim (S29 Task 3)</li><li><a href="https://github.com/brunomaida/relay/commit/1dfa69921187ed3e0036b5b132caf1a5f620e323"><code>1dfa699</code></a> test(S29): benchmark small batch consumes (S29 Task 4)</li><li><a href="https://github.com/brunomaida/relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3"><code>5b05671</code></a> docs(S29): record the Prim dependency (S29 Task 5)</li><li><a href="https://github.com/brunomaida/relay/commit/93da0c8f3d79457dcd5a57699f8845ce34f6133c"><code>93da0c8</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92"><code>80e9c69</code></a> docs(S29): fit ADR-7 to its budget and amend it in place</li><li><a href="https://github.com/brunomaida/relay/commit/28efcbfd92df236ac2bd8e1b8b30d0d99c1149aa"><code>28efcbf</code></a> fix(S29): address the whole-branch review</li><li><a href="https://github.com/brunomaida/relay/commit/c63310a0ff93bfdea422af9c75df79b8365dfe77"><code>c63310a</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9"><code>d93004a</code></a> docs(S28): restore the roadmap row changed by mistake</li></ul></div>
+  </div>
+  <div class="subsections" id="sec-7-subs"><section class="sub-section" id="sec-7-1">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-7-1-body" onclick="toggleSection(this)">▼</button>
+    <h3><span class="section-num-badge">7.1</span> Todos os commits</h3>
+  </div>
+  <div class="section-body no-aside" id="sec-7-1-body">
+    <div class="section-main"><ul><li><a href="https://github.com/brunomaida/relay/commit/c31492979496f71289dedfc9c8addaa0515c4124"><code>c314929</code></a> docs(S29): reserve the roadmap leaf for the Prim adoption</li><li><a href="https://github.com/brunomaida/relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e"><code>ad93896</code></a> docs(S29): propose the Prim adoption design</li><li><a href="https://github.com/brunomaida/relay/commit/a4ceece9d37c0461bd23aff0e0006c369abbeb62"><code>a4ceece</code></a> docs(S29): approve the design and add the implementation plan</li><li><a href="https://github.com/brunomaida/relay/commit/7dad1e227df628baf7a7778c3505bb8f6ff11fa8"><code>7dad1e2</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af"><code>ab0e51d</code></a> refactor(S29): take the clock and affinity from Prim (S29 Task 1)</li><li><a href="https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4"><code>06b377c</code></a> refactor(S29): take the typed rings from Prim (S29 Task 2)</li><li><a href="https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73"><code>0c998df</code></a> refactor(S29): take the aligned native buffer from Prim (S29 Task 3)</li><li><a href="https://github.com/brunomaida/relay/commit/1dfa69921187ed3e0036b5b132caf1a5f620e323"><code>1dfa699</code></a> test(S29): benchmark small batch consumes (S29 Task 4)</li><li><a href="https://github.com/brunomaida/relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3"><code>5b05671</code></a> docs(S29): record the Prim dependency (S29 Task 5)</li><li><a href="https://github.com/brunomaida/relay/commit/93da0c8f3d79457dcd5a57699f8845ce34f6133c"><code>93da0c8</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92"><code>80e9c69</code></a> docs(S29): fit ADR-7 to its budget and amend it in place</li><li><a href="https://github.com/brunomaida/relay/commit/28efcbfd92df236ac2bd8e1b8b30d0d99c1149aa"><code>28efcbf</code></a> fix(S29): address the whole-branch review</li><li><a href="https://github.com/brunomaida/relay/commit/c63310a0ff93bfdea422af9c75df79b8365dfe77"><code>c63310a</code></a> chore: regenerate docs index and roadmap data</li><li><a href="https://github.com/brunomaida/relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9"><code>d93004a</code></a> docs(S28): restore the roadmap row changed by mistake</li></ul></div>
+  </div>
+</section></div>
+</section>
+<section class="top-section" id="sec-8">
+  <div class="section-heading">
+    <button class="section-collapse" data-body="sec-8-body" onclick="toggleSection(this)">▼</button>
+    <h2><span class="section-num-badge">8</span> Custo (tokens + tempo)</h2>
+  </div>
+  <div class="section-body no-aside" id="sec-8-body">
+    <div class="section-main"><p>_Sem sessões Claude detectadas no range._</p></div>
+  </div>
+  
+</section>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleSection(btn) {
+  const body = document.getElementById(btn.dataset.body);
+  const collapsed = body.classList.toggle('collapsed');
+  btn.textContent = collapsed ? '▶' : '▼';
+
+  if (btn.dataset.sub) {
+    const sub = document.getElementById(btn.dataset.sub);
+    if (sub) sub.classList.toggle('collapsed', collapsed);
+  }
+
+  if (btn.dataset.tree) {
+    const treeChildren = document.getElementById('tree-' + btn.dataset.tree + '-children');
+    const treeToggle   = document.querySelector('#tree-' + btn.dataset.tree + ' .tree-row .tree-toggle:not(.hidden)');
+    if (treeChildren) treeChildren.classList.toggle('collapsed', collapsed);
+    if (treeToggle)   treeToggle.textContent = collapsed ? '▶' : '▼';
+  }
+}
+
+function syncTree(sectionId) {
+  const treeChildren = document.getElementById('tree-' + sectionId + '-children');
+  const treeToggle   = document.querySelector('#tree-' + sectionId + ' .tree-row .tree-toggle:not(.hidden)');
+  if (!treeChildren || !treeToggle) return;
+  const collapsed = treeChildren.classList.toggle('collapsed');
+  treeToggle.textContent = collapsed ? '▶' : '▼';
+  const subEl   = document.getElementById(sectionId + '-subs');
+  const bodyBtn = document.querySelector('[data-tree="' + sectionId + '"]');
+  if (subEl)   subEl.classList.toggle('collapsed', collapsed);
+  if (bodyBtn) bodyBtn.textContent = collapsed ? '▶' : '▼';
+}
+
+const __activeObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      document.querySelectorAll('.tree-item').forEach(i => i.classList.remove('active'));
+      const match = document.querySelector('.tree-item[data-section="' + id + '"]');
+      if (match) {
+        match.classList.add('active');
+        match.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  });
+}, { rootMargin: '-15% 0px -65% 0px', threshold: 0 });
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('section[id]').forEach(s => __activeObserver.observe(s));
+});
+</script>
+</body>
+</html>
