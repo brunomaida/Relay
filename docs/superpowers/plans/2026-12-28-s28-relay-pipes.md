@@ -96,7 +96,7 @@ any state ──Stop──▶ Stopped
 | `src/Relay.Pipes/PipeReaderState.cs` | Enum |
 | `src/Relay.Pipes/ReconnectingPipeReader.cs` | Public reader |
 | `src/Relay.Pipes/PublicAPI.Shipped.txt`, `PublicAPI.Unshipped.txt` | API snapshot |
-| `tests/Relay.Tests/Pipes/PipeTestSupport.cs` | `Entry40`, raw client, raw server, `WaitUntil` |
+| `tests/Relay.Tests/Pipes/PipeTestSupport.cs` | `Entry40`, raw client, raw server, `WaitUntil`, `StallClient` |
 | `tests/Relay.Tests/Pipes/*Tests.cs` | One file per task concern |
 
 ---
@@ -233,7 +233,7 @@ public sealed class PipeBroadcastSink<T> : DispatchSink<T> where T : unmanaged
 - Test: `tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs`
 
 **Interfaces:**
-- Consumes: `PipeSlot<T>`, `PipeBroadcastSink<T>`, `RawPipeClient`, `RawPipeServer`, `WaitUntil`, `Entry40`, all in the files above and in `tests/Relay.Tests/Pipes/PipeTestSupport.cs`.
+- Consumes: `PipeSlot<T>`, `PipeBroadcastSink<T>`, `RawPipeClient`, `RawPipeServer`, `WaitUntil`, `Entry40`, `StallClient(sink)` (returns only when the client's pipe and the slot's ring are both full and stay full; its full contract is in Task 2, Interfaces), all in the files above and in `tests/Relay.Tests/Pipes/PipeTestSupport.cs`.
 - Produces: no new member.
 
 **Test rules:** pipe names are `"rp-" + Guid.NewGuid().ToString("N")[..8]`. Every wait has a deadline of at most 5 s; no fixed sleep decides a result. The handshake is sent **before** the slot accepts items, so a test publishes only after `WaitUntil(() => sink.ConnectedClients == n)`. Rings hold at least 1,024 items for 1,000 published and 16,384 for 10,000, unless the test wants a full ring. "Linux only" means a file-local `FactAttribute` that sets `Skip`, as `WindowsFactAttribute` in `tests/Relay.Tests/SwanRoutes/ReceiverSharedMemoryRouteTests.cs`.
@@ -251,7 +251,7 @@ public sealed class PipeBroadcastSink<T> : DispatchSink<T> where T : unmanaged
 | `Stop_WaitingForClient_ReturnsAtOnce` | `Stop()` returns in under 1 s; `LastError` is null |
 | `Stop_ReadingClient_ReceivesRemainingItems` | publish 100, `Stop()`; the client reads all 100; `LastError` is null |
 | `Slot_TryOpenAfterBeginStop_ReturnsFalse` | on a `PipeSlot<Entry64>` that is not started, no threads: `TryOpen()` is true and `Accepting` is true; on a second one, `BeginStop()` first: `TryOpen()` is false and `Accepting` is false |
-| `Stop_ThenNextStops_WithStalledClient_Ends` | `Next` is a `SpscQueueSink<Entry64>` test subclass set through the builder, ring of 4,096 items, `flushIntervalMs: 1`, whose `WriteToBackend` waits on a `ManualResetEventSlim`; `StallClient`; publish until `Next` has accepted at least 20 more items, because its thread takes the first ones out of the ring; stop the sink; release the backend; `Next.Stop(2_000)` returns in under 1 s |
+| `Stop_ThenNextStops_WithStalledClient_Ends` | `Next` is a `SpscQueueSink<Entry64>` test subclass set through the builder, ring of 4,096 items, `flushIntervalMs: 1`, whose `WriteToBackend` waits on a `ManualResetEventSlim`; `StallClient`; publish until `Next` has accepted at least 20 more items, because its thread takes the first ones out of the ring; `sink.Stop(200)`; release the backend; `Next.Stop(2_000)`, timed; assert under 1 s only after both sinks have stopped, because a failed assertion that unwinds while the thread of `Next` still runs would free its ring under it |
 | `Enqueue_AfterStop_GoesToNext` | `Next` receives the item |
 | `UnusablePath_ProcessSurvives` | Linux only; pipe name `/nonexistent-relay/p`; `LastError` becomes non-null; `Stop()` returns |
 | `NameHeldByOtherServer_ServesAfterRelease` | a `RawPipeServer` with one instance holds the name; `LastError` is set; dispose it; a client gets the sink's handshake |
@@ -269,7 +269,7 @@ A stop during the handshake write has no test of its own: 8 bytes always fit the
   - **`BeginStop`:** when the old state was not `Accepting`, cancel the slot at once. An accepting slot keeps draining until its ring is empty.
   - **`Stop`:** `BeginStop` on every slot; join all against one shared deadline of `drainTimeoutMs`, while accepting slots drain; `Cancel` the rest; join for 1 s more in total; return even if a thread is stuck.
   - **`Dispose`:** `Stop`, then `FreeRing` only for slots whose `Join` returned true. A leaked ring is better than a use-after-free.
-- [ ] **Step 4: Prove the stop-order test can fail.** In `Stop_ThenNextStops_WithStalledClient_Ends`, swap the order: release the backend, `Next.Stop(2_000)`, then stop the sink. The backend must be free first, otherwise it causes the wait and the step proves nothing. Expected: `Next.Stop(2_000)` uses its full 2,000 ms and the test fails. If it passes, the client is not stalled: fix the helper. Restore the order.
+- [ ] **Step 4: Prove the stop-order test can fail.** In `Stop_ThenNextStops_WithStalledClient_Ends`, swap the order: release the backend, `Next.Stop(2_000)`, timed, then `sink.Stop(200)`, then the assertion. The backend must be free first, otherwise it causes the wait and the step proves nothing. Expected: `Next.Stop(2_000)` uses its full 2,000 ms and the test fails. If it passes, the client is not stalled: fix the helper. Restore the order.
 - [ ] **Step 5: Run the tests 5 times in a row, then the commit gate.** Expected: PASS every time.
 - [ ] **Step 6: Commit** `feat(S28): harden PipeBroadcastSink lifecycle (S28 Task 3)`
 
