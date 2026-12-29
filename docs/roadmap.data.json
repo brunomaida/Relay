@@ -259,7 +259,7 @@
                 "title": "docs/261228-s28-relay-pipes-design — 2026-12-29"
               }
             ],
-            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Pending on the owner's machine: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
+            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Code done and reviewed; stays open until the owner-machine steps in the plan pass: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
@@ -308,7 +308,7 @@
                 "title": "refactor/261229-s29-prim-adoption — 2026-12-29"
               }
             ],
-            "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.1]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. Pending on the owner's machine: Prim 0.2.1 publish, quiet-host A/B against v1.2.0 (include `BatchConsumeBenchmarks`: batch 4 read 1.4 to 1.7 times slower in the cloud), lock files, official baselines, tag, feed publish. New group P12: first production dependency",
+            "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.1]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. Code done and reviewed; stays open until the owner-machine steps in the plan pass: Prim 0.2.1 publish, quiet-host A/B against v1.2.0 (include `BatchConsumeBenchmarks`: batch 4 read 1.4 to 1.7 times slower in the cloud), lock files, official baselines, tag, feed publish. New group P12: first production dependency",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
