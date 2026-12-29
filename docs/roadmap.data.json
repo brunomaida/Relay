@@ -251,6 +251,12 @@
                 "type": "spec",
                 "path": "/docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md",
                 "title": "S28 Relay.Pipes: Design"
+              },
+              {
+                "name": "docs-261228-s28-relay-pipes-design.md",
+                "type": "report",
+                "path": "/changelog.d/docs-261228-s28-relay-pipes-design.md",
+                "title": "docs/261228-s28-relay-pipes-design — 2026-12-29"
               }
             ],
             "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Pending on the owner's machine: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
