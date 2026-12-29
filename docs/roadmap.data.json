@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2026-12-29",
+    "end": "2026-12-31",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -73,8 +73,8 @@
         "id": "P8",
         "type": "phase",
         "name": "Phase 8: Robustness Follow-ups",
-        "start": "2026-12-27",
-        "end": "2026-12-29",
+        "start": "2026-12-29",
+        "end": "2026-12-31",
         "status": "todo",
         "statusLabel": "Registered",
         "tags": [
@@ -88,8 +88,8 @@
             "id": "S25",
             "type": "spec",
             "name": "TcpSink refused-connect socket leak",
-            "start": "2026-12-27",
-            "end": "2026-12-29",
+            "start": "2026-12-29",
+            "end": "2026-12-31",
             "status": "todo",
             "statusLabel": "Registered",
             "tags": [
@@ -220,11 +220,60 @@
         ]
       },
       {
+        "id": "P11",
+        "type": "phase",
+        "name": "Phase 11: Named-Pipe Fan-out",
+        "start": "2026-12-28",
+        "end": "2026-12-30",
+        "status": "wip",
+        "statusLabel": "In Progress",
+        "tags": [
+          "core"
+        ],
+        "progress": 60,
+        "docs": [],
+        "children": [
+          {
+            "id": "S28",
+            "type": "spec",
+            "name": "Relay.Pipes broadcast sink and reconnecting reader",
+            "start": "2026-12-28",
+            "end": "2026-12-30",
+            "status": "wip",
+            "statusLabel": "In Progress",
+            "tags": [
+              "core"
+            ],
+            "progress": 60,
+            "docs": [
+              {
+                "name": "2026-12-28-s28-relay-pipes-design.md",
+                "type": "spec",
+                "path": "/docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md",
+                "title": "S28 Relay.Pipes: Design"
+              },
+              {
+                "name": "docs-261228-s28-relay-pipes-design.md",
+                "type": "report",
+                "path": "/changelog.d/docs-261228-s28-relay-pipes-design.md",
+                "title": "docs/261228-s28-relay-pipes-design — 2026-12-29"
+              }
+            ],
+            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Pending on the owner's machine: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
         "id": "PRJ",
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2026-12-29",
+        "end": "2026-12-31",
         "statusLabel": "Reference",
         "tags": [
           "bug",
