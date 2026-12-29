@@ -7,8 +7,8 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
+using Prim.Time;
 using Relay;
-using Relay.Internal;
 
 namespace Relay.Benchmarks.Internal;
 

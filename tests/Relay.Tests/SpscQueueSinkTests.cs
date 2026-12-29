@@ -64,14 +64,27 @@ public sealed class SpscQueueSinkTests
         pipe.ConsumerException.Should().NotBeNull();
     }
 
+    [Fact]
+    public void AffinityCpuOutOfRange_ConsumerStillRuns()
+    {
+        using var pipe = new InMemoryPipe(ringCapacity: 16, affinityCpu: 1000);
+        pipe.Start();
+        pipe.Enqueue(new Entry64 { A = 1 });
+
+        pipe.Stop(drainTimeoutMs: 2_000);
+
+        pipe.ConsumedCount.Should().Be(1);
+        pipe.ConsumerException.Should().BeNull();
+    }
+
     // In-memory pipe for ring-full testing.
     private sealed class InMemoryPipe : SpscQueueSink<Entry64>
     {
         private readonly bool _consume;
         private int _count;
 
-        public InMemoryPipe(int ringCapacity, bool consumeItems = true)
-            : base(ringCapacity, 50, "test") => _consume = consumeItems;
+        public InMemoryPipe(int ringCapacity, bool consumeItems = true, int affinityCpu = -1)
+            : base(ringCapacity, 50, "test", affinityCpu: affinityCpu) => _consume = consumeItems;
 
         public int ConsumedCount => _count;
 

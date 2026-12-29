@@ -2,7 +2,7 @@
 title: "S29 Relay adopts Prim: Implementation Plan"
 type: plan
 solution: Relay
-status: draft
+status: approved
 created: 2026-12-29
 ---
 

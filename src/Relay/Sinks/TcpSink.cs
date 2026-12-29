@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Threading;
-using Relay.Internal;
+using Prim.Time;
 
 namespace Relay.Sinks;
 

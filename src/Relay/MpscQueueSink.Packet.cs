@@ -2,8 +2,9 @@ using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using Prim.Threading;
+using Prim.Time;
 using Relay.Buffers;
-using Relay.Internal;
 
 namespace Relay;
 
@@ -78,7 +79,7 @@ public abstract class MpscQueueSink : PacketSink
     /// </param>
     /// <param name="affinityCpu">
     /// Logical CPU index to pin the consumer thread to, or <c>-1</c> (default) for no pinning.
-    /// When set to ≥ 0, calls <see cref="Internal.ThreadAffinity.Pin"/> inside the consumer thread
+    /// When set to ≥ 0, calls <see cref="ThreadAffinity.TryPin"/> inside the consumer thread
     /// before any work begins. Best-effort: if the pin fails the thread runs unpinned.
     /// Pinning is most effective on shared/multi-tenant machines; on dedicated machines
     /// the scheduler typically preserves core affinity without explicit pinning.
@@ -152,7 +153,7 @@ public abstract class MpscQueueSink : PacketSink
 
     private void ConsumeLoop()
     {
-        if (_affinityCpu >= 0) ThreadAffinity.Pin(_affinityCpu);
+        if (_affinityCpu >= 0) ThreadAffinity.TryPin(_affinityCpu);
 
         try
         {

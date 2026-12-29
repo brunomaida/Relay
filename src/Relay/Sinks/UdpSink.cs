@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Net.Sockets;
-using Relay.Internal;
+using Prim.Time;
 
 namespace Relay.Sinks;
 

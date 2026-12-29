@@ -1,4 +1,6 @@
 name: Build & Test
+# Non-gating (spec C2): Prim comes from the local feed, so hosted restore fails until O1 names a remote mirror.
+# The local commit gate is the merge gate.
 on:
   push:
     branches: [develop, master]

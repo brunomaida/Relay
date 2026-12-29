@@ -3,7 +3,7 @@ using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
-using Relay.Internal;
+using Prim.Time;
 
 namespace Relay.Sinks;
 

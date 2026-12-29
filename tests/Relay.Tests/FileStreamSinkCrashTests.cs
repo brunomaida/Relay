@@ -4,8 +4,8 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using FluentAssertions;
+using Prim.Time;
 using Relay;
-using Relay.Internal;
 using Xunit;
 
 namespace Relay.Tests;
