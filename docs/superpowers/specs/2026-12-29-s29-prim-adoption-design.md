@@ -1,0 +1,144 @@
+---
+title: "S29 Relay adopts Prim: Design"
+type: spec
+solution: Relay
+status: draft
+created: 2026-12-29
+---
+
+# S29 Relay adopts Prim: Design
+
+Relay deletes its internal copies of the typed rings, the clock, the CPU affinity helper and the native buffer, and references the `Prim` package instead. The byte rings stay in Relay.
+
+Roadmap leaf: S29 in the [Relay roadmap](../../roadmap.md). It implements row S5.1 of the Libs roadmap (Libs framework v1 design, §§ 5.6 and 8, in the Libs repository) and unblocks [S28 Relay.Pipes](2026-12-28-s28-relay-pipes-design.md).
+
+## Intent
+
+The same clock, ring and affinity code exists in eight places across the owner's repositories and has diverged. Prim is the single copy. Relay is the first library to give up its own.
+
+## Goals
+
+- `src/Relay` holds no copy of a type that Prim ships.
+- Relay's public API and its behaviour before `Dispose` do not change.
+- Typed-ring performance stays within the gate: in-run Prim/Relay ratio on `net9.0` at most 1.05 to pass, at most 1.15 with a warning.
+
+## Non-goals
+
+- `Relay.Pipes` (S28), or any change in Prim.
+- Injecting `IClock`. Relay reads `HfClock.NowTicks` only; both versions are `Stopwatch.GetTimestamp()`.
+- Moving the byte rings to Prim. Prim has none.
+- Moving Relay's consumers to the new version, or releasing it.
+
+## Owner's rulings (2026-12-29)
+
+| Question | Ruling |
+|---|---|
+| Is the cloud spike enough? | Start now. A quiet-host A/B on the owner's machine is a gate before the merge |
+| Prim pin | Exact `[0.2.1]`. The merge waits for the publish |
+| Hosted CI | Same as Reply and Journal: `build.yml` does not gate, `release.yml` only packs, until O1 is decided |
+| `MemorySink<T>` | Keeps its lazy allocation, in a small internal Relay helper |
+
+## Spike evidence (cloud VM, indicative only)
+
+Relay v1.2.0 against Relay on Prim 0.2.1 (`4a0240d`), same rows and rules as the Libs S1.8 spike.
+
+- Strict verdict: FAIL, with 28 of 36 rows inconclusive because of noise. One failing row, `TryConsume_Empty(65536)`, runs byte-identical machine code on both sides. `Push_Batch32_SlowBackend(100000)` at 1.34 has no explanation yet and is the row to watch on the quiet host.
+- Object sizes are identical, and every ring row allocates 0 B/op.
+- Single-item SPSC code differs by one field offset. MPSC code is shorter in Prim (publish plus consume: 296 to 227 bytes).
+- Batch consume is different code: two span copies instead of a loop. Batches of 32 read faster. Batches of 1 were not measured, and they are the common case when the queue is nearly empty.
+
+## Approaches
+
+| Approach | Trade-off | Result |
+|---|---|---|
+| **A. Delete the copies, use Prim types directly with explicit `using` lines** | Touches each file that names a moved type; nothing is left to diverge | **Proposed** |
+| B. Delete the copies, alias the Prim types with `global using` | Smaller diff (the spike did this), but it hides where a type comes from and breaks the repository rule of explicit `using` lines | Rejected |
+| C. Keep the Relay types as wrappers over Prim | No call site changes, but keeps a second name for each type and adds an inlining layer on the hot path | Rejected |
+
+## Design
+
+```
+  Relay (net9.0)                                   Prim [0.2.1] (BCL only)
+  ├─ SpscQueueSink<T> ───────────────────────────► Prim.Buffers.SpscRing<T>
+  ├─ MpscQueueSink<T> ───────────────────────────► Prim.Buffers.MpscRing<T>
+  ├─ queue sinks, file/tcp/udp/pipe sinks ───────► Prim.Time.HfClock
+  ├─ queue sinks (affinityCpu) ──────────────────► Prim.Threading.ThreadAffinity
+  ├─ SpscByteRingBuffer, MpscByteRingBuffer ─────► Prim.Buffers.PaddedLong
+  ├─ MemorySink (packet) ────────────────────────► Prim.Buffers.NativeBuffer
+  └─ MemorySink<T> ──► Relay.Memory.LazyNativeBuffer (calloc, stays here)
+  Relay.Sinks.Http ──────────────────────────────► Prim.Time.HfClock (through Relay)
+```
+
+### Deleted and replaced
+
+| Deleted from `src/Relay` | Replacement |
+|---|---|
+| `Buffers/SpscRingBuffer.cs` (with `PaddedLong`) | `SpscRing<T>`, `PaddedLong` |
+| `Buffers/MpscRingBuffer.cs` | `MpscRing<T>` |
+| `Internal/HfClock.cs` | `HfClock` |
+| `Internal/ThreadAffinity.cs` | `ThreadAffinity.TryPin`, result ignored as today (best effort) |
+| `Memory/NativeBuffer.cs` | `NativeBuffer`, plus `LazyNativeBuffer` for `MemorySink<T>` |
+
+`RelayMemory`, `SinkConstraints` and both byte rings stay.
+
+### `LazyNativeBuffer`
+
+Internal, in `Relay.Memory`, with two methods and a counter: `AllocZeroed(nuint bytes)`, `Free(void* p, nuint bytes)` and the thread-static `BytesOutstanding`. It moves the unaligned half of today's `NativeBuffer` unchanged.
+
+It exists because Prim zeroes at allocation. For the default `MemorySink<T>` with a 64-byte `T`, that would raise construction from about 0.7 ms to 230 ms and resident memory from 5 MiB to 517 MiB. `calloc` lets the system hand out zeroed pages on first use.
+
+The source-scan gate of ADR-7 stays: `NativeMemory` calls are allowed only in `LazyNativeBuffer.cs`.
+
+### Behaviour change after `Dispose`
+
+Today, publishing to or draining a queue sink after `Dispose` touches freed native memory silently. Prim's rings null their pointer, so the same misuse throws `NullReferenceException`. Relay does not catch it: a visible fault is better than memory corruption. The changelog and the ADR record it.
+
+The consumer thread can meet this case when `Stop` times out with a stuck backend and `Dispose` then frees the ring. The consumer's existing `catch` stores the exception in `ConsumerException`. A test covers it.
+
+### Package wiring
+
+- `Directory.Packages.props`: `Prim` at `[0.2.1]`, and transitive pinning on.
+- `NuGet.config`: new, the same file Reply commits. Own ids resolve only from the local feed.
+- `Relay.csproj` references `Prim`. The packed `.nuspec` then shows one dependency, `Prim [0.2.1]`.
+- `build.yml` and `release.yml`: the Reply wording. `release.yml` loses its push steps and its `packages: write` permission.
+- Lock files and `--locked-mode` land in the owner-side step below, because their hashes must come from the published package.
+
+An exact pin reaches Relay's consumers. Reply and Journal pin Prim `[0.1.0]` and must move to `[0.2.1]` when they take this Relay version; so must any solution that combines it with Metrics or KStream. The orchestrator tracks that work.
+
+### Documentation
+
+- ADR-11, "Production dependency on Prim", from the Libs template.
+- ADR-7 gets a note: the single entry point is now Prim's `NativeBuffer` plus `LazyNativeBuffer`.
+- `CLAUDE.md`, `README.md` and `docs/TOPOLOGY.md`: "zero production dependencies" becomes "Prim only", and the type names follow.
+- A changelog fragment. The version bump is decided at release.
+
+## Tests
+
+| Concern | Check |
+|---|---|
+| No copy left | An architecture test fails if `Relay` defines a type named `HfClock`, `ThreadAffinity`, `PaddedLong`, `NativeBuffer`, `SpscRingBuffer` or `MpscRingBuffer` |
+| Dependencies | `Relay` references only the BCL and `Prim`; the packed `.nuspec` holds exactly `Prim [0.2.1]` |
+| Lazy allocation | Constructing a large `MemorySink<T>` does not make its memory resident (Linux, reads `/proc/self/status`) |
+| Footprint | The existing allocation tests, on both counters |
+| After `Dispose` | Publishing throws `NullReferenceException`; a consumer outliving `Stop` records its exception |
+| Everything else | The existing suite, unchanged except for type names. The two tests of the deleted `ThreadAffinity` go; Prim owns them |
+
+The commit gate stays the one in `CLAUDE.md`. In the cloud, restore uses a scratch feed through the `RestoreConfigFile` environment variable; nothing cloud-specific is committed.
+
+## Benchmarks
+
+The voting rows stay the 36 of S1.8. One non-voting benchmark is added: batch consume with 1, 4 and 32 items, to cover the case the spike missed.
+
+## Steps on the owner's machine, in order, before the merge
+
+1. Publish Prim 0.2.1 (Prim S4.2, then S4.1).
+2. Quiet-host A/B: v1.2.0 against this branch, order A1 B1 B2 A2, S1.8 rules. A FAIL blocks the merge.
+3. Turn on lock files, restore from the real feed, commit them with `--locked-mode` in both workflows, and run the commit gate on Windows.
+
+After the merge: official baselines, tag and feed publish. All of these stay listed in the roadmap row.
+
+## Exit
+
+- The branch passes the commit gate and the `adversarial-reviewer` review.
+- The A/B is within the gate.
+- ADR-11 is merged.

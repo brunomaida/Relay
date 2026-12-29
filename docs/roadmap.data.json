@@ -294,11 +294,18 @@
               "core"
             ],
             "progress": 0,
-            "docs": [],
+            "docs": [
+              {
+                "name": "2026-12-29-s29-prim-adoption-design.md",
+                "type": "spec",
+                "path": "/docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md",
+                "title": "S29 Relay adopts Prim: Design"
+              }
+            ],
             "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.1]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. Pending on the owner's machine: Prim 0.2.1 publish, quiet-host A/B against v1.2.0, lock files, official baselines, tag, feed publish. New group P12: first production dependency",
             "is_branch": false,
-            "start_synthetic": true,
-            "end_synthetic": true,
+            "start_synthetic": false,
+            "end_synthetic": false,
             "version": "Unreleased",
             "verBadge": null
           }
