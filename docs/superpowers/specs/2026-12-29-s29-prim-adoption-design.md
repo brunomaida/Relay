@@ -2,7 +2,7 @@
 title: "S29 Relay adopts Prim: Design"
 type: spec
 solution: Relay
-status: draft
+status: approved
 created: 2026-12-29
 ---
 
@@ -51,7 +51,7 @@ Relay v1.2.0 against Relay on Prim 0.2.1 (`4a0240d`), same rows and rules as the
 
 | Approach | Trade-off | Result |
 |---|---|---|
-| **A. Delete the copies, use Prim types directly with explicit `using` lines** | Touches each file that names a moved type; nothing is left to diverge | **Proposed** |
+| **A. Delete the copies, use Prim types directly with explicit `using` lines** | Touches each file that names a moved type; nothing is left to diverge | **Chosen** |
 | B. Delete the copies, alias the Prim types with `global using` | Smaller diff (the spike did this), but it hides where a type comes from and breaks the repository rule of explicit `using` lines | Rejected |
 | C. Keep the Relay types as wrappers over Prim | No call site changes, but keeps a second name for each type and adds an inlining layer on the hot path | Rejected |
 
