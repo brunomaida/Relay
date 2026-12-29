@@ -136,7 +136,7 @@ The voting rows stay the 36 of S1.8. One benchmark is added: batch consume with 
 
 1. Publish Prim 0.2.1 (Prim S4.2, then S4.1).
 2. Quiet-host A/B: v1.2.0 against this branch, order A1 B1 B2 A2, S1.8 rules. A FAIL blocks the merge.
-3. Restore from the local feed with `--locked-mode`, and run the commit gate on Windows.
+3. Locked restore and the commit gate on Windows: done on a hosted runner, see the plan.
 
 After the merge: official baselines, tag and feed publish. All of these stay listed in the roadmap row.
 

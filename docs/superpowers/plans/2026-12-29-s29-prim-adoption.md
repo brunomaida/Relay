@@ -195,8 +195,7 @@ dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csp
 ```
 
    Rules of S1.8 apply to the 36 rows and to the 3 `BatchConsumeBenchmarks` rows. A FAIL blocks the merge.
-3. Run `dotnet restore Relay.sln --locked-mode` and the commit gate on Windows. The lock files are committed, and hosted CI restores with `--locked-mode`.
-4. Before the merge, remove the branch entry from the push trigger in `build.yml`.
+3. Done on 2026-12-29 on hosted runners at `2b9b01a` (run 52552346755): locked restore against the published Prim, build and commit gate. Windows: 339 passed, 11 skipped. Linux: 299 passed, 25 skipped.
 
 ## Model Routing
 
