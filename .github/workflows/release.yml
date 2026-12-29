@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '9.x'
-      - run: dotnet restore Relay.sln --configfile NuGet.ci.config
+      - run: dotnet restore Relay.sln --locked-mode --configfile NuGet.ci.config
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: dotnet build Relay.sln -c Release -warnaserror --no-restore

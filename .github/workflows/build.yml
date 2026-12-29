@@ -2,7 +2,7 @@ name: Build & Test
 # Non-gating (spec C2): the local commit gate is the merge gate. Prim comes from GitHub Packages through NuGet.ci.config.
 on:
   push:
-    branches: [develop, master]
+    branches: [develop, master, refactor/261229-s29-prim-adoption] # branch entry leaves before the merge
   pull_request:
     branches: [develop, master]
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '9.x'
-      - run: dotnet restore Relay.sln --configfile NuGet.ci.config
+      - run: dotnet restore Relay.sln --locked-mode --configfile NuGet.ci.config
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: dotnet build Relay.sln -c Release -warnaserror --no-restore
