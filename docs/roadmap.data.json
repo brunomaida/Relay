@@ -21,7 +21,7 @@
       "testing",
       "tests"
     ],
-    "progress": 60,
+    "progress": 51,
     "docs": [],
     "children": [
       {
@@ -263,6 +263,42 @@
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P12",
+        "type": "phase",
+        "name": "Phase 12: Prim Adoption",
+        "start": "2026-12-29",
+        "end": "2026-12-31",
+        "status": "todo",
+        "statusLabel": "Registered",
+        "tags": [
+          "core"
+        ],
+        "progress": 0,
+        "docs": [],
+        "children": [
+          {
+            "id": "S29",
+            "type": "spec",
+            "name": "Relay adopts Prim: typed rings, clock, affinity, native buffers",
+            "start": "2026-12-29",
+            "end": "2026-12-31",
+            "status": "todo",
+            "statusLabel": "Registered",
+            "tags": [
+              "core"
+            ],
+            "progress": 0,
+            "docs": [],
+            "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.1]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. Pending on the owner's machine: Prim 0.2.1 publish, quiet-host A/B against v1.2.0, lock files, official baselines, tag, feed publish. New group P12: first production dependency",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
             "version": "Unreleased",
             "verBadge": null
           }
