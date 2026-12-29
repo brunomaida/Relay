@@ -187,7 +187,7 @@ The third test uses a sink with `flushIntervalMs: 1`, a healthy counting predece
 
 They need the owner's machine and stay listed in the roadmap row. None is done in the cloud.
 
-1. Publish Prim 0.2.1 to the local feed (Prim S4.2, then S4.1).
+1. Put Prim 0.2.1 on the local feed: the same `.nupkg` that GitHub Packages serves since 2026-12-29, never a second pack, because the lock files hold its hash. Prim S4.2 (ring parity on a quiet host) also runs before the merge.
 2. Quiet-host A/B. A is a worktree at `v1.2.0`; B is this branch. Copy `benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs` into A, with `SpscRing<` replaced by `SpscRingBuffer<` and `using Prim.Buffers;` by `using Relay.Buffers;`. Order A1 B1 B2 A2, from each root:
 
 ```powershell
@@ -195,7 +195,8 @@ dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csp
 ```
 
    Rules of S1.8 apply to the 36 rows and to the 3 `BatchConsumeBenchmarks` rows. A FAIL blocks the merge.
-3. Set `RestorePackagesWithLockFile` to `true` in `Directory.Packages.props`, run `dotnet restore Relay.sln --force-evaluate`, commit the lock files, add `dotnet restore Relay.sln --locked-mode` to both workflows, and run the commit gate on Windows.
+3. Run `dotnet restore Relay.sln --locked-mode` and the commit gate on Windows. The lock files are committed, and hosted CI restores with `--locked-mode`.
+4. Before the merge, remove the branch entry from the push trigger in `build.yml`.
 
 ## Model Routing
 

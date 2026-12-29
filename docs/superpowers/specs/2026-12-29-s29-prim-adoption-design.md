@@ -104,7 +104,7 @@ A disposed sink still reports healthy, so a fallback that drains to a disposed p
 - `NuGet.ci.config`: new, for hosted runners only. It maps `Prim` to GitHub Packages. The mirror is not in `NuGet.config`, because every local restore would then need a token.
 - `Relay.csproj` references `Prim`. The packed `.nuspec` then shows one dependency, `Prim [0.2.1]`.
 - `build.yml` and `release.yml`: restore through `NuGet.ci.config`; `build.yml` runs on Linux and Windows. `release.yml` loses its push steps and its `packages: write` permission.
-- Lock files and `--locked-mode` land in the owner-side step below, because their hashes must come from the published package.
+- Lock files hold the hash of the Prim package published on GitHub Packages; both workflows restore with `--locked-mode`.
 
 An exact pin reaches Relay's consumers. Reply and Journal pin Prim `[0.1.0]` and must move to `[0.2.1]` when they take this Relay version; so must any solution that combines it with Metrics or KStream. The orchestrator tracks that work.
 
@@ -136,7 +136,7 @@ The voting rows stay the 36 of S1.8. One benchmark is added: batch consume with 
 
 1. Publish Prim 0.2.1 (Prim S4.2, then S4.1).
 2. Quiet-host A/B: v1.2.0 against this branch, order A1 B1 B2 A2, S1.8 rules. A FAIL blocks the merge.
-3. Turn on lock files, restore from the real feed, commit them with `--locked-mode` in both workflows, and run the commit gate on Windows.
+3. Restore from the local feed with `--locked-mode`, and run the commit gate on Windows.
 
 After the merge: official baselines, tag and feed publish. All of these stay listed in the roadmap row.
 
