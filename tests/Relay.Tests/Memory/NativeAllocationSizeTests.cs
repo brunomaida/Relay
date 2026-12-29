@@ -2,17 +2,15 @@ using System;
 using System.Reflection;
 using FluentAssertions;
 using Prim.Buffers;
-using Relay.Memory;
 using Relay.Sinks;
 using Xunit;
-using NativeBuffer = Relay.Memory.NativeBuffer;
 
 namespace Relay.Tests.Memory;
 
 /// <summary>
 /// Footprint tests: assert the *actual* committed native block size (via <see cref="NativeSizeProbe"/>,
-/// which reads the CRT heap directly) matches the intended size for each of the 4 <see cref="NativeBuffer"/>
-/// call sites. A recomputation-only assertion (e.g. re-deriving <c>capacity * sizeof(T)</c> and comparing
+/// which reads the CRT heap directly) matches the intended size for each
+/// <see cref="NativeBuffer"/> and <c>LazyNativeBuffer</c> call site. A recomputation-only assertion (e.g. re-deriving <c>capacity * sizeof(T)</c> and comparing
 /// it to itself) would pass even if the call site allocated the wrong amount — these tests read the real
 /// allocation, so they would have caught the Wave <c>AllocZeroed(count, elementSize)</c> argument-swap bug.
 /// </summary>
@@ -177,14 +175,14 @@ public sealed unsafe class NativeAllocationSizeTests
         // (elementCount, elementSize) calloc call misused with (bytes, alignment) arguments.
         // NativeBuffer's alignment validation catches the swap: a byte count passed as
         // "alignment" is almost always > 4096 or not a power of two.
-        Action act = () => NativeBuffer.AllocZeroedAligned(byteCount: 64, alignment: 4_194_304);
+        Action act = () => NativeBuffer.AllocZeroedAligned(bytes: 64, alignment: 4_194_304);
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 
     [Fact]
     public void NativeBuffer_AllocZeroedAligned_RejectsNonPowerOfTwoAlignment()
     {
-        Action act = () => NativeBuffer.AllocZeroedAligned(byteCount: 256, alignment: 100);
+        Action act = () => NativeBuffer.AllocZeroedAligned(bytes: 256, alignment: 100);
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 }

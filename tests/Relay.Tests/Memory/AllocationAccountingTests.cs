@@ -5,7 +5,6 @@ using Prim.Buffers;
 using Relay.Memory;
 using Relay.Sinks;
 using Xunit;
-using NativeBuffer = Relay.Memory.NativeBuffer;
 
 namespace Relay.Tests.Memory;
 
@@ -15,8 +14,8 @@ public sealed class NativeAccountingCollection
 }
 
 /// <summary>
-/// Verifies <see cref="NativeBuffer"/>'s <c>[ThreadStatic]</c> outstanding-byte counters return to
-/// their pre-test baseline after Dispose/finalization.
+/// Verifies <see cref="NativeBuffer"/>'s and <see cref="LazyNativeBuffer"/>'s <c>[ThreadStatic]</c>
+/// outstanding-byte counters return to their pre-test baseline after Dispose/finalization.
 /// </summary>
 /// <remarks>
 /// <c>[ThreadStatic]</c> is correct when the constructor call and the assertions run on the same
@@ -39,34 +38,34 @@ public sealed class AllocationAccountingTests
     [Fact]
     public void SpscRingBuffer_Dispose_ReturnsAllOutstandingAlignedBytes()
     {
-        long before = Prim.Buffers.NativeBuffer.BytesOutstanding;
+        long before = NativeBuffer.BytesOutstanding;
 
         var ring = new SpscRing<Payload64>(64);
-        Prim.Buffers.NativeBuffer.BytesOutstanding.Should().Be(before + 64 * 64);
+        NativeBuffer.BytesOutstanding.Should().Be(before + 64 * 64);
 
         ring.Dispose();
-        Prim.Buffers.NativeBuffer.BytesOutstanding.Should().Be(before);
+        NativeBuffer.BytesOutstanding.Should().Be(before);
     }
 
     [Fact]
     public void MemorySinkTyped_Dispose_ReturnsAllOutstandingUnalignedBytes()
     {
-        long before = NativeBuffer.UnalignedBytesOutstanding;
+        long before = LazyNativeBuffer.BytesOutstanding;
 
         var sink = new MemorySink<Payload64>(64);
-        NativeBuffer.UnalignedBytesOutstanding.Should().Be(before + 64 * 64);
+        LazyNativeBuffer.BytesOutstanding.Should().Be(before + 64 * 64);
 
         sink.Dispose();
-        NativeBuffer.UnalignedBytesOutstanding.Should().Be(before);
+        LazyNativeBuffer.BytesOutstanding.Should().Be(before);
     }
 
     [Fact]
     public void MemorySinkTyped_Finalizer_ReturnsOutstandingBytes()
     {
-        long before = NativeBuffer.UnalignedBytesOutstanding;
+        long before = LazyNativeBuffer.BytesOutstanding;
 
         var sink = new MemorySink<Payload64>(64);
-        NativeBuffer.UnalignedBytesOutstanding.Should().Be(before + 64 * 64);
+        LazyNativeBuffer.BytesOutstanding.Should().Be(before + 64 * 64);
 
         // Runs the real finalizer body synchronously on this thread — see class remarks for why
         // GC.Collect()/WaitForPendingFinalizers() cannot be used to observe [ThreadStatic] accounting here.
@@ -74,7 +73,7 @@ public sealed class AllocationAccountingTests
         // Prevent the CLR from later running the real finalizer too (would double-free _buffer).
         GC.SuppressFinalize(sink);
 
-        NativeBuffer.UnalignedBytesOutstanding.Should().Be(before);
+        LazyNativeBuffer.BytesOutstanding.Should().Be(before);
     }
 
     private static void InvokeFinalizerSynchronously(object instance)

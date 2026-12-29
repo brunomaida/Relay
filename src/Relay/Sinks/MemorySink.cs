@@ -42,7 +42,7 @@ public unsafe class MemorySink<T> : DispatchSink<T> where T : unmanaged
         _capacity       = capacity;
         _mask           = capacity - 1;
         _bytesAllocated = (nuint)(capacity * sizeof(T));
-        _buffer         = (T*)NativeBuffer.AllocZeroed(_bytesAllocated);
+        _buffer         = (T*)LazyNativeBuffer.AllocZeroed(_bytesAllocated);
     }
 
     /// <summary>True when the ring has at least one free slot.</summary>
@@ -77,14 +77,14 @@ public unsafe class MemorySink<T> : DispatchSink<T> where T : unmanaged
     ~MemorySink()
     {
         if (!_disposed)
-            NativeBuffer.Free(_buffer, _bytesAllocated);
+            LazyNativeBuffer.Free(_buffer, _bytesAllocated);
     }
 
     public override void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
-        NativeBuffer.Free(_buffer, _bytesAllocated);
+        LazyNativeBuffer.Free(_buffer, _bytesAllocated);
         GC.SuppressFinalize(this);
     }
 }

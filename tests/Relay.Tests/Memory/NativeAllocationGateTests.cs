@@ -12,8 +12,8 @@ namespace Relay.Tests.Memory;
 /// <summary>
 /// Self-proving source-scan gate: no raw <c>NativeMemory.*</c> call — nor a <c>using static</c>
 /// import of it — may appear anywhere under <c>src\Relay</c> except inside
-/// <see cref="Relay.Memory.NativeBuffer"/>, the single sanctioned entry point for native allocation
-/// (see <c>NativeBuffer.cs</c>'s own XML doc for the Wave-leak rationale).
+/// <see cref="Relay.Memory.LazyNativeBuffer"/>, the single sanctioned entry point for native allocation
+/// in Relay; aligned allocation goes through <c>Prim.Buffers.NativeBuffer</c>.
 /// </summary>
 /// <remarks>
 /// "Self-proving" means the detector is not trusted just because it currently reports zero
@@ -24,7 +24,7 @@ namespace Relay.Tests.Memory;
 /// </remarks>
 public sealed class NativeAllocationGateTests
 {
-    private static readonly string ExemptRelativePath = Path.Combine("Memory", "NativeBuffer.cs");
+    private static readonly string ExemptRelativePath = Path.Combine("Memory", "LazyNativeBuffer.cs");
 
     // Real token match: "NativeMemory." preceded by a non-identifier char (or start of line).
     private static readonly Regex NativeMemoryCallPattern = new(@"\bNativeMemory\.", RegexOptions.Compiled);
@@ -90,12 +90,12 @@ public sealed class NativeAllocationGateTests
         string root = ResolveSourceRoot();
 
         Directory.Exists(root).Should().BeTrue();
-        File.Exists(Path.Combine(root, "Memory", "NativeBuffer.cs")).Should().BeTrue(
-            "the resolved root should be src\\Relay, which must contain NativeBuffer.cs");
+        File.Exists(Path.Combine(root, "Memory", "LazyNativeBuffer.cs")).Should().BeTrue(
+            "the resolved root should be src\\Relay, which must contain LazyNativeBuffer.cs");
     }
 
     [Fact]
-    public void NativeMemory_IsNotCalledOutsideNativeBuffer()
+    public void NativeMemory_IsNotCalledOutsideLazyNativeBuffer()
     {
         string root = ResolveSourceRoot();
         var offendingFiles = new List<string>();
@@ -118,7 +118,7 @@ public sealed class NativeAllocationGateTests
         }
 
         // Dead-man's switch: an empty scanned set (enumeration returning nothing, the obj/bin
-        // skip widening to swallow real files, or the exemption matching more than NativeBuffer.cs)
+        // skip widening to swallow real files, or the exemption matching more than LazyNativeBuffer.cs)
         // would make offendingFiles vacuously empty regardless of whether the regex logic is sound.
         // A known real call site must survive the skip/exempt filters, or the scan itself is broken.
         scannedRelativePaths.Should().Contain(
@@ -126,14 +126,14 @@ public sealed class NativeAllocationGateTests
             "the scan must actually reach known non-exempt source files — an empty/over-filtered scan would make the assertion below vacuously pass");
 
         offendingFiles.Should().BeEmpty(
-            "NativeBuffer.cs must be the only sanctioned call site for NativeMemory.* under src\\Relay");
+            "LazyNativeBuffer.cs must be the only sanctioned call site for NativeMemory.* under src\\Relay");
     }
 
     [Fact]
     public void Detector_FlagsKnownViolationFixture()
     {
         // Positive control — proves FindViolations actually catches a violation. Without this test,
-        // NativeMemory_IsNotCalledOutsideNativeBuffer passing could mean either "the code is clean"
+        // NativeMemory_IsNotCalledOutsideLazyNativeBuffer passing could mean either "the code is clean"
         // or "the detector never fires" — the two are indistinguishable without this fixture.
         const string fixture = """
             internal static unsafe class RogueAllocator

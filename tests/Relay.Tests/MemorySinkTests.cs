@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using FluentAssertions;
 using Relay;
 using Relay.Sinks;
@@ -8,6 +10,7 @@ using Xunit;
 
 namespace Relay.Tests;
 
+[Collection("NativeAccounting")]
 public sealed class MemorySinkTests
 {
     [Fact]
@@ -131,5 +134,22 @@ public sealed class MemorySinkTests
         sink.Dispose();
         var act = () => sink.Dispose();
         act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void LargeTypedSink_StaysNonResidentUntilWritten()
+    {
+        if (!OperatingSystem.IsLinux()) return; // reads /proc
+
+        long before = ResidentBytes();
+        using var sink = new MemorySink<Entry64>(1 << 22); // 256 MB
+
+        (ResidentBytes() - before).Should().BeLessThan(64L << 20);
+    }
+
+    private static long ResidentBytes()
+    {
+        string line = File.ReadLines("/proc/self/status").First(l => l.StartsWith("VmRSS:", StringComparison.Ordinal));
+        return long.Parse(line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[^2]) * 1024;
     }
 }
