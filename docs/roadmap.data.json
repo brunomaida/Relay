@@ -142,7 +142,7 @@
                 "title": "refactor/261229-s29-prim-adoption — 2026-12-29"
               }
             ],
-            "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.1]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. Code done and reviewed; stays open until the owner-machine steps in the plan pass: Prim S4.2, quiet-host A/B against v1.2.1 (include `BatchConsumeBenchmarks`: batch 4 reads about 1.4 times slower in the cloud, caused by the empty second span copy in Prim `SpscRing<T>` batch calls), Prim made public (owner decision 2026-12-30: a public Relay must be restorable by others), official baselines, tag, feed publish. New group P12: first production dependency",
+            "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.1]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. Code done and reviewed; stays open until the owner-machine steps in the plan pass: Prim S4.2, quiet-host A/B against v1.2.1 (include `BatchConsumeBenchmarks`: batch 4 reads about 1.4 times slower in the cloud, caused by the empty second span copy in Prim `SpscRing<T>` batch calls), official baselines, tag, feed publish. Prim is public since 2026-12-30, so others can restore Relay. New group P12: first production dependency",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
