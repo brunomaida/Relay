@@ -129,7 +129,7 @@ The commit gate stays the one in `CLAUDE.md`. In the cloud, the same `NuGet.conf
 
 The voting rows stay the 36 of S1.8. One benchmark is added: batch consume with 1, 4 and 32 items, to cover the case the spike missed. Its 3 rows join the pre-merge A/B under the same rules, because batch 4 read slower with Prim in the cloud.
 
-Cause, found on 2026-12-30 with an in-run A/B (cloud VM, 6 launches, batch 4, ratio to the v1.2.0 code): Prim 0.2.1 reads 1.40. `TryPublishBatch` and `TryConsumeBatch` always made a second `Span.CopyTo` for the wrapped part, and it is empty unless the batch crosses the end of the ring. Skipping it when empty reads 1.10; copying batches of up to 8 items with a loop as well reads 0.88. Batch 32 keeps its gain in both forms. The old fence is not the cause: removing it from the old code changed little. Prim 0.2.2 holds the fix (Prim leaf S4.4), and this branch pins it.
+Cause, found on 2026-12-30 with an in-run A/B (cloud VM, 6 launches, batch 4, ratio to the v1.2.0 code): Prim 0.2.1 reads 1.40. `TryPublishBatch` and `TryConsumeBatch` always made a second `Span.CopyTo` for the wrapped part, and it is empty unless the batch crosses the end of the ring. Skipping it when empty reads 1.10; copying batches of up to 8 items with a loop as well reads 0.88. Batch 32 keeps its gain in both forms. The old fence is not the cause: removing it from the old code changed little. Prim 0.2.2 holds the fix (Prim leaf S4.4), and this branch pins it. Checked on 2026-12-30 with the published 0.2.2 (cloud VM, indicative, order A1 B1 B2 A2 against v1.2.1): batch 1 at 0.29, batch 4 at 0.76 and batch 32 at 0.61, 0 B/op.
 
 ## Steps on the owner's machine, in order, before the merge
 
