@@ -2,9 +2,9 @@
 
 - **Branch:** `fix/261230-s30-queue-sink-shutdown`
 - **Range:** `develop..HEAD`
-- **Período:** 2026-12-28 22:20 → 2026-12-30 12:53
+- **Período:** 2026-12-30 12:01 → 2026-12-30 12:54
 - **Status:** `final`
-- **Gerado em:** 2026-12-30 12:53
+- **Gerado em:** 2026-12-30 12:54
 
 ## Resumo
 
@@ -12,12 +12,11 @@ Queue sinks (typed and packet, SPSC and MPSC): the shutdown drain to `Prev` coul
 
 ## Mudanças
 
-### Added (5)
+### Added (4)
 
-- `changelog.d/docs-261228-s28-relay-pipes-design.md` (+11/-0, doc)
-- `changelog.d/fix-261230-s30-queue-sink-shutdown.md` (+20/-0, doc)
-- `docs/superpowers/plans/2026-12-28-s28-relay-pipes.md` (+425/-0, doc)
-- `docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md` (+301/-0, test)
+- `changelog.d/fix-261230-s30-queue-sink-shutdown.md` (+21/-0, doc)
+- `docs/superpowers/reports/2026-12-30-s30-queue-sink-shutdown.html` (+785/-0, doc)
+- `docs/superpowers/reports/2026-12-30-s30-queue-sink-shutdown.md` (+296/-0, doc)
 - `tests/Relay.Tests/QueueSinkShutdownTests.cs` (+371/-0, test)
 
 ### Changed (28)
@@ -25,10 +24,10 @@ Queue sinks (typed and packet, SPSC and MPSC): the shutdown drain to `Prev` coul
 - `CLAUDE.md` (+7/-7, doc)
 - `README.md` (+41/-21, doc)
 - `docs/TOPOLOGY.md` (+28/-17, doc)
-- `docs/_index.md` (+6/-5, doc)
-- `docs/roadmap.config.json` (+9/-1, doc)
-- `docs/roadmap.data.json` (+79/-10, doc)
-- `docs/roadmap.md` (+2/-0, doc)
+- `docs/_index.md` (+5/-5, doc)
+- `docs/roadmap.config.json` (+2/-1, doc)
+- `docs/roadmap.data.json` (+45/-10, doc)
+- `docs/roadmap.md` (+1/-0, doc)
 - `src/Relay.Sinks.Http/HttpBatchSink.cs` (+4/-0, src)
 - `src/Relay/BatchSink.cs` (+3/-0, src)
 - `src/Relay/Builder/SinkChain.Packet.cs` (+1/-1, src)
@@ -85,9 +84,8 @@ Queue sinks (typed and packet, SPSC and MPSC): the shutdown drain to `Prev` coul
 - [`src/Relay/SpscQueueSink.Packet.cs`](../../../src/Relay/SpscQueueSink.Packet.cs) — M (+17/-11)
 - [`src/Relay/SpscQueueSink.cs`](../../../src/Relay/SpscQueueSink.cs) — M (+23/-15)
 
-### test (5)
+### test (4)
 
-- [`docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md`](../specs/2026-12-28-s28-relay-pipes-design.md) — A (+301/-0)
 - [`tests/Relay.Tests/QueueSinkShutdownTests.cs`](../../../tests/Relay.Tests/QueueSinkShutdownTests.cs) — A (+371/-0)
 - [`tests/Relay.Tests/Sinks/Http/HttpBatchSinkTests.cs`](../../../tests/Relay.Tests/Sinks/Http/HttpBatchSinkTests.cs) — M (+29/-2)
 - [`tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs`](../../../tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs) — M (+5/-5)
@@ -97,14 +95,14 @@ Queue sinks (typed and packet, SPSC and MPSC): the shutdown drain to `Prev` coul
 
 - [`CLAUDE.md`](../../../CLAUDE.md) — M (+7/-7)
 - [`README.md`](../../../README.md) — M (+41/-21)
-- [`changelog.d/docs-261228-s28-relay-pipes-design.md`](../../../changelog.d/docs-261228-s28-relay-pipes-design.md) — A (+11/-0)
-- [`changelog.d/fix-261230-s30-queue-sink-shutdown.md`](../../../changelog.d/fix-261230-s30-queue-sink-shutdown.md) — A (+20/-0)
+- [`changelog.d/fix-261230-s30-queue-sink-shutdown.md`](../../../changelog.d/fix-261230-s30-queue-sink-shutdown.md) — A (+21/-0)
 - [`docs/TOPOLOGY.md`](../../TOPOLOGY.md) — M (+28/-17)
-- [`docs/_index.md`](../../_index.md) — M (+6/-5)
-- [`docs/roadmap.config.json`](../../roadmap.config.json) — M (+9/-1)
-- [`docs/roadmap.data.json`](../../roadmap.data.json) — M (+79/-10)
-- [`docs/roadmap.md`](../../roadmap.md) — M (+2/-0)
-- [`docs/superpowers/plans/2026-12-28-s28-relay-pipes.md`](../plans/2026-12-28-s28-relay-pipes.md) — A (+425/-0)
+- [`docs/_index.md`](../../_index.md) — M (+5/-5)
+- [`docs/roadmap.config.json`](../../roadmap.config.json) — M (+2/-1)
+- [`docs/roadmap.data.json`](../../roadmap.data.json) — M (+45/-10)
+- [`docs/roadmap.md`](../../roadmap.md) — M (+1/-0)
+- [`docs/superpowers/reports/2026-12-30-s30-queue-sink-shutdown.html`](2026-12-30-s30-queue-sink-shutdown.html) — A (+785/-0)
+- [`docs/superpowers/reports/2026-12-30-s30-queue-sink-shutdown.md`](2026-12-30-s30-queue-sink-shutdown.md) — A (+296/-0)
 
 ## Arquitetura impactada
 
@@ -222,49 +220,28 @@ index cecbdd4..aed4755 100644
   - [`8ec58d1`](https://github.com/brunomaida/Relay/commit/8ec58d11ce1870f25b26e3d6e2870107caec898f) fix(S30): keep the backlog when the predecessor would drop it, and correct the drain docs
   - [`c684156`](https://github.com/brunomaida/Relay/commit/c6841564aab5d2e8dbd3269c916d483b7134eed6) fix(S30): keep the drain out of an HTTP sink whose endpoint still fails
 - **fix/261230-s30-queue-sink-shutdown — 2026-12-30:** An exception from the final `FlushBackend` or `DisposeBackend` ended the process. It now goes to `ConsumerException`, and `DisposeBackend` always runs.
-  - [`06fd430`](https://github.com/brunomaida/Relay/commit/06fd4306533901e27f91a90edc13e069cba9927d) docs(S28): reserve the Relay.Pipes leaf
-  - [`437ac79`](https://github.com/brunomaida/Relay/commit/437ac798ce4a8ff08341f41a2f60474c6ae3dfb9) docs(S28): draft the Relay.Pipes design
-  - [`e7473f4`](https://github.com/brunomaida/Relay/commit/e7473f42a2bcd405afbe73eb6039841d0f1528bc) docs(S28): rework the design against post-S5.1 Relay and the review findings
-  - [`de0bbf6`](https://github.com/brunomaida/Relay/commit/de0bbf6851b2a2ed6009818f8809df56781bf889) docs(S28): apply the second review round
-  - [`39bd768`](https://github.com/brunomaida/Relay/commit/39bd768b600fcd0d6ac2cdfe2f892c6ab08e4cef) docs(S28): draft the Relay.Pipes implementation plan
-  - [`acef013`](https://github.com/brunomaida/Relay/commit/acef013169a770e6b5af3495051596c3494c99a5) docs(S28): rework the plan after the adversarial review
-  - [`0e20798`](https://github.com/brunomaida/Relay/commit/0e2079875e174ad59b9c9b42efa88c0fb5af316f) docs(S28): apply the second plan review round
-  - [`3b16fc4`](https://github.com/brunomaida/Relay/commit/3b16fc416a3bf31029dcee6280aecc70cf5c4409) docs(S28): apply the third plan review round
-  - [`6566cc5`](https://github.com/brunomaida/Relay/commit/6566cc556e1bc527292011fd799ae3c6e1a96ab3) docs(S28): mark the plan approved
-  - [`1514fff`](https://github.com/brunomaida/Relay/commit/1514fffdc24b44f5f86299d6a10043eb8ede3ec9) docs: changelog fragment for docs-261228-s28-relay-pipes-design
-  - [`ca780f1`](https://github.com/brunomaida/Relay/commit/ca780f13d0380f92dbdeaa8091242cdcadb32096) chore: regenerate docs index and roadmap data
-  - [`c2a8316`](https://github.com/brunomaida/Relay/commit/c2a831655a93ed3b979af16bc7b2437ad79c0872) docs(S28): apply the whole-branch review findings to the plan
-  - [`7348de0`](https://github.com/brunomaida/Relay/commit/7348de01c894755ee0058e47fb5c7c0513084c3f) Merge branch 'docs/261228-s28-relay-pipes-design' into develop
   - [`02fc49d`](https://github.com/brunomaida/Relay/commit/02fc49d9b9be646363d432848fcf5cf1f669fe03) docs(S30): reserve the roadmap leaf for the queue sink shutdown fix
   - [`46e6afd`](https://github.com/brunomaida/Relay/commit/46e6afd2f76dc3e83b107a7d4160b3359ebc08e8) fix(S30): end the queue sink shutdown drain and keep the ring of a live consumer
   - [`0568044`](https://github.com/brunomaida/Relay/commit/0568044e1e62e1ab7d46f2393956875092f28236) docs(S30): describe the shutdown-only drain and start every queue sink
   - [`8ec58d1`](https://github.com/brunomaida/Relay/commit/8ec58d11ce1870f25b26e3d6e2870107caec898f) fix(S30): keep the backlog when the predecessor would drop it, and correct the drain docs
   - [`c684156`](https://github.com/brunomaida/Relay/commit/c6841564aab5d2e8dbd3269c916d483b7134eed6) fix(S30): keep the drain out of an HTTP sink whose endpoint still fails
+  - [`cc7883d`](https://github.com/brunomaida/Relay/commit/cc7883dd3463787176ba615afeaaca488b4bfd46) docs(S30): close leaf S30
+  - [`d844a29`](https://github.com/brunomaida/Relay/commit/d844a293536457d5863a54246715514f44532d2a) chore: regenerate docs index and roadmap data
+  - [`3c56a7a`](https://github.com/brunomaida/Relay/commit/3c56a7aa96405490f8f1eb90efaa5fc0df791bdc) docs(S30): declare the doc budget growth
 - **fix/261230-s30-queue-sink-shutdown — 2026-12-30:** At shutdown a fallback no longer moves its backlog into a `ForkSink`, `MultiSink`, `Multi2Sink`, `Multi2PacketSink`, `MemorySink` or `SharedMemorySpscSink` predecessor.
-  - [`7348de0`](https://github.com/brunomaida/Relay/commit/7348de01c894755ee0058e47fb5c7c0513084c3f) Merge branch 'docs/261228-s28-relay-pipes-design' into develop
   - [`02fc49d`](https://github.com/brunomaida/Relay/commit/02fc49d9b9be646363d432848fcf5cf1f669fe03) docs(S30): reserve the roadmap leaf for the queue sink shutdown fix
   - [`46e6afd`](https://github.com/brunomaida/Relay/commit/46e6afd2f76dc3e83b107a7d4160b3359ebc08e8) fix(S30): end the queue sink shutdown drain and keep the ring of a live consumer
   - [`0568044`](https://github.com/brunomaida/Relay/commit/0568044e1e62e1ab7d46f2393956875092f28236) docs(S30): describe the shutdown-only drain and start every queue sink
   - [`8ec58d1`](https://github.com/brunomaida/Relay/commit/8ec58d11ce1870f25b26e3d6e2870107caec898f) fix(S30): keep the backlog when the predecessor would drop it, and correct the drain docs
 - **fix/261230-s30-queue-sink-shutdown — 2026-12-30:** `README.md`, `docs/TOPOLOGY.md`: the `Prev` drain runs at shutdown only, never on recovery; every queue sink needs its own `Start()`; producers stop first, then the sinks from last to first. Examples 1, 2, 3, 4 and 6 fixed; `DrainTo` limits stated.
-  - [`06fd430`](https://github.com/brunomaida/Relay/commit/06fd4306533901e27f91a90edc13e069cba9927d) docs(S28): reserve the Relay.Pipes leaf
-  - [`437ac79`](https://github.com/brunomaida/Relay/commit/437ac798ce4a8ff08341f41a2f60474c6ae3dfb9) docs(S28): draft the Relay.Pipes design
-  - [`e7473f4`](https://github.com/brunomaida/Relay/commit/e7473f42a2bcd405afbe73eb6039841d0f1528bc) docs(S28): rework the design against post-S5.1 Relay and the review findings
-  - [`de0bbf6`](https://github.com/brunomaida/Relay/commit/de0bbf6851b2a2ed6009818f8809df56781bf889) docs(S28): apply the second review round
-  - [`39bd768`](https://github.com/brunomaida/Relay/commit/39bd768b600fcd0d6ac2cdfe2f892c6ab08e4cef) docs(S28): draft the Relay.Pipes implementation plan
-  - [`acef013`](https://github.com/brunomaida/Relay/commit/acef013169a770e6b5af3495051596c3494c99a5) docs(S28): rework the plan after the adversarial review
-  - [`0e20798`](https://github.com/brunomaida/Relay/commit/0e2079875e174ad59b9c9b42efa88c0fb5af316f) docs(S28): apply the second plan review round
-  - [`3b16fc4`](https://github.com/brunomaida/Relay/commit/3b16fc416a3bf31029dcee6280aecc70cf5c4409) docs(S28): apply the third plan review round
-  - [`6566cc5`](https://github.com/brunomaida/Relay/commit/6566cc556e1bc527292011fd799ae3c6e1a96ab3) docs(S28): mark the plan approved
-  - [`1514fff`](https://github.com/brunomaida/Relay/commit/1514fffdc24b44f5f86299d6a10043eb8ede3ec9) docs: changelog fragment for docs-261228-s28-relay-pipes-design
-  - [`ca780f1`](https://github.com/brunomaida/Relay/commit/ca780f13d0380f92dbdeaa8091242cdcadb32096) chore: regenerate docs index and roadmap data
-  - [`c2a8316`](https://github.com/brunomaida/Relay/commit/c2a831655a93ed3b979af16bc7b2437ad79c0872) docs(S28): apply the whole-branch review findings to the plan
-  - [`7348de0`](https://github.com/brunomaida/Relay/commit/7348de01c894755ee0058e47fb5c7c0513084c3f) Merge branch 'docs/261228-s28-relay-pipes-design' into develop
   - [`02fc49d`](https://github.com/brunomaida/Relay/commit/02fc49d9b9be646363d432848fcf5cf1f669fe03) docs(S30): reserve the roadmap leaf for the queue sink shutdown fix
   - [`46e6afd`](https://github.com/brunomaida/Relay/commit/46e6afd2f76dc3e83b107a7d4160b3359ebc08e8) fix(S30): end the queue sink shutdown drain and keep the ring of a live consumer
   - [`0568044`](https://github.com/brunomaida/Relay/commit/0568044e1e62e1ab7d46f2393956875092f28236) docs(S30): describe the shutdown-only drain and start every queue sink
   - [`8ec58d1`](https://github.com/brunomaida/Relay/commit/8ec58d11ce1870f25b26e3d6e2870107caec898f) fix(S30): keep the backlog when the predecessor would drop it, and correct the drain docs
   - [`c684156`](https://github.com/brunomaida/Relay/commit/c6841564aab5d2e8dbd3269c916d483b7134eed6) fix(S30): keep the drain out of an HTTP sink whose endpoint still fails
+  - [`cc7883d`](https://github.com/brunomaida/Relay/commit/cc7883dd3463787176ba615afeaaca488b4bfd46) docs(S30): close leaf S30
+  - [`d844a29`](https://github.com/brunomaida/Relay/commit/d844a293536457d5863a54246715514f44532d2a) chore: regenerate docs index and roadmap data
+  - [`3c56a7a`](https://github.com/brunomaida/Relay/commit/3c56a7aa96405490f8f1eb90efaa5fc0df791bdc) docs(S30): declare the doc budget growth
 - **fix/261230-s30-queue-sink-shutdown — 2026-12-30:** N/A: `Enqueue` and `Accept` are unchanged; the change is on the shutdown path of the consumer thread only.
   - [`02fc49d`](https://github.com/brunomaida/Relay/commit/02fc49d9b9be646363d432848fcf5cf1f669fe03) docs(S30): reserve the roadmap leaf for the queue sink shutdown fix
   - [`46e6afd`](https://github.com/brunomaida/Relay/commit/46e6afd2f76dc3e83b107a7d4160b3359ebc08e8) fix(S30): end the queue sink shutdown drain and keep the ring of a live consumer
@@ -272,24 +249,14 @@ index cecbdd4..aed4755 100644
 
 ### Todos os commits
 
-- [`06fd430`](https://github.com/brunomaida/Relay/commit/06fd4306533901e27f91a90edc13e069cba9927d) docs(S28): reserve the Relay.Pipes leaf
-- [`437ac79`](https://github.com/brunomaida/Relay/commit/437ac798ce4a8ff08341f41a2f60474c6ae3dfb9) docs(S28): draft the Relay.Pipes design
-- [`e7473f4`](https://github.com/brunomaida/Relay/commit/e7473f42a2bcd405afbe73eb6039841d0f1528bc) docs(S28): rework the design against post-S5.1 Relay and the review findings
-- [`de0bbf6`](https://github.com/brunomaida/Relay/commit/de0bbf6851b2a2ed6009818f8809df56781bf889) docs(S28): apply the second review round
-- [`39bd768`](https://github.com/brunomaida/Relay/commit/39bd768b600fcd0d6ac2cdfe2f892c6ab08e4cef) docs(S28): draft the Relay.Pipes implementation plan
-- [`acef013`](https://github.com/brunomaida/Relay/commit/acef013169a770e6b5af3495051596c3494c99a5) docs(S28): rework the plan after the adversarial review
-- [`0e20798`](https://github.com/brunomaida/Relay/commit/0e2079875e174ad59b9c9b42efa88c0fb5af316f) docs(S28): apply the second plan review round
-- [`3b16fc4`](https://github.com/brunomaida/Relay/commit/3b16fc416a3bf31029dcee6280aecc70cf5c4409) docs(S28): apply the third plan review round
-- [`6566cc5`](https://github.com/brunomaida/Relay/commit/6566cc556e1bc527292011fd799ae3c6e1a96ab3) docs(S28): mark the plan approved
-- [`1514fff`](https://github.com/brunomaida/Relay/commit/1514fffdc24b44f5f86299d6a10043eb8ede3ec9) docs: changelog fragment for docs-261228-s28-relay-pipes-design
-- [`ca780f1`](https://github.com/brunomaida/Relay/commit/ca780f13d0380f92dbdeaa8091242cdcadb32096) chore: regenerate docs index and roadmap data
-- [`c2a8316`](https://github.com/brunomaida/Relay/commit/c2a831655a93ed3b979af16bc7b2437ad79c0872) docs(S28): apply the whole-branch review findings to the plan
-- [`7348de0`](https://github.com/brunomaida/Relay/commit/7348de01c894755ee0058e47fb5c7c0513084c3f) Merge branch 'docs/261228-s28-relay-pipes-design' into develop
 - [`02fc49d`](https://github.com/brunomaida/Relay/commit/02fc49d9b9be646363d432848fcf5cf1f669fe03) docs(S30): reserve the roadmap leaf for the queue sink shutdown fix
 - [`46e6afd`](https://github.com/brunomaida/Relay/commit/46e6afd2f76dc3e83b107a7d4160b3359ebc08e8) fix(S30): end the queue sink shutdown drain and keep the ring of a live consumer
 - [`0568044`](https://github.com/brunomaida/Relay/commit/0568044e1e62e1ab7d46f2393956875092f28236) docs(S30): describe the shutdown-only drain and start every queue sink
 - [`8ec58d1`](https://github.com/brunomaida/Relay/commit/8ec58d11ce1870f25b26e3d6e2870107caec898f) fix(S30): keep the backlog when the predecessor would drop it, and correct the drain docs
 - [`c684156`](https://github.com/brunomaida/Relay/commit/c6841564aab5d2e8dbd3269c916d483b7134eed6) fix(S30): keep the drain out of an HTTP sink whose endpoint still fails
+- [`cc7883d`](https://github.com/brunomaida/Relay/commit/cc7883dd3463787176ba615afeaaca488b4bfd46) docs(S30): close leaf S30
+- [`d844a29`](https://github.com/brunomaida/Relay/commit/d844a293536457d5863a54246715514f44532d2a) chore: regenerate docs index and roadmap data
+- [`3c56a7a`](https://github.com/brunomaida/Relay/commit/3c56a7aa96405490f8f1eb90efaa5fc0df791bdc) docs(S30): declare the doc budget growth
 
 ## Custo (tokens + tempo)
 
