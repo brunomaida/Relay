@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 28,
+    "progress": 38,
     "docs": [],
     "children": [
       {
@@ -102,12 +102,12 @@
         "name": "Phase 12: Prim Adoption",
         "start": "2026-12-29",
         "end": "2026-12-31",
-        "status": "wip",
-        "statusLabel": "In Progress",
+        "status": "done",
+        "statusLabel": "Completed",
         "tags": [
           "core"
         ],
-        "progress": 60,
+        "progress": 100,
         "docs": [],
         "children": [
           {
@@ -116,12 +116,12 @@
             "name": "Relay adopts Prim: typed rings, clock, affinity, native buffers",
             "start": "2026-12-29",
             "end": "2026-12-31",
-            "status": "wip",
-            "statusLabel": "In Progress",
+            "status": "done",
+            "statusLabel": "Completed",
             "tags": [
               "core"
             ],
-            "progress": 60,
+            "progress": 100,
             "docs": [
               {
                 "name": "2026-12-29-s29-prim-adoption-design.md",
@@ -130,16 +130,16 @@
                 "title": "S29 Relay adopts Prim: Design"
               },
               {
+                "name": "refactor-261229-s29-prim-adoption.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/refactor-261229-s29-prim-adoption.md)",
+                "title": "refactor-261229-s29-prim-adoption.md)"
+              },
+              {
                 "name": "2026-12-30-s29-prim-adoption.md",
                 "type": "report",
                 "path": "/docs/superpowers/reports/2026-12-30-s29-prim-adoption.md",
                 "title": "Implementation Report — s29-prim-adoption"
-              },
-              {
-                "name": "refactor-261229-s29-prim-adoption.md",
-                "type": "report",
-                "path": "/changelog.d/refactor-261229-s29-prim-adoption.md",
-                "title": "refactor/261229-s29-prim-adoption — 2026-12-29"
               }
             ],
             "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.2]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. The owner approved the merge on 2026-12-30 without the quiet-host A/B, which moved to S31. Prim is public since 2026-12-30, so others can restore Relay. New group P12: first production dependency",
