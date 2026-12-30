@@ -7,7 +7,39 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Unreleased]
 
----
+## [1.2.1] - 2026-12-30
+
+### Added
+
+- Linux cloud benchmark reference (S27): two `linux-cloud` rounds, 207 cases each, of `develop` at `5a28711`, and its [report](docs/reports/2026-12-26-s27-linux-cloud-bench.md). ([chore-261225-s27-linux-cloud-bench](changelog.d/archived/1.2.1/chore-261225-s27-linux-cloud-bench.md))
+- Approved [design](docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md) and [plan](docs/superpowers/plans/2026-12-28-s28-relay-pipes.md) for `Relay.Pipes` (S28): a named-pipe broadcast sink and a reconnecting reader. No product code; execution waits for Libs S5.1. ([docs-261228-s28-relay-pipes-design](changelog.d/archived/1.2.1/docs-261228-s28-relay-pipes-design.md))
+
+### Changed
+
+- Roadmap tracker moved to project mode: its config now lives in `docs/roadmap.config.json` and the built `docs/roadmap.data.json` + `docs/roadmap.html` are committed, so `pr-precheck` Check 8 can verify tracker freshness per branch. Regenerated `docs/_index.md`, which still linked the removed release-skills design spec. ([chore-260924-roadmap-project-mode](changelog.d/archived/1.2.1/chore-260924-roadmap-project-mode.md))
+- `docs/bench-methodology.md` v2 adds the non-gated `linux-cloud` tag; the Windows gate is unchanged. ([chore-261225-s27-linux-cloud-bench](changelog.d/archived/1.2.1/chore-261225-s27-linux-cloud-bench.md))
+- `docs\architecture-decisions.md` rewritten to the new ADR convention (PR #21, commit `860ee8e`): bytes-first cut, English-only, single-tag date discipline; `docs\architecture-decisions-archive.md` created alongside it, empty — ADR-1 through ADR-8 were all live at the time, so no entries were archived. Fragment added retroactively — PR #21 merged without one. ([docs-260917-0-adr-convention-migration](changelog.d/archived/1.2.1/docs-260917-0-adr-convention-migration.md))
+- `README.md`: removed the instruction to append an AI-attribution suffix to commit messages; added `UnixSocketSink`, `SharedMemorySpscSink` (with its `[Obsolete]` `SharedMemorySink` alias) and `Memory/NativeBuffer` to the source-layout table, type hierarchy and concrete-sink list. ([docs-260921-5-doc-sync](changelog.d/archived/1.2.1/docs-260921-5-doc-sync.md))
+- `docs\TOPOLOGY.md`: added `UnixSocketSink` and `SharedMemorySpscSink` to the `PacketSink` hierarchy, namespace list, concrete-sink detail and threading tables (the type previously listed there, `SharedMemorySink`, is an `[Obsolete]` shim). ([docs-260921-5-doc-sync](changelog.d/archived/1.2.1/docs-260921-5-doc-sync.md))
+- `docs\architecture-decisions.md`: added ADR-9 (SHM wire protocol, single producer) and ADR-10 (Http/Observability assembly split), retroactive and citing sources; unrecorded rationale is marked as such. ([docs-260921-5-doc-sync](changelog.d/archived/1.2.1/docs-260921-5-doc-sync.md))
+- `docs\roadmap.md`: repointed S14, S20, S22 to files that exist (`2026-07-02-hot-path-audit-relay.md`, `changelog.d\archived\1.0.5\260611-doc-taxonomy.md`, `2026-07-02-resource-cost-map-relay.md`); cleared S12's spec cell (file never committed). ([docs-260921-5-doc-sync](changelog.d/archived/1.2.1/docs-260921-5-doc-sync.md))
+- The S27 implementation report has frontmatter and working relative links. ([docs-261226-linux-bench-doc-metadata](changelog.d/archived/1.2.1/docs-261226-linux-bench-doc-metadata.md))
+- The S27 bench report and plan have status `implemented`; no number changed. ([docs-261226-linux-bench-doc-metadata](changelog.d/archived/1.2.1/docs-261226-linux-bench-doc-metadata.md))
+- `bench-history.md` has frontmatter and a link to the methodology; `bench-report render` drops both and `retrofit_docs.py` puts them back. ([docs-261226-linux-bench-doc-metadata](changelog.d/archived/1.2.1/docs-261226-linux-bench-doc-metadata.md))
+- Added SWAN flow tests under `tests/Relay.Tests/SwanRoutes/` for the frozen SWAN hot routes of Relay (SWAN S5.5d): one test per route builds the route's own sink chain, calls its first code hop in the body and asserts the exit's effect (file bytes, deleted files, peer-received frames, HTTP batches, predicate decisions). Deadline-gated hops (backend recovery, drain to `Prev`) are driven by their condition; every wait is a bounded, asserted `SpinWait.SpinUntil`, including after each `Stop`. ([feature-261125-swan-hot-route-proofs](changelog.d/archived/1.2.1/feature-261125-swan-hot-route-proofs.md))
+- 41 of the 48 listed routes are linked in `.swan/swan.links.json` (34 new tests, 7 existing tests linked as-is); 7 routes carry owner-signed H3 exclusions (5 type-level `ForkSink`/`MultiSink` hops, 2 exits whose write is unreachable after the consumer's final `FlushBackend`). ([feature-261125-swan-hot-route-proofs](changelog.d/archived/1.2.1/feature-261125-swan-hot-route-proofs.md))
+- Committed the `.swan/` v2 slice of Relay as a byte copy of the SWAN fixture. ([feature-261125-swan-hot-route-proofs](changelog.d/archived/1.2.1/feature-261125-swan-hot-route-proofs.md))
+- At shutdown a fallback no longer moves its backlog into a `ForkSink`, `MultiSink`, `Multi2Sink`, `Multi2PacketSink`, `MemorySink` or `SharedMemorySpscSink` predecessor. ([fix-261230-s30-queue-sink-shutdown](changelog.d/archived/1.2.1/fix-261230-s30-queue-sink-shutdown.md))
+- `README.md`, `docs/TOPOLOGY.md`: the `Prev` drain runs at shutdown only, never on recovery; every queue sink needs its own `Start()`; producers stop first, then the sinks from last to first. Examples 1, 2, 3, 4 and 6 fixed; `DrainTo` limits stated. ([fix-261230-s30-queue-sink-shutdown](changelog.d/archived/1.2.1/fix-261230-s30-queue-sink-shutdown.md))
+- Standardized legacy R-prefixed roadmap ids to the cross-project S-prefixed grammar (S<n>) (brunomaida/claude-config#64) in `docs/roadmap.md`, `docs/roadmap.config.json` (members, releases and aliases) and `changelog.d/docs-260921-5-doc-sync.md`. The `docs/roadmap.config.json` `tree` phase-group ids are a separate grouping namespace, not covered by this id map, and were left untouched. Regenerated `docs/_index.md` via `retrofit_docs.py` (pre-existing staleness, unrelated to the rename). ([refactor-260924-24-roadmap-id-standard](changelog.d/archived/1.2.1/refactor-260924-24-roadmap-id-standard.md))
+- Declared Relay's performance tiers for the banned-api hooks (S26): `.claude/config/path-tiers.json` marks `src/` as hot; seven lines outside the `Enqueue → Accept` path (four consumer idle `Thread.Sleep`, the default `_utcNow` clock and two LINQ calls in `RotatingFileSink`) carry `// [cold-path]`. `CLAUDE.md` § Tier and `docs/TOPOLOGY.md` § Assembly Roles state the same scope. ([refactor-261218-path-tiers](changelog.d/archived/1.2.1/refactor-261218-path-tiers.md))
+
+### Fixed
+
+- Queue sinks (typed and packet, SPSC and MPSC): the shutdown drain to `Prev` could run forever when `Prev` was full or a `ForkSink`, because refused items came back through `Prev.Next`. `Stop` then timed out, and in the typed sinks `Dispose` freed the native ring under the live consumer: an uncatchable `AccessViolationException`. Present in the published 1.2.0. The drain now ends at the first refusal or at the `Stop` deadline. ([fix-261230-s30-queue-sink-shutdown](changelog.d/archived/1.2.1/fix-261230-s30-queue-sink-shutdown.md))
+- Typed queue sinks: `Dispose` keeps the native ring while the consumer thread is alive; a later `Dispose` frees it. ([fix-261230-s30-queue-sink-shutdown](changelog.d/archived/1.2.1/fix-261230-s30-queue-sink-shutdown.md))
+- The backlog of a fallback was lost when `Prev` had already stopped, or was a `MultiSink`, `Multi2Sink`, `MemorySink` or `HttpBatchSink`/`SeqSink` whose last request failed. The fallback now writes those items to its own backend. ([fix-261230-s30-queue-sink-shutdown](changelog.d/archived/1.2.1/fix-261230-s30-queue-sink-shutdown.md))
+- An exception from the final `FlushBackend` or `DisposeBackend` ended the process. It now goes to `ConsumerException`, and `DisposeBackend` always runs. ([fix-261230-s30-queue-sink-shutdown](changelog.d/archived/1.2.1/fix-261230-s30-queue-sink-shutdown.md))
 
 ## [1.2.0] - 2026-08-20
 

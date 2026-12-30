@@ -10,7 +10,6 @@
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
-      "bdn",
       "bug",
       "core",
       "docs",
@@ -21,54 +20,9 @@
       "testing",
       "tests"
     ],
-    "progress": 68,
+    "progress": 25,
     "docs": [],
     "children": [
-      {
-        "id": "P7",
-        "type": "phase",
-        "name": "Phase 7: SWAN Hot-Route Proofs",
-        "start": "2026-11-25",
-        "end": "2026-11-27",
-        "status": "done",
-        "statusLabel": "Completed",
-        "tags": [
-          "testing",
-          "tests"
-        ],
-        "progress": 100,
-        "docs": [],
-        "children": [
-          {
-            "id": "S24",
-            "type": "spec",
-            "name": "SWAN Hot-Route Flow Tests",
-            "start": "2026-11-25",
-            "end": "2026-11-27",
-            "status": "done",
-            "statusLabel": "Completed",
-            "tags": [
-              "testing",
-              "tests"
-            ],
-            "progress": 100,
-            "docs": [
-              {
-                "name": "feature-261125-swan-hot-route-proofs.md",
-                "type": "report",
-                "path": "/changelog.d/feature-261125-swan-hot-route-proofs.md",
-                "title": "Tests"
-              }
-            ],
-            "reason": "SWAN S5.5d: flow tests for 41 of the 48 frozen SWAN hot routes of Relay (34 new under `tests/Relay.Tests/SwanRoutes/`, 7 existing tests linked); 7 owner-signed H3 exclusions (5 type-level hops, 2 unreachable exits); the `.swan/` slice and its links; S23 is held by another local branch",
-            "is_branch": false,
-            "start_synthetic": false,
-            "end_synthetic": false,
-            "version": "Unreleased",
-            "verBadge": null
-          }
-        ]
-      },
       {
         "id": "P8",
         "type": "phase",
@@ -123,7 +77,7 @@
               {
                 "name": "fix-261230-s30-queue-sink-shutdown.md)",
                 "type": "report",
-                "path": "/[](../changelog.d/fix-261230-s30-queue-sink-shutdown.md)",
+                "path": "/[](../changelog.d/archived/1.2.1/fix-261230-s30-queue-sink-shutdown.md)",
                 "title": "fix-261230-s30-queue-sink-shutdown.md)"
               },
               {
@@ -134,167 +88,6 @@
               }
             ],
             "reason": "Shutdown drain to `Prev` never ends when `Prev` is full or a fork: `Stop` times out and `Dispose` frees the ring under a live consumer (uncatchable `AccessViolationException`, shipped in 1.2.0). Same branch: backlog lost into a stopped `Prev`, process exit when the final flush throws, drain and start docs. Found by the 2026-12-30 library review; S29 is held by the Prim adoption branch",
-            "is_branch": false,
-            "start_synthetic": false,
-            "end_synthetic": false,
-            "version": "Unreleased",
-            "verBadge": null
-          }
-        ]
-      },
-      {
-        "id": "P9",
-        "type": "phase",
-        "name": "Phase 9: Harness Declarations",
-        "start": "2026-12-18",
-        "end": "2026-12-20",
-        "status": "done",
-        "statusLabel": "Completed",
-        "tags": [
-          "core"
-        ],
-        "progress": 100,
-        "docs": [],
-        "children": [
-          {
-            "id": "S26",
-            "type": "spec",
-            "name": "Path tiers declaration for the banned-api hooks",
-            "start": "2026-12-18",
-            "end": "2026-12-20",
-            "status": "done",
-            "statusLabel": "Completed",
-            "tags": [
-              "core"
-            ],
-            "progress": 100,
-            "docs": [
-              {
-                "name": "refactor-261218-path-tiers.md)",
-                "type": "report",
-                "path": "/[](../changelog.d/refactor-261218-path-tiers.md)",
-                "title": "refactor-261218-path-tiers.md)"
-              },
-              {
-                "name": "2026-12-18-s26-path-tiers.md",
-                "type": "report",
-                "path": "/docs/superpowers/reports/2026-12-18-s26-path-tiers.md",
-                "title": "Implementation Report — s26-path-tiers"
-              }
-            ],
-            "reason": "`.claude` S5.2b: `path-tiers.json` declares `src/` hot; cold lines there carry `// [cold-path]`. New group P9: no existing phase covers harness declarations",
-            "is_branch": false,
-            "start_synthetic": false,
-            "end_synthetic": false,
-            "version": "Unreleased",
-            "verBadge": null
-          }
-        ]
-      },
-      {
-        "id": "P10",
-        "type": "phase",
-        "name": "Phase 10: Linux Benchmark Reference",
-        "start": "2026-12-25",
-        "end": "2026-12-27",
-        "status": "done",
-        "statusLabel": "Completed",
-        "tags": [
-          "bdn",
-          "perf"
-        ],
-        "progress": 100,
-        "docs": [],
-        "children": [
-          {
-            "id": "S27",
-            "type": "spec",
-            "name": "Linux Cloud Benchmark Reference",
-            "start": "2026-12-25",
-            "end": "2026-12-27",
-            "status": "done",
-            "statusLabel": "Completed",
-            "tags": [
-              "bdn",
-              "perf"
-            ],
-            "progress": 100,
-            "docs": [
-              {
-                "name": "2026-12-25-s27-linux-cloud-bench.md",
-                "type": "spec",
-                "path": "/docs/superpowers/plans/2026-12-25-s27-linux-cloud-bench.md",
-                "title": "S27 Linux Cloud Benchmark Reference: Implementation Plan"
-              },
-              {
-                "name": "chore-261225-s27-linux-cloud-bench.md",
-                "type": "report",
-                "path": "/changelog.d/chore-261225-s27-linux-cloud-bench.md",
-                "title": "chore/261225-s27-linux-cloud-bench — 2026-12-26"
-              },
-              {
-                "name": "2026-12-26-s27-linux-cloud-bench.md",
-                "type": "report",
-                "path": "/docs/reports/2026-12-26-s27-linux-cloud-bench.md",
-                "title": "Linux cloud benchmark reference (S27)"
-              },
-              {
-                "name": "docs-261226-linux-bench-doc-metadata.md",
-                "type": "report",
-                "path": "/changelog.d/docs-261226-linux-bench-doc-metadata.md",
-                "title": "docs/261226-linux-bench-doc-metadata — 2026-12-26"
-              }
-            ],
-            "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair on a Linux cloud VM, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
-            "is_branch": false,
-            "start_synthetic": false,
-            "end_synthetic": false,
-            "version": "Unreleased",
-            "verBadge": null
-          }
-        ]
-      },
-      {
-        "id": "P11",
-        "type": "phase",
-        "name": "Phase 11: Named-Pipe Fan-out",
-        "start": "2026-12-28",
-        "end": "2026-12-30",
-        "status": "wip",
-        "statusLabel": "In Progress",
-        "tags": [
-          "core"
-        ],
-        "progress": 60,
-        "docs": [],
-        "children": [
-          {
-            "id": "S28",
-            "type": "spec",
-            "name": "Relay.Pipes broadcast sink and reconnecting reader",
-            "start": "2026-12-28",
-            "end": "2026-12-30",
-            "status": "wip",
-            "statusLabel": "In Progress",
-            "tags": [
-              "core"
-            ],
-            "progress": 60,
-            "docs": [
-              {
-                "name": "2026-12-28-s28-relay-pipes-design.md",
-                "type": "spec",
-                "path": "/docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md",
-                "title": "S28 Relay.Pipes: Design"
-              },
-              {
-                "name": "docs-261228-s28-relay-pipes-design.md",
-                "type": "report",
-                "path": "/changelog.d/docs-261228-s28-relay-pipes-design.md",
-                "title": "docs/261228-s28-relay-pipes-design — 2026-12-29"
-              }
-            ],
-            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Pending on the owner's machine: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
@@ -341,18 +134,6 @@
             "title": "Plan: Native-allocation footprint regression guard (Relay)"
           },
           {
-            "name": "docs-260917-0-adr-convention-migration.md",
-            "type": "report",
-            "path": "/changelog.d/docs-260917-0-adr-convention-migration.md",
-            "title": "Docs"
-          },
-          {
-            "name": "refactor-260924-24-roadmap-id-standard.md",
-            "type": "report",
-            "path": "/changelog.d/refactor-260924-24-roadmap-id-standard.md",
-            "title": "Docs"
-          },
-          {
             "name": "ci-test-failures.md",
             "type": "report",
             "path": "/changelog.d/archived/1.0.1/ci-test-failures.md",
@@ -378,6 +159,222 @@
           }
         ],
         "children": []
+      }
+    ]
+  },
+  {
+    "id": "REL:1.2.1",
+    "type": "release",
+    "name": "1.2.1 · 2026-12-30",
+    "version": "1.2.1",
+    "released": true,
+    "start": "2026-11-25",
+    "end": "2026-12-30",
+    "status": "wip",
+    "statusLabel": "In Progress",
+    "tags": [
+      "bdn",
+      "core",
+      "perf",
+      "testing",
+      "tests"
+    ],
+    "progress": 90,
+    "docs": [],
+    "children": [
+      {
+        "id": "P7",
+        "type": "phase",
+        "name": "Phase 7: SWAN Hot-Route Proofs",
+        "start": "2026-11-25",
+        "end": "2026-11-27",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "testing",
+          "tests"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S24",
+            "type": "spec",
+            "name": "SWAN Hot-Route Flow Tests",
+            "start": "2026-11-25",
+            "end": "2026-11-27",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "testing",
+              "tests"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "feature-261125-swan-hot-route-proofs.md",
+                "type": "report",
+                "path": "/changelog.d/feature-261125-swan-hot-route-proofs.md",
+                "title": "feature-261125-swan-hot-route-proofs.md"
+              }
+            ],
+            "reason": "SWAN S5.5d: flow tests for 41 of the 48 frozen SWAN hot routes of Relay (34 new under `tests/Relay.Tests/SwanRoutes/`, 7 existing tests linked); 7 owner-signed H3 exclusions (5 type-level hops, 2 unreachable exits); the `.swan/` slice and its links; S23 is held by another local branch",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.2.1",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P9",
+        "type": "phase",
+        "name": "Phase 9: Harness Declarations",
+        "start": "2026-12-18",
+        "end": "2026-12-20",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "core"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S26",
+            "type": "spec",
+            "name": "Path tiers declaration for the banned-api hooks",
+            "start": "2026-12-18",
+            "end": "2026-12-20",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "refactor-261218-path-tiers.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/archived/1.2.1/refactor-261218-path-tiers.md)",
+                "title": "refactor-261218-path-tiers.md)"
+              },
+              {
+                "name": "2026-12-18-s26-path-tiers.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2026-12-18-s26-path-tiers.md",
+                "title": "Implementation Report — s26-path-tiers"
+              }
+            ],
+            "reason": "`.claude` S5.2b: `path-tiers.json` declares `src/` hot; cold lines there carry `// [cold-path]`. New group P9: no existing phase covers harness declarations",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.2.1",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P10",
+        "type": "phase",
+        "name": "Phase 10: Linux Benchmark Reference",
+        "start": "2026-12-25",
+        "end": "2026-12-27",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "bdn",
+          "perf"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S27",
+            "type": "spec",
+            "name": "Linux Cloud Benchmark Reference",
+            "start": "2026-12-25",
+            "end": "2026-12-27",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bdn",
+              "perf"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-12-25-s27-linux-cloud-bench.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-12-25-s27-linux-cloud-bench.md",
+                "title": "S27 Linux Cloud Benchmark Reference: Implementation Plan"
+              },
+              {
+                "name": "chore-261225-s27-linux-cloud-bench.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.2.1/chore-261225-s27-linux-cloud-bench.md",
+                "title": "chore/261225-s27-linux-cloud-bench — 2026-12-26"
+              },
+              {
+                "name": "2026-12-26-s27-linux-cloud-bench.md",
+                "type": "report",
+                "path": "/docs/reports/2026-12-26-s27-linux-cloud-bench.md",
+                "title": "Linux cloud benchmark reference (S27)"
+              }
+            ],
+            "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair on a Linux cloud VM, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.2.1",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P11",
+        "type": "phase",
+        "name": "Phase 11: Named-Pipe Fan-out",
+        "start": "2026-12-28",
+        "end": "2026-12-30",
+        "status": "wip",
+        "statusLabel": "In Progress",
+        "tags": [
+          "core"
+        ],
+        "progress": 60,
+        "docs": [],
+        "children": [
+          {
+            "id": "S28",
+            "type": "spec",
+            "name": "Relay.Pipes broadcast sink and reconnecting reader",
+            "start": "2026-12-28",
+            "end": "2026-12-30",
+            "status": "wip",
+            "statusLabel": "In Progress",
+            "tags": [
+              "core"
+            ],
+            "progress": 60,
+            "docs": [
+              {
+                "name": "2026-12-28-s28-relay-pipes-design.md",
+                "type": "spec",
+                "path": "/docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md",
+                "title": "S28 Relay.Pipes: Design"
+              }
+            ],
+            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Pending on the owner's machine: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.2.1",
+            "verBadge": null
+          }
+        ]
       }
     ]
   },
@@ -1445,20 +1442,7 @@
               "release"
             ],
             "progress": 100,
-            "docs": [
-              {
-                "name": "chore-260924-roadmap-project-mode.md",
-                "type": "report",
-                "path": "/changelog.d/chore-260924-roadmap-project-mode.md",
-                "title": "Docs"
-              },
-              {
-                "name": "docs-260921-5-doc-sync.md",
-                "type": "report",
-                "path": "/changelog.d/docs-260921-5-doc-sync.md",
-                "title": "Docs"
-              }
-            ],
+            "docs": [],
             "reason": "Release workflow, GitHub Packages + NuGet publishing, symbols",
             "is_branch": false,
             "start_synthetic": true,
