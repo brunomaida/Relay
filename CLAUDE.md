@@ -234,5 +234,5 @@ Model routing: global `fact-workflow-and-planning`.
 # Release Process
 1. Merge `develop` → `master` via PR (no direct push to master)
 2. Tag: `vX.Y.Z` on master
-3. Tag push only packs in CI; the owner publishes the packages to GitHub Packages by hand (Libs ADR D3)
+3. Tag push only packs in CI; the owner publishes to GitHub Packages by hand
 4. Invoke `/release-1-checklist` before merging
