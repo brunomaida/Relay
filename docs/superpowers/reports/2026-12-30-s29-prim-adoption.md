@@ -1,11 +1,11 @@
 # Implementation Report — s29-prim-adoption
 
 - **Branch:** `refactor/261229-s29-prim-adoption`
-- **Range:** `origin/devel..HEAD`
-- **Período:** 2026-12-29 09:58 → 2026-12-30 18:01
+- **Range:** `effb4165db0a..HEAD`
+- **Período:** 2026-12-29 09:58 → 2026-12-30 20:35
 - **Status:** `final`
 - **Spec:** [docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md](../specs/2026-12-29-s29-prim-adoption-design.md)
-- **Gerado em:** 2026-12-30 18:01
+- **Gerado em:** 2026-12-30 20:35
 
 ## Resumo
 
@@ -32,8 +32,8 @@ title: "S29 Relay adopts Prim: Design" type: spec solution: Relay status: approv
 - `benchmarks/Relay.Benchmarks/packages.lock.json` (+269/-0, config)
 - `changelog.d/refactor-261229-s29-prim-adoption.md` (+15/-0, doc)
 - `docs/superpowers/plans/2026-12-29-s29-prim-adoption.md` (+227/-0, doc)
-- `docs/superpowers/reports/2026-12-29-s29-prim-adoption.html` (+845/-0, doc)
-- `docs/superpowers/reports/2026-12-29-s29-prim-adoption.md` (+357/-0, doc)
+- `docs/superpowers/reports/2026-12-30-s29-prim-adoption.html` (+845/-0, doc)
+- `docs/superpowers/reports/2026-12-30-s29-prim-adoption.md` (+395/-0, doc)
 - `docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md` (+146/-0, test)
 - `src/Relay.Sinks.Http/packages.lock.json` (+39/-0, config)
 - `src/Relay.Sinks.Observability/packages.lock.json` (+45/-0, config)
@@ -102,7 +102,7 @@ title: "S29 Relay adopts Prim: Design" type: spec solution: Relay status: approv
 ### Changelog fragment
 
 **refactor/261229-s29-prim-adoption — 2026-12-29:**
-- Relay now depends on `Prim`, pinned as `[0.2.1]`: the typed rings, clock, thread affinity and aligned native buffer come from it, and the internal copies are gone ([ADR-11, ADR-12](../docs/architecture-decisions.md)). No public API change. `Relay.Sinks.Http` and `Relay.Sinks.Observability` now list Prim too. Consumers that also reference Prim must pin the same version.
+- Relay now depends on `Prim`, pinned as `[0.2.2]`: the typed rings, clock, thread affinity and aligned native buffer come from it, and the internal copies are gone ([ADR-11, ADR-12](../docs/architecture-decisions.md)). No public API change. `Relay.Sinks.Http` and `Relay.Sinks.Observability` now list Prim too. Consumers that also reference Prim must pin the same version.
 - **Upgrade `Relay`, `Relay.Sinks.Http` and `Relay.Sinks.Observability` together.** The 1.2.x satellites call an internal clock that is gone: on the new `Relay`, their consumer thread stops with `TypeLoadException` at the first flush. NuGet does not report the mismatch.
 - A typed queue sink used after `Dispose` now throws `NullReferenceException`; before, it read or wrote freed native memory. A full ring still refuses the item, and a sink whose consumer outlived `Stop` keeps its ring and can still accept items that nobody drains.
 - `NuGet.config` resolves the framework packages from GitHub Packages: restore needs `GITHUB_PACKAGES_TOKEN` with `read:packages`. Hosted CI also runs on Windows. It no longer gates or publishes: `release.yml` only packs.
@@ -173,8 +173,8 @@ title: "S29 Relay adopts Prim: Design" type: spec solution: Relay status: approv
 - [`docs/roadmap.data.json`](../../roadmap.data.json) — M (+94/-2)
 - [`docs/roadmap.md`](../../roadmap.md) — M (+1/-0)
 - [`docs/superpowers/plans/2026-12-29-s29-prim-adoption.md`](../plans/2026-12-29-s29-prim-adoption.md) — A (+227/-0)
-- [`docs/superpowers/reports/2026-12-29-s29-prim-adoption.html`](2026-12-29-s29-prim-adoption.html) — A (+845/-0)
-- [`docs/superpowers/reports/2026-12-29-s29-prim-adoption.md`](2026-12-29-s29-prim-adoption.md) — A (+357/-0)
+- [`docs/superpowers/reports/2026-12-30-s29-prim-adoption.html`](2026-12-30-s29-prim-adoption.html) — A (+845/-0)
+- [`docs/superpowers/reports/2026-12-30-s29-prim-adoption.md`](2026-12-30-s29-prim-adoption.md) — A (+395/-0)
 
 ### config (8)
 
@@ -289,106 +289,138 @@ index aed4755..24c5785 100644
 
 ## Commits ↔ changelog
 
-- **refactor/261229-s29-prim-adoption — 2026-12-29:** Relay now depends on `Prim`, pinned as `[0.2.1]`: the typed rings, clock, thread affinity and aligned native buffer come from it, and the internal copies are gone ([ADR-11, ADR-12](../docs/architecture-decisions.md)). No public API change. `Relay.Sinks.Http` and `Relay.Sinks.Observability` now list Prim too. Consumers that also reference Prim must pin the same version.
-  - [`c314929`](https://github.com/brunomaida/relay/commit/c31492979496f71289dedfc9c8addaa0515c4124) docs(S29): reserve the roadmap leaf for the Prim adoption
-  - [`ad93896`](https://github.com/brunomaida/relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e) docs(S29): propose the Prim adoption design
-  - [`a4ceece`](https://github.com/brunomaida/relay/commit/a4ceece9d37c0461bd23aff0e0006c369abbeb62) docs(S29): approve the design and add the implementation plan
-  - [`7dad1e2`](https://github.com/brunomaida/relay/commit/7dad1e227df628baf7a7778c3505bb8f6ff11fa8) chore: regenerate docs index and roadmap data
-  - [`ab0e51d`](https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af) refactor(S29): take the clock and affinity from Prim (S29 Task 1)
-  - [`06b377c`](https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4) refactor(S29): take the typed rings from Prim (S29 Task 2)
-  - [`0c998df`](https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73) refactor(S29): take the aligned native buffer from Prim (S29 Task 3)
-  - [`5b05671`](https://github.com/brunomaida/relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3) docs(S29): record the Prim dependency (S29 Task 5)
-  - [`93da0c8`](https://github.com/brunomaida/relay/commit/93da0c8f3d79457dcd5a57699f8845ce34f6133c) chore: regenerate docs index and roadmap data
-  - [`80e9c69`](https://github.com/brunomaida/relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92) docs(S29): fit ADR-7 to its budget and amend it in place
-  - [`c63310a`](https://github.com/brunomaida/relay/commit/c63310a0ff93bfdea422af9c75df79b8365dfe77) chore: regenerate docs index and roadmap data
-  - [`d93004a`](https://github.com/brunomaida/relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9) docs(S28): restore the roadmap row changed by mistake
-  - [`f9a33f7`](https://github.com/brunomaida/relay/commit/f9a33f7f1a1560c7f5daf5625061f63c0827c806) docs(S29): implementation report
-  - [`bc55cfc`](https://github.com/brunomaida/relay/commit/bc55cfcc827fc43de39d5b81b24a89fea3d047b9) chore: regenerate docs index and roadmap data
-  - [`e7ce3d1`](https://github.com/brunomaida/relay/commit/e7ce3d1d1c677a6f1ef1508d80c700c17e9da489) ci(S29): restore Prim from GitHub Packages on hosted runners
-  - [`2ad5062`](https://github.com/brunomaida/relay/commit/2ad5062cc2e76742d718f75d328211811145cc51) build(S29): lock packages to the published Prim 0.2.1
-  - [`79a6e0c`](https://github.com/brunomaida/relay/commit/79a6e0c218d49877042b96e95ff1849258c9a995) docs(S29): record the Prim publish and the lock files
-  - [`2b9b01a`](https://github.com/brunomaida/relay/commit/2b9b01a44e590eeb24d780fa32f50e0b450d9542) chore: regenerate docs index and roadmap data
-  - [`885c7f7`](https://github.com/brunomaida/relay/commit/885c7f70183001f4e40f6d74e35fe07bf000603b) docs(S29): record the hosted Windows gate and drop the branch trigger
-  - [`70470e4`](https://github.com/brunomaida/relay/commit/70470e49de6f2236064b94ffb3b36601678d8abb) chore: regenerate docs index and roadmap data
-  - [`9a65933`](https://github.com/brunomaida/relay/commit/9a6593350212aa97a72facb60567bafc224339a4) merge: develop 1.2.1 into refactor/261229-s29-prim-adoption; NuGet.config moves to GitHub Packages
-  - [`348dac7`](https://github.com/brunomaida/relay/commit/348dac73f2b775b118747f8a4c61e2f4d6269273) chore: regenerate docs index and roadmap data
-  - [`e304ade`](https://github.com/brunomaida/relay/commit/e304ade9252388959912676839f7162e3513dd6a) docs(S29): align docs with 1.2.1 and the GitHub Packages feed; drop the temporary CI trigger
+- **refactor/261229-s29-prim-adoption — 2026-12-29:** Relay now depends on `Prim`, pinned as `[0.2.2]`: the typed rings, clock, thread affinity and aligned native buffer come from it, and the internal copies are gone ([ADR-11, ADR-12](../docs/architecture-decisions.md)). No public API change. `Relay.Sinks.Http` and `Relay.Sinks.Observability` now list Prim too. Consumers that also reference Prim must pin the same version.
+  - [`c314929`](https://github.com/brunomaida/Relay/commit/c31492979496f71289dedfc9c8addaa0515c4124) docs(S29): reserve the roadmap leaf for the Prim adoption
+  - [`ad93896`](https://github.com/brunomaida/Relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e) docs(S29): propose the Prim adoption design
+  - [`a4ceece`](https://github.com/brunomaida/Relay/commit/a4ceece9d37c0461bd23aff0e0006c369abbeb62) docs(S29): approve the design and add the implementation plan
+  - [`7dad1e2`](https://github.com/brunomaida/Relay/commit/7dad1e227df628baf7a7778c3505bb8f6ff11fa8) chore: regenerate docs index and roadmap data
+  - [`ab0e51d`](https://github.com/brunomaida/Relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af) refactor(S29): take the clock and affinity from Prim (S29 Task 1)
+  - [`06b377c`](https://github.com/brunomaida/Relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4) refactor(S29): take the typed rings from Prim (S29 Task 2)
+  - [`0c998df`](https://github.com/brunomaida/Relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73) refactor(S29): take the aligned native buffer from Prim (S29 Task 3)
+  - [`5b05671`](https://github.com/brunomaida/Relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3) docs(S29): record the Prim dependency (S29 Task 5)
+  - [`93da0c8`](https://github.com/brunomaida/Relay/commit/93da0c8f3d79457dcd5a57699f8845ce34f6133c) chore: regenerate docs index and roadmap data
+  - [`80e9c69`](https://github.com/brunomaida/Relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92) docs(S29): fit ADR-7 to its budget and amend it in place
+  - [`c63310a`](https://github.com/brunomaida/Relay/commit/c63310a0ff93bfdea422af9c75df79b8365dfe77) chore: regenerate docs index and roadmap data
+  - [`d93004a`](https://github.com/brunomaida/Relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9) docs(S28): restore the roadmap row changed by mistake
+  - [`f9a33f7`](https://github.com/brunomaida/Relay/commit/f9a33f7f1a1560c7f5daf5625061f63c0827c806) docs(S29): implementation report
+  - [`bc55cfc`](https://github.com/brunomaida/Relay/commit/bc55cfcc827fc43de39d5b81b24a89fea3d047b9) chore: regenerate docs index and roadmap data
+  - [`e7ce3d1`](https://github.com/brunomaida/Relay/commit/e7ce3d1d1c677a6f1ef1508d80c700c17e9da489) ci(S29): restore Prim from GitHub Packages on hosted runners
+  - [`2ad5062`](https://github.com/brunomaida/Relay/commit/2ad5062cc2e76742d718f75d328211811145cc51) build(S29): lock packages to the published Prim 0.2.1
+  - [`79a6e0c`](https://github.com/brunomaida/Relay/commit/79a6e0c218d49877042b96e95ff1849258c9a995) docs(S29): record the Prim publish and the lock files
+  - [`2b9b01a`](https://github.com/brunomaida/Relay/commit/2b9b01a44e590eeb24d780fa32f50e0b450d9542) chore: regenerate docs index and roadmap data
+  - [`885c7f7`](https://github.com/brunomaida/Relay/commit/885c7f70183001f4e40f6d74e35fe07bf000603b) docs(S29): record the hosted Windows gate and drop the branch trigger
+  - [`70470e4`](https://github.com/brunomaida/Relay/commit/70470e49de6f2236064b94ffb3b36601678d8abb) chore: regenerate docs index and roadmap data
+  - [`9a65933`](https://github.com/brunomaida/Relay/commit/9a6593350212aa97a72facb60567bafc224339a4) merge: develop 1.2.1 into refactor/261229-s29-prim-adoption; NuGet.config moves to GitHub Packages
+  - [`348dac7`](https://github.com/brunomaida/Relay/commit/348dac73f2b775b118747f8a4c61e2f4d6269273) chore: regenerate docs index and roadmap data
+  - [`e304ade`](https://github.com/brunomaida/Relay/commit/e304ade9252388959912676839f7162e3513dd6a) docs(S29): align docs with 1.2.1 and the GitHub Packages feed; drop the temporary CI trigger
+  - [`47e0fc4`](https://github.com/brunomaida/Relay/commit/47e0fc4a679d242035d6ee8f158116c1f9f3db72) docs(S29): regenerate the implementation report after the merge
+  - [`b6d880e`](https://github.com/brunomaida/Relay/commit/b6d880ebb649419f91246a9973f207b2f3960be1) chore: regenerate docs index and roadmap data
+  - [`72e86f0`](https://github.com/brunomaida/Relay/commit/72e86f04a08996b2d197b83ef3492630db66e6c7) docs(S29): shorten the release step
+  - [`89a4467`](https://github.com/brunomaida/Relay/commit/89a44679bb668ba13d045ec21d51d863100d1310) docs(S29): record that Prim becomes public
+  - [`d3e67cb`](https://github.com/brunomaida/Relay/commit/d3e67cb7feb68eeccdb1d1fa77b65b712c366618) chore: regenerate docs index and roadmap data
+  - [`a431310`](https://github.com/brunomaida/Relay/commit/a4313103baa3ca899df5ed14ed9072daa8c7e483) docs(S29): Prim is public
+  - [`ce96fa0`](https://github.com/brunomaida/Relay/commit/ce96fa0ee33f0c96d2b73ed02af42aff5fb503d1) chore: regenerate docs index and roadmap data
+  - [`9fbff36`](https://github.com/brunomaida/Relay/commit/9fbff36d17a3e6a74c0b2c1efa3569fcd91be33d) build(S29): pin Prim 0.2.2 and lock to the published package
+  - [`4ee4132`](https://github.com/brunomaida/Relay/commit/4ee41327f2b4a03b97e9f43575db01e6d8dc3abc) docs(S29): record the batch A/B on Prim 0.2.2
 - **refactor/261229-s29-prim-adoption — 2026-12-29:** **Upgrade `Relay`, `Relay.Sinks.Http` and `Relay.Sinks.Observability` together.** The 1.2.x satellites call an internal clock that is gone: on the new `Relay`, their consumer thread stops with `TypeLoadException` at the first flush. NuGet does not report the mismatch.
-  - [`ab0e51d`](https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af) refactor(S29): take the clock and affinity from Prim (S29 Task 1)
-  - [`f9a33f7`](https://github.com/brunomaida/relay/commit/f9a33f7f1a1560c7f5daf5625061f63c0827c806) docs(S29): implementation report
-  - [`9a65933`](https://github.com/brunomaida/relay/commit/9a6593350212aa97a72facb60567bafc224339a4) merge: develop 1.2.1 into refactor/261229-s29-prim-adoption; NuGet.config moves to GitHub Packages
+  - [`ab0e51d`](https://github.com/brunomaida/Relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af) refactor(S29): take the clock and affinity from Prim (S29 Task 1)
+  - [`f9a33f7`](https://github.com/brunomaida/Relay/commit/f9a33f7f1a1560c7f5daf5625061f63c0827c806) docs(S29): implementation report
+  - [`9a65933`](https://github.com/brunomaida/Relay/commit/9a6593350212aa97a72facb60567bafc224339a4) merge: develop 1.2.1 into refactor/261229-s29-prim-adoption; NuGet.config moves to GitHub Packages
+  - [`47e0fc4`](https://github.com/brunomaida/Relay/commit/47e0fc4a679d242035d6ee8f158116c1f9f3db72) docs(S29): regenerate the implementation report after the merge
+  - [`89a4467`](https://github.com/brunomaida/Relay/commit/89a44679bb668ba13d045ec21d51d863100d1310) docs(S29): record that Prim becomes public
 - **refactor/261229-s29-prim-adoption — 2026-12-29:** A typed queue sink used after `Dispose` now throws `NullReferenceException`; before, it read or wrote freed native memory. A full ring still refuses the item, and a sink whose consumer outlived `Stop` keeps its ring and can still accept items that nobody drains.
-  - [`06b377c`](https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4) refactor(S29): take the typed rings from Prim (S29 Task 2)
-  - [`0c998df`](https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73) refactor(S29): take the aligned native buffer from Prim (S29 Task 3)
-  - [`80e9c69`](https://github.com/brunomaida/relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92) docs(S29): fit ADR-7 to its budget and amend it in place
+  - [`06b377c`](https://github.com/brunomaida/Relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4) refactor(S29): take the typed rings from Prim (S29 Task 2)
+  - [`0c998df`](https://github.com/brunomaida/Relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73) refactor(S29): take the aligned native buffer from Prim (S29 Task 3)
+  - [`80e9c69`](https://github.com/brunomaida/Relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92) docs(S29): fit ADR-7 to its budget and amend it in place
+  - [`47e0fc4`](https://github.com/brunomaida/Relay/commit/47e0fc4a679d242035d6ee8f158116c1f9f3db72) docs(S29): regenerate the implementation report after the merge
+  - [`89a4467`](https://github.com/brunomaida/Relay/commit/89a44679bb668ba13d045ec21d51d863100d1310) docs(S29): record that Prim becomes public
 - **refactor/261229-s29-prim-adoption — 2026-12-29:** `NuGet.config` resolves the framework packages from GitHub Packages: restore needs `GITHUB_PACKAGES_TOKEN` with `read:packages`. Hosted CI also runs on Windows. It no longer gates or publishes: `release.yml` only packs.
-  - [`ab0e51d`](https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af) refactor(S29): take the clock and affinity from Prim (S29 Task 1)
-  - [`06b377c`](https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4) refactor(S29): take the typed rings from Prim (S29 Task 2)
-  - [`0c998df`](https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73) refactor(S29): take the aligned native buffer from Prim (S29 Task 3)
-  - [`d93004a`](https://github.com/brunomaida/relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9) docs(S28): restore the roadmap row changed by mistake
-  - [`e7ce3d1`](https://github.com/brunomaida/relay/commit/e7ce3d1d1c677a6f1ef1508d80c700c17e9da489) ci(S29): restore Prim from GitHub Packages on hosted runners
-  - [`2ad5062`](https://github.com/brunomaida/relay/commit/2ad5062cc2e76742d718f75d328211811145cc51) build(S29): lock packages to the published Prim 0.2.1
-  - [`885c7f7`](https://github.com/brunomaida/relay/commit/885c7f70183001f4e40f6d74e35fe07bf000603b) docs(S29): record the hosted Windows gate and drop the branch trigger
-  - [`9a65933`](https://github.com/brunomaida/relay/commit/9a6593350212aa97a72facb60567bafc224339a4) merge: develop 1.2.1 into refactor/261229-s29-prim-adoption; NuGet.config moves to GitHub Packages
-  - [`e304ade`](https://github.com/brunomaida/relay/commit/e304ade9252388959912676839f7162e3513dd6a) docs(S29): align docs with 1.2.1 and the GitHub Packages feed; drop the temporary CI trigger
+  - [`ab0e51d`](https://github.com/brunomaida/Relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af) refactor(S29): take the clock and affinity from Prim (S29 Task 1)
+  - [`06b377c`](https://github.com/brunomaida/Relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4) refactor(S29): take the typed rings from Prim (S29 Task 2)
+  - [`0c998df`](https://github.com/brunomaida/Relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73) refactor(S29): take the aligned native buffer from Prim (S29 Task 3)
+  - [`d93004a`](https://github.com/brunomaida/Relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9) docs(S28): restore the roadmap row changed by mistake
+  - [`e7ce3d1`](https://github.com/brunomaida/Relay/commit/e7ce3d1d1c677a6f1ef1508d80c700c17e9da489) ci(S29): restore Prim from GitHub Packages on hosted runners
+  - [`2ad5062`](https://github.com/brunomaida/Relay/commit/2ad5062cc2e76742d718f75d328211811145cc51) build(S29): lock packages to the published Prim 0.2.1
+  - [`885c7f7`](https://github.com/brunomaida/Relay/commit/885c7f70183001f4e40f6d74e35fe07bf000603b) docs(S29): record the hosted Windows gate and drop the branch trigger
+  - [`9a65933`](https://github.com/brunomaida/Relay/commit/9a6593350212aa97a72facb60567bafc224339a4) merge: develop 1.2.1 into refactor/261229-s29-prim-adoption; NuGet.config moves to GitHub Packages
+  - [`e304ade`](https://github.com/brunomaida/Relay/commit/e304ade9252388959912676839f7162e3513dd6a) docs(S29): align docs with 1.2.1 and the GitHub Packages feed; drop the temporary CI trigger
+  - [`72e86f0`](https://github.com/brunomaida/Relay/commit/72e86f04a08996b2d197b83ef3492630db66e6c7) docs(S29): shorten the release step
 - **refactor/261229-s29-prim-adoption — 2026-12-29:** `BatchConsumeBenchmarks`: publish plus drain of 1, 4 and 32 items.
-  - [`79a6e0c`](https://github.com/brunomaida/relay/commit/79a6e0c218d49877042b96e95ff1849258c9a995) docs(S29): record the Prim publish and the lock files
+  - [`79a6e0c`](https://github.com/brunomaida/Relay/commit/79a6e0c218d49877042b96e95ff1849258c9a995) docs(S29): record the Prim publish and the lock files
 - **refactor/261229-s29-prim-adoption — 2026-12-29:** [Design](../docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md) and [plan](../docs/superpowers/plans/2026-12-29-s29-prim-adoption.md) for S29.
-  - [`c314929`](https://github.com/brunomaida/relay/commit/c31492979496f71289dedfc9c8addaa0515c4124) docs(S29): reserve the roadmap leaf for the Prim adoption
-  - [`ad93896`](https://github.com/brunomaida/relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e) docs(S29): propose the Prim adoption design
-  - [`a4ceece`](https://github.com/brunomaida/relay/commit/a4ceece9d37c0461bd23aff0e0006c369abbeb62) docs(S29): approve the design and add the implementation plan
-  - [`7dad1e2`](https://github.com/brunomaida/relay/commit/7dad1e227df628baf7a7778c3505bb8f6ff11fa8) chore: regenerate docs index and roadmap data
-  - [`ab0e51d`](https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af) refactor(S29): take the clock and affinity from Prim (S29 Task 1)
-  - [`06b377c`](https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4) refactor(S29): take the typed rings from Prim (S29 Task 2)
-  - [`0c998df`](https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73) refactor(S29): take the aligned native buffer from Prim (S29 Task 3)
-  - [`1dfa699`](https://github.com/brunomaida/relay/commit/1dfa69921187ed3e0036b5b132caf1a5f620e323) test(S29): benchmark small batch consumes (S29 Task 4)
-  - [`5b05671`](https://github.com/brunomaida/relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3) docs(S29): record the Prim dependency (S29 Task 5)
-  - [`93da0c8`](https://github.com/brunomaida/relay/commit/93da0c8f3d79457dcd5a57699f8845ce34f6133c) chore: regenerate docs index and roadmap data
-  - [`80e9c69`](https://github.com/brunomaida/relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92) docs(S29): fit ADR-7 to its budget and amend it in place
-  - [`28efcbf`](https://github.com/brunomaida/relay/commit/28efcbfd92df236ac2bd8e1b8b30d0d99c1149aa) fix(S29): address the whole-branch review
-  - [`c63310a`](https://github.com/brunomaida/relay/commit/c63310a0ff93bfdea422af9c75df79b8365dfe77) chore: regenerate docs index and roadmap data
-  - [`d93004a`](https://github.com/brunomaida/relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9) docs(S28): restore the roadmap row changed by mistake
-  - [`f9a33f7`](https://github.com/brunomaida/relay/commit/f9a33f7f1a1560c7f5daf5625061f63c0827c806) docs(S29): implementation report
-  - [`bc55cfc`](https://github.com/brunomaida/relay/commit/bc55cfcc827fc43de39d5b81b24a89fea3d047b9) chore: regenerate docs index and roadmap data
-  - [`e7ce3d1`](https://github.com/brunomaida/relay/commit/e7ce3d1d1c677a6f1ef1508d80c700c17e9da489) ci(S29): restore Prim from GitHub Packages on hosted runners
-  - [`2ad5062`](https://github.com/brunomaida/relay/commit/2ad5062cc2e76742d718f75d328211811145cc51) build(S29): lock packages to the published Prim 0.2.1
-  - [`79a6e0c`](https://github.com/brunomaida/relay/commit/79a6e0c218d49877042b96e95ff1849258c9a995) docs(S29): record the Prim publish and the lock files
-  - [`2b9b01a`](https://github.com/brunomaida/relay/commit/2b9b01a44e590eeb24d780fa32f50e0b450d9542) chore: regenerate docs index and roadmap data
-  - [`885c7f7`](https://github.com/brunomaida/relay/commit/885c7f70183001f4e40f6d74e35fe07bf000603b) docs(S29): record the hosted Windows gate and drop the branch trigger
-  - [`70470e4`](https://github.com/brunomaida/relay/commit/70470e49de6f2236064b94ffb3b36601678d8abb) chore: regenerate docs index and roadmap data
-  - [`9a65933`](https://github.com/brunomaida/relay/commit/9a6593350212aa97a72facb60567bafc224339a4) merge: develop 1.2.1 into refactor/261229-s29-prim-adoption; NuGet.config moves to GitHub Packages
-  - [`348dac7`](https://github.com/brunomaida/relay/commit/348dac73f2b775b118747f8a4c61e2f4d6269273) chore: regenerate docs index and roadmap data
-  - [`4eb5c49`](https://github.com/brunomaida/relay/commit/4eb5c49e42509813a0e9b90caf5680898aa9f5e6) ci: run on the S29 branch (temporary)
-  - [`e304ade`](https://github.com/brunomaida/relay/commit/e304ade9252388959912676839f7162e3513dd6a) docs(S29): align docs with 1.2.1 and the GitHub Packages feed; drop the temporary CI trigger
+  - [`c314929`](https://github.com/brunomaida/Relay/commit/c31492979496f71289dedfc9c8addaa0515c4124) docs(S29): reserve the roadmap leaf for the Prim adoption
+  - [`ad93896`](https://github.com/brunomaida/Relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e) docs(S29): propose the Prim adoption design
+  - [`a4ceece`](https://github.com/brunomaida/Relay/commit/a4ceece9d37c0461bd23aff0e0006c369abbeb62) docs(S29): approve the design and add the implementation plan
+  - [`7dad1e2`](https://github.com/brunomaida/Relay/commit/7dad1e227df628baf7a7778c3505bb8f6ff11fa8) chore: regenerate docs index and roadmap data
+  - [`ab0e51d`](https://github.com/brunomaida/Relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af) refactor(S29): take the clock and affinity from Prim (S29 Task 1)
+  - [`06b377c`](https://github.com/brunomaida/Relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4) refactor(S29): take the typed rings from Prim (S29 Task 2)
+  - [`0c998df`](https://github.com/brunomaida/Relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73) refactor(S29): take the aligned native buffer from Prim (S29 Task 3)
+  - [`1dfa699`](https://github.com/brunomaida/Relay/commit/1dfa69921187ed3e0036b5b132caf1a5f620e323) test(S29): benchmark small batch consumes (S29 Task 4)
+  - [`5b05671`](https://github.com/brunomaida/Relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3) docs(S29): record the Prim dependency (S29 Task 5)
+  - [`93da0c8`](https://github.com/brunomaida/Relay/commit/93da0c8f3d79457dcd5a57699f8845ce34f6133c) chore: regenerate docs index and roadmap data
+  - [`80e9c69`](https://github.com/brunomaida/Relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92) docs(S29): fit ADR-7 to its budget and amend it in place
+  - [`28efcbf`](https://github.com/brunomaida/Relay/commit/28efcbfd92df236ac2bd8e1b8b30d0d99c1149aa) fix(S29): address the whole-branch review
+  - [`c63310a`](https://github.com/brunomaida/Relay/commit/c63310a0ff93bfdea422af9c75df79b8365dfe77) chore: regenerate docs index and roadmap data
+  - [`d93004a`](https://github.com/brunomaida/Relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9) docs(S28): restore the roadmap row changed by mistake
+  - [`f9a33f7`](https://github.com/brunomaida/Relay/commit/f9a33f7f1a1560c7f5daf5625061f63c0827c806) docs(S29): implementation report
+  - [`bc55cfc`](https://github.com/brunomaida/Relay/commit/bc55cfcc827fc43de39d5b81b24a89fea3d047b9) chore: regenerate docs index and roadmap data
+  - [`e7ce3d1`](https://github.com/brunomaida/Relay/commit/e7ce3d1d1c677a6f1ef1508d80c700c17e9da489) ci(S29): restore Prim from GitHub Packages on hosted runners
+  - [`2ad5062`](https://github.com/brunomaida/Relay/commit/2ad5062cc2e76742d718f75d328211811145cc51) build(S29): lock packages to the published Prim 0.2.1
+  - [`79a6e0c`](https://github.com/brunomaida/Relay/commit/79a6e0c218d49877042b96e95ff1849258c9a995) docs(S29): record the Prim publish and the lock files
+  - [`2b9b01a`](https://github.com/brunomaida/Relay/commit/2b9b01a44e590eeb24d780fa32f50e0b450d9542) chore: regenerate docs index and roadmap data
+  - [`885c7f7`](https://github.com/brunomaida/Relay/commit/885c7f70183001f4e40f6d74e35fe07bf000603b) docs(S29): record the hosted Windows gate and drop the branch trigger
+  - [`70470e4`](https://github.com/brunomaida/Relay/commit/70470e49de6f2236064b94ffb3b36601678d8abb) chore: regenerate docs index and roadmap data
+  - [`9a65933`](https://github.com/brunomaida/Relay/commit/9a6593350212aa97a72facb60567bafc224339a4) merge: develop 1.2.1 into refactor/261229-s29-prim-adoption; NuGet.config moves to GitHub Packages
+  - [`348dac7`](https://github.com/brunomaida/Relay/commit/348dac73f2b775b118747f8a4c61e2f4d6269273) chore: regenerate docs index and roadmap data
+  - [`4eb5c49`](https://github.com/brunomaida/Relay/commit/4eb5c49e42509813a0e9b90caf5680898aa9f5e6) ci: run on the S29 branch (temporary)
+  - [`e304ade`](https://github.com/brunomaida/Relay/commit/e304ade9252388959912676839f7162e3513dd6a) docs(S29): align docs with 1.2.1 and the GitHub Packages feed; drop the temporary CI trigger
+  - [`47e0fc4`](https://github.com/brunomaida/Relay/commit/47e0fc4a679d242035d6ee8f158116c1f9f3db72) docs(S29): regenerate the implementation report after the merge
+  - [`b6d880e`](https://github.com/brunomaida/Relay/commit/b6d880ebb649419f91246a9973f207b2f3960be1) chore: regenerate docs index and roadmap data
+  - [`72e86f0`](https://github.com/brunomaida/Relay/commit/72e86f04a08996b2d197b83ef3492630db66e6c7) docs(S29): shorten the release step
+  - [`89a4467`](https://github.com/brunomaida/Relay/commit/89a44679bb668ba13d045ec21d51d863100d1310) docs(S29): record that Prim becomes public
+  - [`d3e67cb`](https://github.com/brunomaida/Relay/commit/d3e67cb7feb68eeccdb1d1fa77b65b712c366618) chore: regenerate docs index and roadmap data
+  - [`a431310`](https://github.com/brunomaida/Relay/commit/a4313103baa3ca899df5ed14ed9072daa8c7e483) docs(S29): Prim is public
+  - [`ce96fa0`](https://github.com/brunomaida/Relay/commit/ce96fa0ee33f0c96d2b73ed02af42aff5fb503d1) chore: regenerate docs index and roadmap data
+  - [`9fbff36`](https://github.com/brunomaida/Relay/commit/9fbff36d17a3e6a74c0b2c1efa3569fcd91be33d) build(S29): pin Prim 0.2.2 and lock to the published package
+  - [`4ee4132`](https://github.com/brunomaida/Relay/commit/4ee41327f2b4a03b97e9f43575db01e6d8dc3abc) docs(S29): record the batch A/B on Prim 0.2.2
 
 ### Todos os commits
 
-- [`c314929`](https://github.com/brunomaida/relay/commit/c31492979496f71289dedfc9c8addaa0515c4124) docs(S29): reserve the roadmap leaf for the Prim adoption
-- [`ad93896`](https://github.com/brunomaida/relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e) docs(S29): propose the Prim adoption design
-- [`a4ceece`](https://github.com/brunomaida/relay/commit/a4ceece9d37c0461bd23aff0e0006c369abbeb62) docs(S29): approve the design and add the implementation plan
-- [`7dad1e2`](https://github.com/brunomaida/relay/commit/7dad1e227df628baf7a7778c3505bb8f6ff11fa8) chore: regenerate docs index and roadmap data
-- [`ab0e51d`](https://github.com/brunomaida/relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af) refactor(S29): take the clock and affinity from Prim (S29 Task 1)
-- [`06b377c`](https://github.com/brunomaida/relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4) refactor(S29): take the typed rings from Prim (S29 Task 2)
-- [`0c998df`](https://github.com/brunomaida/relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73) refactor(S29): take the aligned native buffer from Prim (S29 Task 3)
-- [`1dfa699`](https://github.com/brunomaida/relay/commit/1dfa69921187ed3e0036b5b132caf1a5f620e323) test(S29): benchmark small batch consumes (S29 Task 4)
-- [`5b05671`](https://github.com/brunomaida/relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3) docs(S29): record the Prim dependency (S29 Task 5)
-- [`93da0c8`](https://github.com/brunomaida/relay/commit/93da0c8f3d79457dcd5a57699f8845ce34f6133c) chore: regenerate docs index and roadmap data
-- [`80e9c69`](https://github.com/brunomaida/relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92) docs(S29): fit ADR-7 to its budget and amend it in place
-- [`28efcbf`](https://github.com/brunomaida/relay/commit/28efcbfd92df236ac2bd8e1b8b30d0d99c1149aa) fix(S29): address the whole-branch review
-- [`c63310a`](https://github.com/brunomaida/relay/commit/c63310a0ff93bfdea422af9c75df79b8365dfe77) chore: regenerate docs index and roadmap data
-- [`d93004a`](https://github.com/brunomaida/relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9) docs(S28): restore the roadmap row changed by mistake
-- [`f9a33f7`](https://github.com/brunomaida/relay/commit/f9a33f7f1a1560c7f5daf5625061f63c0827c806) docs(S29): implementation report
-- [`bc55cfc`](https://github.com/brunomaida/relay/commit/bc55cfcc827fc43de39d5b81b24a89fea3d047b9) chore: regenerate docs index and roadmap data
-- [`e7ce3d1`](https://github.com/brunomaida/relay/commit/e7ce3d1d1c677a6f1ef1508d80c700c17e9da489) ci(S29): restore Prim from GitHub Packages on hosted runners
-- [`2ad5062`](https://github.com/brunomaida/relay/commit/2ad5062cc2e76742d718f75d328211811145cc51) build(S29): lock packages to the published Prim 0.2.1
-- [`79a6e0c`](https://github.com/brunomaida/relay/commit/79a6e0c218d49877042b96e95ff1849258c9a995) docs(S29): record the Prim publish and the lock files
-- [`2b9b01a`](https://github.com/brunomaida/relay/commit/2b9b01a44e590eeb24d780fa32f50e0b450d9542) chore: regenerate docs index and roadmap data
-- [`885c7f7`](https://github.com/brunomaida/relay/commit/885c7f70183001f4e40f6d74e35fe07bf000603b) docs(S29): record the hosted Windows gate and drop the branch trigger
-- [`70470e4`](https://github.com/brunomaida/relay/commit/70470e49de6f2236064b94ffb3b36601678d8abb) chore: regenerate docs index and roadmap data
-- [`9a65933`](https://github.com/brunomaida/relay/commit/9a6593350212aa97a72facb60567bafc224339a4) merge: develop 1.2.1 into refactor/261229-s29-prim-adoption; NuGet.config moves to GitHub Packages
-- [`348dac7`](https://github.com/brunomaida/relay/commit/348dac73f2b775b118747f8a4c61e2f4d6269273) chore: regenerate docs index and roadmap data
-- [`4eb5c49`](https://github.com/brunomaida/relay/commit/4eb5c49e42509813a0e9b90caf5680898aa9f5e6) ci: run on the S29 branch (temporary)
-- [`e304ade`](https://github.com/brunomaida/relay/commit/e304ade9252388959912676839f7162e3513dd6a) docs(S29): align docs with 1.2.1 and the GitHub Packages feed; drop the temporary CI trigger
+- [`c314929`](https://github.com/brunomaida/Relay/commit/c31492979496f71289dedfc9c8addaa0515c4124) docs(S29): reserve the roadmap leaf for the Prim adoption
+- [`ad93896`](https://github.com/brunomaida/Relay/commit/ad938967e88a5c9fc4a06b58b58e4c57b4f5532e) docs(S29): propose the Prim adoption design
+- [`a4ceece`](https://github.com/brunomaida/Relay/commit/a4ceece9d37c0461bd23aff0e0006c369abbeb62) docs(S29): approve the design and add the implementation plan
+- [`7dad1e2`](https://github.com/brunomaida/Relay/commit/7dad1e227df628baf7a7778c3505bb8f6ff11fa8) chore: regenerate docs index and roadmap data
+- [`ab0e51d`](https://github.com/brunomaida/Relay/commit/ab0e51dfc9b11d546104cea415e89bcc947214af) refactor(S29): take the clock and affinity from Prim (S29 Task 1)
+- [`06b377c`](https://github.com/brunomaida/Relay/commit/06b377c29b23d81373a75f498bb242f8c12e67a4) refactor(S29): take the typed rings from Prim (S29 Task 2)
+- [`0c998df`](https://github.com/brunomaida/Relay/commit/0c998df588b3b2de8bb7c787798198c620c28b73) refactor(S29): take the aligned native buffer from Prim (S29 Task 3)
+- [`1dfa699`](https://github.com/brunomaida/Relay/commit/1dfa69921187ed3e0036b5b132caf1a5f620e323) test(S29): benchmark small batch consumes (S29 Task 4)
+- [`5b05671`](https://github.com/brunomaida/Relay/commit/5b0567100dcbf585d8e3c333aa87196c08b3e7c3) docs(S29): record the Prim dependency (S29 Task 5)
+- [`93da0c8`](https://github.com/brunomaida/Relay/commit/93da0c8f3d79457dcd5a57699f8845ce34f6133c) chore: regenerate docs index and roadmap data
+- [`80e9c69`](https://github.com/brunomaida/Relay/commit/80e9c694ab147b3747d92c64553d3a5a1424ee92) docs(S29): fit ADR-7 to its budget and amend it in place
+- [`28efcbf`](https://github.com/brunomaida/Relay/commit/28efcbfd92df236ac2bd8e1b8b30d0d99c1149aa) fix(S29): address the whole-branch review
+- [`c63310a`](https://github.com/brunomaida/Relay/commit/c63310a0ff93bfdea422af9c75df79b8365dfe77) chore: regenerate docs index and roadmap data
+- [`d93004a`](https://github.com/brunomaida/Relay/commit/d93004ad5176754ffc30e169f7f45566b33f84e9) docs(S28): restore the roadmap row changed by mistake
+- [`f9a33f7`](https://github.com/brunomaida/Relay/commit/f9a33f7f1a1560c7f5daf5625061f63c0827c806) docs(S29): implementation report
+- [`bc55cfc`](https://github.com/brunomaida/Relay/commit/bc55cfcc827fc43de39d5b81b24a89fea3d047b9) chore: regenerate docs index and roadmap data
+- [`e7ce3d1`](https://github.com/brunomaida/Relay/commit/e7ce3d1d1c677a6f1ef1508d80c700c17e9da489) ci(S29): restore Prim from GitHub Packages on hosted runners
+- [`2ad5062`](https://github.com/brunomaida/Relay/commit/2ad5062cc2e76742d718f75d328211811145cc51) build(S29): lock packages to the published Prim 0.2.1
+- [`79a6e0c`](https://github.com/brunomaida/Relay/commit/79a6e0c218d49877042b96e95ff1849258c9a995) docs(S29): record the Prim publish and the lock files
+- [`2b9b01a`](https://github.com/brunomaida/Relay/commit/2b9b01a44e590eeb24d780fa32f50e0b450d9542) chore: regenerate docs index and roadmap data
+- [`885c7f7`](https://github.com/brunomaida/Relay/commit/885c7f70183001f4e40f6d74e35fe07bf000603b) docs(S29): record the hosted Windows gate and drop the branch trigger
+- [`70470e4`](https://github.com/brunomaida/Relay/commit/70470e49de6f2236064b94ffb3b36601678d8abb) chore: regenerate docs index and roadmap data
+- [`9a65933`](https://github.com/brunomaida/Relay/commit/9a6593350212aa97a72facb60567bafc224339a4) merge: develop 1.2.1 into refactor/261229-s29-prim-adoption; NuGet.config moves to GitHub Packages
+- [`348dac7`](https://github.com/brunomaida/Relay/commit/348dac73f2b775b118747f8a4c61e2f4d6269273) chore: regenerate docs index and roadmap data
+- [`4eb5c49`](https://github.com/brunomaida/Relay/commit/4eb5c49e42509813a0e9b90caf5680898aa9f5e6) ci: run on the S29 branch (temporary)
+- [`e304ade`](https://github.com/brunomaida/Relay/commit/e304ade9252388959912676839f7162e3513dd6a) docs(S29): align docs with 1.2.1 and the GitHub Packages feed; drop the temporary CI trigger
+- [`47e0fc4`](https://github.com/brunomaida/Relay/commit/47e0fc4a679d242035d6ee8f158116c1f9f3db72) docs(S29): regenerate the implementation report after the merge
+- [`b6d880e`](https://github.com/brunomaida/Relay/commit/b6d880ebb649419f91246a9973f207b2f3960be1) chore: regenerate docs index and roadmap data
+- [`72e86f0`](https://github.com/brunomaida/Relay/commit/72e86f04a08996b2d197b83ef3492630db66e6c7) docs(S29): shorten the release step
+- [`89a4467`](https://github.com/brunomaida/Relay/commit/89a44679bb668ba13d045ec21d51d863100d1310) docs(S29): record that Prim becomes public
+- [`d3e67cb`](https://github.com/brunomaida/Relay/commit/d3e67cb7feb68eeccdb1d1fa77b65b712c366618) chore: regenerate docs index and roadmap data
+- [`a431310`](https://github.com/brunomaida/Relay/commit/a4313103baa3ca899df5ed14ed9072daa8c7e483) docs(S29): Prim is public
+- [`ce96fa0`](https://github.com/brunomaida/Relay/commit/ce96fa0ee33f0c96d2b73ed02af42aff5fb503d1) chore: regenerate docs index and roadmap data
+- [`9fbff36`](https://github.com/brunomaida/Relay/commit/9fbff36d17a3e6a74c0b2c1efa3569fcd91be33d) build(S29): pin Prim 0.2.2 and lock to the published package
+- [`4ee4132`](https://github.com/brunomaida/Relay/commit/4ee41327f2b4a03b97e9f43575db01e6d8dc3abc) docs(S29): record the batch A/B on Prim 0.2.2
 
 ## Custo (tokens + tempo)
 
