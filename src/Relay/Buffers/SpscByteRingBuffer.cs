@@ -2,6 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Prim.Buffers;
 
 namespace Relay.Buffers;
 
@@ -23,7 +24,7 @@ namespace Relay.Buffers;
 /// </list>
 /// <para>
 /// These invariants eliminate the need for a split-payload scratch buffer on the consumer side
-/// (cf. the typed <see cref="SpscRingBuffer{T}"/>, where wrap handling is implicit in the index
+/// (cf. the typed <see cref="SpscRing{T}"/>, where wrap handling is implicit in the index
 /// arithmetic because records are fixed-size and power-of-two).
 /// </para>
 /// </remarks>

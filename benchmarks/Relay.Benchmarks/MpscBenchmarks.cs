@@ -1,10 +1,10 @@
 ﻿using BenchmarkDotNet.Attributes;
-using Relay.Buffers;
+using Prim.Buffers;
 
 namespace Relay.Benchmarks;
 
 /// <summary>
-/// Measures MpscRingBuffer primitives on a single thread against the SpscRingBuffer baseline.
+/// Measures MpscRing primitives on a single thread against the SpscRing baseline.
 /// No consumer thread — isolates atomic CAS / flag-read cost from thread coordination.
 /// Multi-thread contention correctness is validated by MpscQueueSinkTests stress tests.
 /// </summary>
@@ -12,9 +12,9 @@ namespace Relay.Benchmarks;
 [DisassemblyDiagnoser(maxDepth: 3)]
 public class MpscBenchmarks
 {
-    private MpscRingBuffer<Entry64>  _ring        = null!;
-    private MpscRingBuffer<Entry64>  _ringFull    = null!;
-    private SpscRingBuffer<Entry64>  _spscBaseline = null!;
+    private MpscRing<Entry64>        _ring        = null!;
+    private MpscRing<Entry64>        _ringFull    = null!;
+    private SpscRing<Entry64>        _spscBaseline = null!;
     private Entry64 _item;
 
     // 64 → 4 KB (L1), 1024 → 64 KB (L2), 65536 → 4 MB (L3 spill)
@@ -24,11 +24,11 @@ public class MpscBenchmarks
     [GlobalSetup]
     public void GlobalSetup()
     {
-        _ring          = new MpscRingBuffer<Entry64>(Capacity);
-        _spscBaseline  = new SpscRingBuffer<Entry64>(Capacity);
+        _ring          = new MpscRing<Entry64>(Capacity);
+        _spscBaseline  = new SpscRing<Entry64>(Capacity);
         _item          = new Entry64 { A = 42, B = 99 };
 
-        _ringFull = new MpscRingBuffer<Entry64>(Capacity);
+        _ringFull = new MpscRing<Entry64>(Capacity);
         for (int i = 0; i < Capacity; i++)
             _ringFull.TryPublish(in _item);
     }

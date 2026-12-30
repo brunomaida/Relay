@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 using FluentAssertions;
+using Prim.Time;
 using Relay.Sinks;
 using Xunit;
 
@@ -91,7 +92,7 @@ public sealed class RotatingFileSinkTests : IDisposable
         sink.Enqueue(new byte[100]);
         Thread.Sleep(120);                              // let the consumer drain into file 1
 
-        sink.SetDayBoundaryForTest(Relay.Internal.HfClock.NowTicks - 1); // simulate "yesterday ended"
+        sink.SetDayBoundaryForTest(HfClock.NowTicks - 1); // simulate "yesterday ended"
 
         for (int i = 0; i < 256; i++) sink.Enqueue(new byte[100]);
         sink.Stop(drainTimeoutMs: 2_000);

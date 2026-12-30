@@ -38,7 +38,7 @@ internal static unsafe class NativeSizeProbe
         }
 
         const nuint oneMiB = 1024 * 1024;
-        void* probe = NativeBuffer.AllocZeroed(oneMiB);
+        void* probe = LazyNativeBuffer.AllocZeroed(oneMiB);
         try
         {
             nuint reported = _msize(probe);
@@ -51,7 +51,7 @@ internal static unsafe class NativeSizeProbe
         }
         finally
         {
-            NativeBuffer.Free(probe, oneMiB);
+            LazyNativeBuffer.Free(probe, oneMiB);
         }
 
         IsCalibrated = true;

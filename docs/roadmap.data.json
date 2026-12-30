@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 25,
+    "progress": 38,
     "docs": [],
     "children": [
       {
@@ -97,6 +97,104 @@
         ]
       },
       {
+        "id": "P12",
+        "type": "phase",
+        "name": "Phase 12: Prim Adoption",
+        "start": "2026-12-29",
+        "end": "2026-12-31",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "core"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S29",
+            "type": "spec",
+            "name": "Relay adopts Prim: typed rings, clock, affinity, native buffers",
+            "start": "2026-12-29",
+            "end": "2026-12-31",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-12-29-s29-prim-adoption-design.md",
+                "type": "spec",
+                "path": "/docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md",
+                "title": "S29 Relay adopts Prim: Design"
+              },
+              {
+                "name": "refactor-261229-s29-prim-adoption.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/refactor-261229-s29-prim-adoption.md)",
+                "title": "refactor-261229-s29-prim-adoption.md)"
+              },
+              {
+                "name": "2026-12-30-s29-prim-adoption.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2026-12-30-s29-prim-adoption.md",
+                "title": "Implementation Report — s29-prim-adoption"
+              }
+            ],
+            "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.2]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. The owner approved the merge on 2026-12-30 without the quiet-host A/B, which moved to S31. Prim is public since 2026-12-30, so others can restore Relay. New group P12: first production dependency",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P13",
+        "type": "phase",
+        "name": "Phase 13: Quiet-Host Validation",
+        "start": "2026-12-29",
+        "end": "2026-12-31",
+        "status": "todo",
+        "statusLabel": "Registered",
+        "tags": [
+          "core"
+        ],
+        "progress": 0,
+        "docs": [],
+        "children": [
+          {
+            "id": "S31",
+            "type": "spec",
+            "name": "Quiet-host validation of the Prim adoption",
+            "start": "2026-12-29",
+            "end": "2026-12-31",
+            "status": "todo",
+            "statusLabel": "Registered",
+            "tags": [
+              "core"
+            ],
+            "progress": 0,
+            "docs": [
+              {
+                "name": "2026-12-29-s29-prim-adoption-design.md",
+                "type": "spec",
+                "path": "/docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md",
+                "title": "S29 Relay adopts Prim: Design"
+              }
+            ],
+            "reason": "Postponed from S29 by the owner on 2026-12-30; needs the owner's machine. Prim S4.2 (ring parity) on 0.2.2, then the A/B of Relay on Prim against v1.2.1, `BatchConsumeBenchmarks` included; commands in the S29 plan. A FAIL needs a fix in a new version. Also pending there: official baselines, then the Relay release (tag, feed publish) on the owner's go. New group P13: future phase",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
         "id": "PRJ",
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
@@ -156,6 +254,18 @@
             "type": "report",
             "path": "/changelog.d/archived/1.2.0/260820-native-alloc-footprint-guard.md",
             "title": "Added"
+          },
+          {
+            "name": "docs-260917-0-adr-convention-migration.md",
+            "type": "report",
+            "path": "/changelog.d/archived/1.2.1/docs-260917-0-adr-convention-migration.md",
+            "title": "Docs"
+          },
+          {
+            "name": "refactor-260924-24-roadmap-id-standard.md",
+            "type": "report",
+            "path": "/changelog.d/archived/1.2.1/refactor-260924-24-roadmap-id-standard.md",
+            "title": "Docs"
           }
         ],
         "children": []
@@ -322,6 +432,12 @@
                 "type": "report",
                 "path": "/docs/reports/2026-12-26-s27-linux-cloud-bench.md",
                 "title": "Linux cloud benchmark reference (S27)"
+              },
+              {
+                "name": "docs-261226-linux-bench-doc-metadata.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.2.1/docs-261226-linux-bench-doc-metadata.md",
+                "title": "docs/261226-linux-bench-doc-metadata — 2026-12-26"
               }
             ],
             "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair on a Linux cloud VM, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
@@ -365,6 +481,12 @@
                 "type": "spec",
                 "path": "/docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md",
                 "title": "S28 Relay.Pipes: Design"
+              },
+              {
+                "name": "docs-261228-s28-relay-pipes-design.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.2.1/docs-261228-s28-relay-pipes-design.md",
+                "title": "docs/261228-s28-relay-pipes-design — 2026-12-29"
               }
             ],
             "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Pending on the owner's machine: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
@@ -1442,7 +1564,20 @@
               "release"
             ],
             "progress": 100,
-            "docs": [],
+            "docs": [
+              {
+                "name": "chore-260924-roadmap-project-mode.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.2.1/chore-260924-roadmap-project-mode.md",
+                "title": "Docs"
+              },
+              {
+                "name": "docs-260921-5-doc-sync.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.2.1/docs-260921-5-doc-sync.md",
+                "title": "Docs"
+              }
+            ],
             "reason": "Release workflow, GitHub Packages + NuGet publishing, symbols",
             "is_branch": false,
             "start_synthetic": true,

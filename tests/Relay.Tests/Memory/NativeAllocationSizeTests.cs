@@ -1,8 +1,7 @@
 using System;
 using System.Reflection;
 using FluentAssertions;
-using Relay.Buffers;
-using Relay.Memory;
+using Prim.Buffers;
 using Relay.Sinks;
 using Xunit;
 
@@ -10,8 +9,8 @@ namespace Relay.Tests.Memory;
 
 /// <summary>
 /// Footprint tests: assert the *actual* committed native block size (via <see cref="NativeSizeProbe"/>,
-/// which reads the CRT heap directly) matches the intended size for each of the 4 <see cref="NativeBuffer"/>
-/// call sites. A recomputation-only assertion (e.g. re-deriving <c>capacity * sizeof(T)</c> and comparing
+/// which reads the CRT heap directly) matches the intended size for each
+/// <see cref="NativeBuffer"/> and <c>LazyNativeBuffer</c> call site. A recomputation-only assertion (e.g. re-deriving <c>capacity * sizeof(T)</c> and comparing
 /// it to itself) would pass even if the call site allocated the wrong amount — these tests read the real
 /// allocation, so they would have caught the Wave <c>AllocZeroed(count, elementSize)</c> argument-swap bug.
 /// </summary>
@@ -41,7 +40,7 @@ public sealed unsafe class NativeAllocationSizeTests
 
     private static void AssertSpscBlockSize<T>(int capacity) where T : unmanaged
     {
-        using var ring = new SpscRingBuffer<T>(capacity);
+        using var ring = new SpscRing<T>(capacity);
         void* basePtr = GetPrivatePointer(ring, "_basePtr");
         nuint expected = (nuint)(capacity * sizeof(T));
         AssertInBand(NativeSizeProbe.AlignedMsize(basePtr), expected);
@@ -49,7 +48,7 @@ public sealed unsafe class NativeAllocationSizeTests
 
     private static void AssertMpscBlockSize<T>(int capacity) where T : unmanaged
     {
-        using var ring = new MpscRingBuffer<T>(capacity);
+        using var ring = new MpscRing<T>(capacity);
         void* basePtr = GetPrivatePointer(ring, "_basePtr");
         int   stride  = 64 + sizeof(T);
         nuint expected = (nuint)(capacity * stride);
@@ -64,7 +63,7 @@ public sealed unsafe class NativeAllocationSizeTests
         AssertInBand(NativeSizeProbe.Msize(buffer), expected);
     }
 
-    // --- SpscRingBuffer<T> — aligned family, expected = capacity * sizeof(T) ---
+    // --- SpscRing<T> — aligned family, expected = capacity * sizeof(T) ---
 
     [OracleTheory]
     [InlineData(4)]
@@ -94,7 +93,7 @@ public sealed unsafe class NativeAllocationSizeTests
     public void SpscRingBuffer_Payload256_BlockSizeMatchesCapacityTimesSizeOfT(int capacity) =>
         AssertSpscBlockSize<Payload256>(capacity);
 
-    // --- MpscRingBuffer<T> — aligned family, expected = capacity * (64 + sizeof(T)) stride ---
+    // --- MpscRing<T> — aligned family, expected = capacity * (64 + sizeof(T)) stride ---
 
     [OracleTheory]
     [InlineData(4)]
@@ -176,14 +175,14 @@ public sealed unsafe class NativeAllocationSizeTests
         // (elementCount, elementSize) calloc call misused with (bytes, alignment) arguments.
         // NativeBuffer's alignment validation catches the swap: a byte count passed as
         // "alignment" is almost always > 4096 or not a power of two.
-        Action act = () => NativeBuffer.AllocZeroedAligned(byteCount: 64, alignment: 4_194_304);
+        Action act = () => NativeBuffer.AllocZeroedAligned(bytes: 64, alignment: 4_194_304);
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 
     [Fact]
     public void NativeBuffer_AllocZeroedAligned_RejectsNonPowerOfTwoAlignment()
     {
-        Action act = () => NativeBuffer.AllocZeroedAligned(byteCount: 256, alignment: 100);
+        Action act = () => NativeBuffer.AllocZeroedAligned(bytes: 256, alignment: 100);
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 }

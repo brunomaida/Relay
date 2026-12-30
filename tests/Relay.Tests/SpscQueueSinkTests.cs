@@ -64,18 +64,48 @@ public sealed class SpscQueueSinkTests
         pipe.ConsumerException.Should().NotBeNull();
     }
 
+    [Fact]
+    public void AffinityCpu_PinsTheConsumerThread()
+    {
+        for (int cpu = 0; cpu < Math.Min(Environment.ProcessorCount, 4); cpu++)
+        {
+            using var pipe = new InMemoryPipe(ringCapacity: 16, affinityCpu: cpu);
+            pipe.Start();
+            pipe.Enqueue(new Entry64 { A = 1 });
+            pipe.Stop(drainTimeoutMs: 2_000);
+
+            pipe.LastCpu.Should().Be(cpu);
+        }
+    }
+
+    [Theory]
+    [InlineData(63)]   // passes Prim's range check; the OS refuses it on smaller machines
+    [InlineData(1000)] // refused by Prim's range check
+    public void AffinityCpuOutOfRange_ConsumerStillRuns(int affinityCpu)
+    {
+        using var pipe = new InMemoryPipe(ringCapacity: 16, affinityCpu: affinityCpu);
+        pipe.Start();
+        pipe.Enqueue(new Entry64 { A = 1 });
+
+        pipe.Stop(drainTimeoutMs: 2_000);
+
+        pipe.ConsumedCount.Should().Be(1);
+        pipe.ConsumerException.Should().BeNull();
+    }
+
     // In-memory pipe for ring-full testing.
     private sealed class InMemoryPipe : SpscQueueSink<Entry64>
     {
         private readonly bool _consume;
         private int _count;
 
-        public InMemoryPipe(int ringCapacity, bool consumeItems = true)
-            : base(ringCapacity, 50, "test") => _consume = consumeItems;
+        public InMemoryPipe(int ringCapacity, bool consumeItems = true, int affinityCpu = -1)
+            : base(ringCapacity, 50, "test", affinityCpu: affinityCpu) => _consume = consumeItems;
 
         public int ConsumedCount => _count;
+        public int LastCpu { get; private set; } = -1;
 
-        protected override void WriteToBackend(in Entry64 item) { if (_consume) _count++; }
+        protected override void WriteToBackend(in Entry64 item) { LastCpu = Thread.GetCurrentProcessorId(); if (_consume) _count++; }
         protected override void FlushBackend()      { }
         protected override void TryRecoverBackend() { }
         protected override void DisposeBackend()    { }

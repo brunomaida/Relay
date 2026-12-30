@@ -104,6 +104,20 @@
       "members": [
         "S28"
       ]
+    },
+    {
+      "id": "P12",
+      "name": "Phase 12: Prim Adoption",
+      "members": [
+        "S29"
+      ]
+    },
+    {
+      "id": "P13",
+      "name": "Phase 13: Quiet-Host Validation",
+      "members": [
+        "S31"
+      ]
     }
   ],
   "releases": {

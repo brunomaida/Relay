@@ -2,7 +2,9 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading;
-using Relay.Buffers;
+using Prim.Buffers;
+using Prim.Threading;
+using Prim.Time;
 using Relay.Internal;
 
 namespace Relay;
@@ -32,7 +34,7 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
     private const int SleepMs   = 1;
     private const int BatchSize = 256;
 
-    private readonly SpscRingBuffer<T> _ring;
+    private readonly SpscRing<T>       _ring;
     private readonly long              _flushIntervalTicks;
     private readonly string            _pipeName;
     private readonly T[]               _consumeBuf;
@@ -79,7 +81,7 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
     /// </param>
     /// <param name="affinityCpu">
     /// Logical CPU index to pin the consumer thread to, or <c>-1</c> (default) for no pinning.
-    /// When set to ≥ 0, calls <see cref="Internal.ThreadAffinity.Pin"/> inside the consumer thread
+    /// When set to ≥ 0, calls <see cref="ThreadAffinity.TryPin"/> inside the consumer thread
     /// before any work begins. Best-effort: if the pin fails the thread runs unpinned.
     /// Pinning is most effective on shared/multi-tenant machines; on dedicated machines
     /// the scheduler typically preserves core affinity without explicit pinning.
@@ -92,7 +94,7 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
         int            affinityCpu    = -1)
     {
         SinkConstraints.AssertCacheLineAligned<T>();
-        _ring               = new SpscRingBuffer<T>(ringCapacity);
+        _ring               = new SpscRing<T>(ringCapacity);
         _flushIntervalTicks = (long)flushIntervalMs * (Stopwatch.Frequency / 1_000);
         _pipeName           = pipeName;
         _consumeBuf         = GC.AllocateArray<T>(BatchSize, pinned: true);
@@ -186,7 +188,7 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
 
     private void ConsumeLoop()
     {
-        if (_affinityCpu >= 0) ThreadAffinity.Pin(_affinityCpu);
+        if (_affinityCpu >= 0) ThreadAffinity.TryPin(_affinityCpu);
 
         try
         {

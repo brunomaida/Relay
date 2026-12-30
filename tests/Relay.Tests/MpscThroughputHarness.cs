@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
+using Prim.Buffers;
 using Relay.Buffers;
 using Xunit;
 using Xunit.Abstractions;
@@ -8,7 +9,7 @@ using Xunit.Abstractions;
 namespace Relay.Tests;
 
 /// <summary>
-/// Multi-producer throughput harness for <see cref="MpscRingBuffer{T}"/>.
+/// Multi-producer throughput harness for <see cref="MpscRing{T}"/>.
 /// BDN does not model cross-thread contention cleanly (each benchmark is a single-thread hot
 /// loop). This harness spins N dedicated producer threads + 1 consumer thread, measures total
 /// wall time from release-barrier to drain-complete, and emits items/sec scaling figures.
@@ -32,7 +33,7 @@ public sealed class MpscThroughputHarness
     [Trait("Category", "Perf")]
     public void Typed_MpscRingBuffer_Throughput_Sweep_1_2_4_8_Producers()
     {
-        _output.WriteLine("=== MpscRingBuffer<Entry64> — items/sec by producer count ===");
+        _output.WriteLine("=== MpscRing<Entry64> — items/sec by producer count ===");
         _output.WriteLine("ring capacity = 1_048_576 slots, items per producer = 1_000_000");
         _output.WriteLine("");
 
@@ -72,7 +73,7 @@ public sealed class MpscThroughputHarness
 
     private static double RunOneTyped(int producers, int perProducer, int capacity)
     {
-        var ring    = new MpscRingBuffer<Entry64>(capacity);
+        var ring    = new MpscRing<Entry64>(capacity);
         var barrier = new ManualResetEventSlim(false);
         long total  = 0;
         long expected = (long)producers * perProducer;

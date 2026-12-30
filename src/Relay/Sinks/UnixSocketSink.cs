@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
 using System.Runtime.Versioning;
-using Relay.Internal;
+using Prim.Time;
 
 namespace Relay.Sinks;
 

@@ -1,12 +1,15 @@
 name: Release
+# Pack only: no push to any feed. Prim comes from GitHub Packages.
 on:
   push:
     tags: ['v*']
 permissions:
-  contents: write
-  packages: write
+  contents: read
+  packages: read
+env:
+  GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 jobs:
-  release:
+  pack:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -15,19 +18,8 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '9.x'
-      - run: dotnet build -c Release -warnaserror
-      - run: dotnet test -c Release --no-build --filter "Category!=Endurance&Category!=Stress&Category!=Perf"
+      - run: dotnet restore Relay.sln --locked-mode
+      - run: dotnet build Relay.sln -c Release -warnaserror --no-restore
+      - run: dotnet test Relay.sln -c Release --no-build --filter "Category!=Endurance&Category!=Stress&Category!=Perf"
       - name: Pack
-        run: dotnet pack -c Release --no-build -o ./artifacts
-      - name: Publish to GitHub Packages
-        run: |
-          dotnet nuget push ./artifacts/*.nupkg \
-            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
-            --api-key ${{ secrets.GITHUB_TOKEN }} \
-            --skip-duplicate
-      - name: Publish symbols to GitHub Packages
-        run: |
-          dotnet nuget push ./artifacts/*.snupkg \
-            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
-            --api-key ${{ secrets.GITHUB_TOKEN }} \
-            --skip-duplicate
+        run: dotnet pack Relay.sln -c Release --no-build -o ./artifacts
