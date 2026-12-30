@@ -1,5 +1,6 @@
 ---
 adr: none
+budget: CLAUDE.md +286 shutdown drain contract replaces the wrong recovery text; docs/TOPOLOGY.md +867 TryDrainIn answers per sink type and shutdown order
 ---
 
 ### fix/261230-s30-queue-sink-shutdown — 2026-12-30
