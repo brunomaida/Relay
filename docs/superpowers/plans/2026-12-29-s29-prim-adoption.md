@@ -29,6 +29,8 @@ created: 2026-12-29
 - Commits: `refactor(S29): … (S29 Task N)`, with no AI attribution.
 - Commit gate: `dotnet test Relay.sln -c Release --filter "Category!=Endurance&Category!=Stress&Category!=Perf"`, 0 failures. Build gate: `dotnet build Relay.sln -c Release -warnaserror`.
 
+> **Superseded on 2026-12-30.** Libs ADR D3: `NuGet.config` maps own ids to GitHub Packages, the cloud restores with that same file, and the committed lock files hold the published hash; the scratch feed, "byte copy of Reply's" and the removal of the `permissions` block no longer apply. S30: `Dispose` keeps the ring of a live consumer, so Review Focus 2 cannot happen.
+
 ## Review Focus
 
 1. Publishing to a queue sink after `Dispose` throws `NullReferenceException` and never writes freed memory. (Task 2)

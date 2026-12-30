@@ -189,7 +189,7 @@ cleaner and costs nothing at runtime.
 - SPSC: one producer thread, one consumer thread. Violating this is undefined behaviour.
 - Head and tail use `PaddedLong` (128B `[StructLayout(Explicit, Size=128)]`) to prevent false sharing.
 - `TryPublish` uses `Volatile.Write` on tail (mfence on x64, ~15c). `TryConsume` uses `Volatile.Write` on head.
-- Batched-write API (`TryReserveTail` / `WriteSlot` / `CommitTail`) publishes N writes with one `CommitTail`; no caller fence is needed.
+- Batched-write API (`TryReserveTail` / `WriteSlot` / `CommitTail`) publishes one slot per `CommitTail`, no caller fence; for N items use `TryPublishBatch`.
 
 ## `SpscQueueSink<T>` lifecycle
 - `Start()` must be called before `Enqueue` — spawns consumer thread and pre-faults the ring.

@@ -696,7 +696,7 @@ created: 2026-06-11
   │ CAS Interlocked        │ MpscRing: _claimedTail reservation               │
   │ Interlocked.Increment  │ BatchSink._oversizedDropCount (consumer thread)  │
   │                        │ HttpBatchSink counters (consumer thread)         │
-  │ Thread.MemoryBarrier() │ Multi2Sink batched-write (shared mfence for N)   │
+  │ Thread.MemoryBarrier() │ SharedMemorySpscSink (before the index write)    │
   └────────────────────────┴──────────────────────────────────────────────────┘
 
   No lock / Monitor anywhere in the hot path.

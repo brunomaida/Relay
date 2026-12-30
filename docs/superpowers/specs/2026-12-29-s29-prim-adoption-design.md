@@ -91,7 +91,7 @@ The source-scan gate of ADR-7 stays: `NativeMemory` calls are allowed only in `L
 
 ### Behaviour change after `Dispose`
 
-Today, publishing to or draining a queue sink after `Dispose` touches freed native memory silently. Prim's rings null their pointer, so the same misuse throws `NullReferenceException` in the typed sinks, once their threads are idle. A full SPSC ring returns false instead. A thread inside a ring call at the moment of `Dispose` can still touch freed memory, as before. Relay does not catch it: a visible fault is better than memory corruption. The changelog and the ADR record it.
+Today, publishing to or draining a queue sink after `Dispose` touches freed native memory silently. Prim's rings null their pointer, so the same misuse throws `NullReferenceException` in the typed sinks, once their threads are idle. A full ring returns false instead. A thread inside a ring call at the moment of `Dispose` can still touch freed memory, as before. Relay does not catch it: a visible fault is better than memory corruption. The changelog and the ADR record it.
 
 Relay 1.2.1 (S30, merged here on 2026-12-30) closes the two other cases this design first described. `Dispose` keeps the ring while the consumer thread is alive, so a consumer that outlives `Stop` never sees a freed ring. A stopped or disposed predecessor refuses the shutdown drain, so the fallback writes its backlog to its own backend.
 
@@ -128,6 +128,8 @@ The commit gate stays the one in `CLAUDE.md`. In the cloud, the same `NuGet.conf
 ## Benchmarks
 
 The voting rows stay the 36 of S1.8. One benchmark is added: batch consume with 1, 4 and 32 items, to cover the case the spike missed. Its 3 rows join the pre-merge A/B under the same rules, because batch 4 read slower with Prim in the cloud.
+
+Cause, found on 2026-12-30 with an in-run A/B (cloud VM, 6 launches, batch 4, ratio to the v1.2.0 code): Prim 0.2.1 reads 1.40. `TryPublishBatch` and `TryConsumeBatch` always make a second `Span.CopyTo` for the wrapped part, and it is empty unless the batch crosses the end of the ring. Skipping it when empty reads 1.10; copying batches of up to 8 items with a loop as well reads 0.88. Batch 32 keeps its gain in both forms. The old fence is not the cause: removing it from the old code changed little. The fix belongs in Prim.
 
 ## Steps on the owner's machine, in order, before the merge
 
