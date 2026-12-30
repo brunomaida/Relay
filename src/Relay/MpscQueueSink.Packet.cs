@@ -17,8 +17,8 @@ namespace Relay;
 /// Consumer thread runs <see cref="WriteToBackend"/>, <see cref="FlushBackend"/>,
 /// <see cref="TryRecoverBackend"/>, and <see cref="TryDrainToPrev"/> on a flush-interval cadence.
 /// <para>
-/// Recovery drain: on flush interval, if <see cref="PacketSink.Next"/> (set via builder as
-/// <see cref="Prev"/>) has recovered, byte payloads buffered during failure are drained back upstream.
+/// Shutdown drain: after <see cref="Stop"/>, payloads left in the ring are offered to <see cref="Prev"/> on the
+/// flush deadline; a payload it refuses goes to this sink's own backend. It never runs before <see cref="Stop"/>.
 /// </para>
 /// <para>Thread safety: <c>multi-producer-safe via Interlocked CAS</c>. Any number of threads may
 /// call <see cref="PacketSink.Enqueue"/> concurrently. Do NOT wrap <c>Enqueue</c> in an external
@@ -52,7 +52,7 @@ public abstract class MpscQueueSink : PacketSink
     /// <summary>Predecessor in the chain. Wired by the sink-chain builder.</summary>
     internal PacketSink? Prev { get; set; }
 
-    /// <summary>False if the consumer thread terminated with an unhandled exception.</summary>
+    /// <summary>True from <see cref="Start"/> until <see cref="Stop"/> or a consumer crash.</summary>
     public bool IsConsuming => _running && _consumerException is null;
 
     /// <summary>Non-null when the consumer thread crashed. Read on cold path only.</summary>
@@ -125,6 +125,9 @@ public abstract class MpscQueueSink : PacketSink
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected override bool Accept(ReadOnlySpan<byte> payload) => _ring.TryPublish(payload);
+
+    // Without a live consumer the ring is never read (and a disposed ring is freed memory).
+    internal override bool TryDrainIn(ReadOnlySpan<byte> payload) => IsConsuming && base.TryDrainIn(payload);
 
     /// <summary>Writes a single byte payload to the backend. Called exclusively on the consumer thread.</summary>
     protected abstract void WriteToBackend(ReadOnlySpan<byte> payload);
@@ -228,22 +231,25 @@ public abstract class MpscQueueSink : PacketSink
         }
         finally
         {
-            FlushBackend();
-            DisposeBackend();
+            CloseBackend();
         }
     }
 
-    // On shutdown, drains ring payloads back to the predecessor (which has recovered).
-    // Gated on !_running: drain during _running=true would let this consumer thread call
-    // Prev.Enqueue concurrently with active producers — SPSC-violation on Prev's ring.
+    // An exception that leaves this thread ends the process, so both steps are guarded and the first error is kept.
+    private void CloseBackend()
+    {
+        try { FlushBackend(); }   catch (Exception ex) { _consumerException ??= ex; }
+        try { DisposeBackend(); } catch (Exception ex) { _consumerException ??= ex; }
+    }
+
+    // Shutdown only: offers the backlog to Prev, one payload at a time, until Prev refuses one or the Stop deadline passes.
+    // Producers must be stopped first: on an SPSC Prev this thread becomes the only producer.
     private void TryDrainToPrev()
     {
-        if (_running) return;
-        if (Prev is not { IsHealthy: true }) return;
-        while (_ring.TryPeek(out var payload, out int advance))
+        if (_running || Prev is not { } prev) return;
+        while (ShouldKeepDraining() && _ring.TryPeek(out var payload, out int advance))
         {
-            if (!Prev.IsHealthy) break;
-            Prev.Enqueue(payload);
+            if (!prev.TryDrainIn(payload)) return;
             _ring.Advance(advance);
         }
     }

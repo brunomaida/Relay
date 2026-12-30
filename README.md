@@ -14,7 +14,7 @@ Zero allocation on the hot path. No locks. No LINQ. No `async`. Each item is del
 - **Automatic fallback chain** — `DispatchSink<T>` delivers to the first healthy backend; on any failure it forwards to `Next` automatically, no producer involvement
 - **Zero allocation steady state** — POH buffers allocated once at construction; `Enqueue` costs ~32 cycles, no heap allocation on the hot path
 - **No locks, no `async`** — `Volatile` + `Interlocked` only; consumer threads run synchronous loops; `async`/`await` never enters dispatch or consume
-- **Recovery drain** — when a failed sink recovers, items accumulated in the fallback drain back upstream automatically via the `Prev` pointer
+- **Shutdown drain** — when a fallback queue sink stops, it offers its backlog to a predecessor that is healthy and still running (`Prev`); whatever it refuses goes to the fallback's own backend
 - **Typed + packet hierarchies** — `DispatchSink<T>` for `T : unmanaged` fixed structs; `PacketSink` for variable-length `ReadOnlySpan<byte>` payloads; `SerializeSink<T>` bridges both zero-copy
 - **Lock-free SPSC and MPSC rings** — 128-byte padded counters; `HeadCache` eliminates cross-core volatile reads under producer contention
 - **Fluent builder** — `RelayBuilder` / `SinkChainBuilder` wire `Next` + `Prev`, broadcast branches (`MultiSink`), conditional gates (`FilterSink`), and fork/audit patterns (`ForkSink`)
@@ -60,7 +60,9 @@ Producer
 
 **`Enqueue` is the only public entry point.** It is always synchronous from the producer's perspective. `SpscQueueSink<T>` subclasses buffer items in a lock-free SPSC ring and drain them on a dedicated consumer thread — the producer never blocks waiting for I/O.
 
-**Recovery drain:** when a failed sink recovers, items accumulated in the downstream fallback sink are drained back upstream automatically on the next flush interval.
+**Start and shutdown:** `Start()` starts one sink, never the chain: start every queue sink you wire, fallbacks included, or its ring fills and nothing reads it. At shutdown, stop the producers first, then stop and dispose the sinks from last to first.
+
+**Shutdown drain:** while the pipeline runs, a fallback queue sink writes its items to its own backend, even after the failed sink recovers. During `Stop` it keeps writing; on a flush deadline it offers the items still in its ring to its predecessor, if that one is healthy and running, and goes back to its own backend at the first refusal. Items still in the ring at the `Stop` deadline are lost. `MemorySink` never drains on its own: call `DrainTo`. If the target's ring fills, refused items go back to the memory sink: the typed one loses their order, and either one can drop them when it is full.
 
 Full type hierarchy, ring-buffer internals, builder operators, and recommended topologies: [`docs/TOPOLOGY.md`](docs/TOPOLOGY.md).
 
@@ -73,7 +75,7 @@ Full type hierarchy, ring-buffer internals, builder operators, and recommended t
 | `src/Relay` | Library | Core sinkline: typed + packet sinks, builders, ring buffers, native memory |
 | `src/Relay.Sinks.Http` | Library | `HttpBatchSink` — HTTP POST with circuit breaker, built on `BatchSink` |
 | `src/Relay.Sinks.Observability` | Library | `SeqSink` — CLEF-over-HTTP to Seq, built on `HttpBatchSink` |
-| `tests/Relay.Tests` | Tests | xUnit tests per concern (chain, SPSC, MPSC, multi-broadcast, recovery drain, HTTP batch) |
+| `tests/Relay.Tests` | Tests | xUnit tests per concern (chain, SPSC, MPSC, multi-broadcast, shutdown drain, HTTP batch) |
 | `benchmarks/Relay.Benchmarks` | Benchmarks | BenchmarkDotNet micro-benchmarks; run with `--inProcess` |
 
 **Source layout inside `src/Relay`:**
@@ -81,7 +83,7 @@ Full type hierarchy, ring-buffer internals, builder operators, and recommended t
 | File / Folder | Role |
 |---|---|
 | `DispatchSink<T>` | Abstract typed base — `Enqueue` hot path, `IsHealthy` / `Accept` contract |
-| `SpscQueueSink<T>` | Abstract SPSC async base — ring + consumer thread + recovery drain |
+| `SpscQueueSink<T>` | Abstract SPSC async base — ring + consumer thread + shutdown drain |
 | `MpscQueueSink<T>` | Abstract MPSC async base — multi-producer ring + consumer thread |
 | `MultiSink<T>` / `Multi2Sink<T,TC1,TC2>` | Broadcast to N typed children |
 | `ForkSink<T>` | Propagate-after-accept: primary + continuation to `Next` |
@@ -140,7 +142,7 @@ dotnet test tests/Relay.Tests
 
 ```csharp
 [StructLayout(LayoutKind.Explicit, Size = 64)]
-public struct LogEntry
+public unsafe struct LogEntry
 {
     [FieldOffset(0)]  public long  TimestampTicks;
     [FieldOffset(8)]  public int   Level;
@@ -155,32 +157,37 @@ public struct LogEntry
 
 ### 1 — Structured Log Sink (File with memory fallback)
 
-Binary log records written to a local file. If the file system fails, records accumulate in native memory. When the file recovers, the memory sink drains back upstream automatically via the `Prev` pointer wired by the builder.
+Binary log records written to a local file. If the file system fails, records accumulate in native memory until you move them back with `DrainTo`. Records still in memory when it is disposed are lost. `DrainTo` uses `Enqueue`, so when the backlog is larger than the free space of the file sink's ring, refused records return to the memory sink and lose their order; if the file sink's consumer has crashed (`IsConsuming` is false), skip `DrainTo`, because it would not return.
 
 ```csharp
+using System.Diagnostics;
 using Relay;
 using Relay.Builder;
 using Relay.Sinks;
 
+var memory = new MemorySink<LogEntry>();  // last-resort ring while file is down
+
 var head = RelayBuilder
     .Start<LogEntry, FileStreamSink<LogEntry>>(
         new FileStreamSink<LogEntry>("/var/log/app.bin"))
-    .To(new MemorySink<LogEntry>())        // last-resort ring while file is down
+    .To(memory)
     .Build();
 
 head.Start();                             // spawns consumer thread
 
 var entry = new LogEntry
 {
-    TimestampTicks = HfClock.NowTicks,
+    TimestampTicks = Stopwatch.GetTimestamp(),
     Level          = 2,
     Code           = 1001,
 };
 head.Enqueue(in entry);                   // ~32 cycles, zero alloc
 
-// Shutdown
+// Shutdown, on the producer thread after its last Enqueue
+if (head.IsConsuming) memory.DrainTo(head); // stops while the file is still down
 head.Stop(drainTimeoutMs: 5_000);
 head.Dispose();
+memory.Dispose();
 ```
 
 ---
@@ -190,14 +197,17 @@ head.Dispose();
 Three-tier fallback: fast append log, then a fixed-size memory-mapped snapshot, then native memory ring as the ultimate sink.
 
 ```csharp
+var mmf = new MmfSink<MarketTick>("/data/ticks.mmf", maxBytes: 512 * 1024 * 1024);
+
 var head = RelayBuilder
     .Start<MarketTick, FileStreamSink<MarketTick>>(
         new FileStreamSink<MarketTick>("/data/ticks.bin"))
-    .To(new MmfSink<MarketTick>("/data/ticks.mmf", maxBytes: 512 * 1024 * 1024))
+    .To(mmf)
     .To(new MemorySink<MarketTick>())
     .Build();
 
 head.Start();
+mmf.Start();                              // each queue sink needs its own Start
 head.Enqueue(in tick);
 ```
 
@@ -207,17 +217,20 @@ head.Enqueue(in tick);
 
 ### 3 — Remote TCP Dispatcher (Primary → Backup → Memory)
 
-Items delivered to a primary TCP receiver first. On disconnect, the SPSC ring absorbs the burst while reconnection retries with exponential backoff (1 s → 30 s). On recovery, items accumulated downstream drain back upstream.
+Items delivered to a primary TCP receiver first. On disconnect, the SPSC ring absorbs the burst while reconnection retries with exponential backoff (1 s → 30 s). After recovery, new items go to the primary again; the backup sends the items it already holds.
 
 ```csharp
+var backup = new TcpSink<TradeEvent>("backup-engine.internal", port: 9090);
+
 var head = RelayBuilder
     .Start<TradeEvent, TcpSink<TradeEvent>>(
         new TcpSink<TradeEvent>("risk-engine.internal", port: 9090))
-    .To(new TcpSink<TradeEvent>("backup-engine.internal", port: 9090))
+    .To(backup)
     .To(new MemorySink<TradeEvent>())
     .Build();
 
 head.Start();
+backup.Start();
 head.Enqueue(in tradeEvent);
 ```
 
@@ -230,15 +243,17 @@ Each `TcpSink<T>` runs its own consumer thread. The producer is never blocked by
 Every item is delivered to **all children**, regardless of individual child health. `MultiSink` is broadcast, not redundancy — a child that is unhealthy silently misses items.
 
 ```csharp
+var file = new FileStreamSink<SensorReading>("/data/sensors.bin");
+var tcp  = new TcpSink<SensorReading>("dashboard.local", 9200);
+
 var head = RelayBuilder
     .Start<SensorReading, MultiSink<SensorReading>>(
-        new MultiSink<SensorReading>(
-            new FileStreamSink<SensorReading>("/data/sensors.bin"),
-            new TcpSink<SensorReading>("dashboard.local", 9200)))
+        new MultiSink<SensorReading>(file, tcp))
     .To(new MemorySink<SensorReading>())   // fallback when ALL children are unhealthy
     .Build();
 
-head.Start();
+file.Start();                             // MultiSink has no thread: start its children
+tcp.Start();
 head.Enqueue(in reading);
 ```
 
@@ -282,7 +297,7 @@ using Relay.Sinks;
 public sealed class CustomSink<T> : SpscQueueSink<T> where T : unmanaged
 {
     public CustomSink()
-        : base(ringCapacity: 8_192, flushIntervalMs: 100, sinkName: "custom") { }
+        : base(ringCapacity: 8_192, flushIntervalMs: 100, pipeName: "custom") { }
 
     protected override unsafe void WriteToBackend(in T item) { /* write item */ }
     protected override void FlushBackend()                   { /* flush */      }
@@ -294,10 +309,15 @@ public sealed class CustomSink<T> : SpscQueueSink<T> where T : unmanaged
 Wire it into a chain like any other sink:
 
 ```csharp
+var fallback = new FileStreamSink<MetricSample>("/data/metrics-fallback.bin");
+
 var head = RelayBuilder
     .Start<MetricSample, CustomSink<MetricSample>>(new CustomSink<MetricSample>())
-    .To(new FileStreamSink<MetricSample>("/data/metrics-fallback.bin"))
+    .To(fallback)
     .Build();
+
+head.Start();
+fallback.Start();
 ```
 
 ---
@@ -822,7 +842,7 @@ while (running) { udpRecv.Poll(); shmRecv.Poll(); }
 | **SPSC ring** | Lock-free single-producer / single-consumer ring. Head and tail are 128-byte padded (`PaddedLong`) to prevent false sharing. `TryPublish` costs ~25 c. |
 | **MPSC ring** | Lock-free multi-producer ring (Log2 FIX #18). Three isolated `PaddedLong` counters (`_claimedTail`, `_headCache`, `_head`) eliminate false sharing under producer contention. |
 | **Consumer thread** | Each `SpscQueueSink<T>` / `SpscQueueSink` subclass spawns one background thread (`relay-<name>`). The thread spins → yields → sleeps on idle and flushes on a configurable interval. |
-| **Recovery drain** | On each flush interval, if `Prev.IsHealthy` is true, the fallback sink drains its accumulated items back upstream via `TryDrainToPrev`. |
+| **Shutdown drain** | On a flush deadline during `Stop`, the fallback sink offers the items left in its ring to `Prev` via `TryDrainToPrev` until `Prev` refuses one, then goes back to its own backend. Items left at the `Stop` deadline are lost. It never runs before `Stop`. |
 | **BatchSink** | POH-pinned scratch buffer that accumulates byte payloads from the SPSC ring and calls `OnFlush` when full or on the flush interval. Base for `HttpBatchSink`. |
 | **Circuit breaker** | `HttpBatchSink` opens the breaker after `cbFailures` consecutive HTTP failures, dropping batches for `cbOpenDurationMs` before probing again. |
 | **POH buffer** | `GC.AllocateArray<byte>(size, pinned: true)` — allocated once, never moved by the GC, safe for native I/O. |
@@ -896,7 +916,7 @@ Two parallel, type-safe hierarchies share the same fallback semantics: `Dispatch
        ├── SpscQueueSink  (abstract, non-generic)
        │       │  _ring: SpscByteRingBuffer      ← lock-free length-prefixed SPSC ring
        │       │  _healthy: volatile bool
-       │       │  Prev: PacketSink?              ← drain-to-prev on recovery
+       │       │  Prev: PacketSink?              ← drain-to-prev at shutdown
        │       │
        │       ├── FileSink          (sealed)  ← byte append to FileStream, POH buffer
        │       ├── RotatingFileSink  (sealed)  ← size + date rotation, max-file cleanup
@@ -1017,7 +1037,7 @@ Base all branches off `develop`. Merge back to `develop` when stable.
 - **`DispatchSink<T>`** — payloads tipados (`T : unmanaged`). Zero alocação no estado estável. `Enqueue(in item)` custa ~32 ciclos em um i9-12900K com caches quentes.
 - **`PacketSink`** — payloads de comprimento variável (`ReadOnlySpan<byte>`). Mesma semântica de fallback. `SerializeSink<T>` faz a ponte entre as duas árvores via `MemoryMarshal.AsBytes` sem cópia.
 
-O produtor chama um único método — `Enqueue` — e a biblioteca cuida do roteamento: entrega ao primeiro backend saudável da cadeia, e em caso de falha (I/O, desconexão, capacidade esgotada), encaminha automaticamente ao próximo sink. Quando o backend se recupera, os itens acumulados no fallback são drenados de volta upstream (mecanismo `Prev` drain).
+O produtor chama um único método — `Enqueue` — e a biblioteca cuida do roteamento: entrega ao primeiro backend saudável da cadeia, e em caso de falha (I/O, desconexão, capacidade esgotada), encaminha automaticamente ao próximo sink. Cada queue sink precisa do próprio `Start()`, inclusive os de fallback. No shutdown, o fallback segue gravando e, no prazo de flush, oferece os itens que restaram no ring ao antecessor, se este estiver saudável e rodando; o que ele recusar vai para o próprio backend (mecanismo `Prev` drain).
 
 **Sinks concretos (tipados):** `FileStreamSink<T>`, `TcpSink<T>`, `MmfSink<T>`, `MemorySink<T>`
 

@@ -42,7 +42,7 @@ public sealed class ReceiverRouteTests : IDisposable
     /// fallback's ring; after the primary recovers, the fallback's shutdown drains its backlog to <c>Prev</c>, and the primary's
     /// <c>FlushToStream</c> writes it to the primary's file: from <c>WriteToBackend</c> each time the 64 KB write buffer fills, and
     /// from <c>FlushBackend</c>, which the consumer <c>finally</c> runs before <c>DisposeBackend</c>
-    /// (<c>SpscQueueSink.Packet.cs:218-219</c>), so <c>DisposeBackend &gt; FlushToStream</c> only flushes the stream.
+    /// (<c>SpscQueueSink.Packet.cs:228-229</c>), so <c>DisposeBackend &gt; FlushToStream</c> only flushes the stream.
     /// The route is an owner-signed H3 exclusion: this test is kept unlinked and still runs in CI.
     /// </summary>
     [Fact]
@@ -89,7 +89,7 @@ public sealed class ReceiverRouteTests : IDisposable
     /// Route <c>scan.in.app.out.system.io.filestream.write.b45fc8ae</c>:
     /// <c>UdpReceiver.Poll &gt; PacketSink.Enqueue &gt; SpscQueueSink.Accept &gt; ConsumeLoop &gt; RotatingFileSink.DisposeBackend &gt; FlushToStream</c>.
     /// With no deadline flush the bytes reach the file at shutdown; the consumer <c>finally</c> runs <c>FlushBackend</c> before
-    /// <c>DisposeBackend</c> (<c>SpscQueueSink.Packet.cs:218-219</c>), so the write itself is <c>FlushBackend &gt; FlushToStream</c> and
+    /// <c>DisposeBackend</c> (<c>SpscQueueSink.Packet.cs:228-229</c>), so the write itself is <c>FlushBackend &gt; FlushToStream</c> and
     /// <c>DisposeBackend &gt; FlushToStream</c> only flushes the stream.
     /// </summary>
     [Fact]

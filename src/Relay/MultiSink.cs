@@ -52,6 +52,9 @@ public sealed class MultiSink<T> : DispatchSink<T> where T : unmanaged
         return true;
     }
 
+    // A broadcast cannot confirm delivery: Accept returns true even when a child drops the item.
+    internal override bool TryDrainIn(in T item) => false;
+
     public override void Flush()   { foreach (var c in _children) c.Flush(); }
     public override void Dispose() { foreach (var c in _children) c.Dispose(); }
 }
@@ -93,6 +96,9 @@ public sealed class Multi2Sink<T, TC1, TC2> : DispatchSink<T>
         _c2.Enqueue(in item);
         return true;
     }
+
+    // A broadcast cannot confirm delivery: Accept returns true even when a child drops the item.
+    internal override bool TryDrainIn(in T item) => false;
 
     public override void Flush()   { _c1.Flush();   _c2.Flush(); }
     public override void Dispose() { _c1.Dispose(); _c2.Dispose(); }

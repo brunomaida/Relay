@@ -60,6 +60,12 @@ public abstract class DispatchSink<T> : IDisposable where T : unmanaged
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected abstract bool Accept(in T item);
 
+    /// <summary>
+    /// Takes one item from a stopping successor's backlog. True means this sink now owns the item; false leaves
+    /// it with the caller. Never routes to <see cref="Next"/>, which can be the sink being drained.
+    /// </summary>
+    internal virtual bool TryDrainIn(in T item) => !PropagateAfterAccept && IsHealthy && Accept(in item);
+
     /// <summary>Forces any buffered items toward the backend.</summary>
     public abstract void Flush();
 

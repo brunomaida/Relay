@@ -65,7 +65,7 @@ created: 2026-06-11
        ├── SpscQueueSink  (abstract, non-generic)
        │       │  _ring: SpscByteRingBuffer      ← lock-free length-prefixed SPSC ring
        │       │  _healthy: volatile bool
-       │       │  Prev: PacketSink?              ← drain-to-prev on recovery
+       │       │  Prev: PacketSink?              ← drain-to-prev at shutdown
        │       │
        │       ├── FileSink          (sealed)  ← byte append to FileStream, POH buffer
        │       ├── RotatingFileSink  (sealed)  ← size + date rotation, max-file cleanup
@@ -315,7 +315,7 @@ created: 2026-06-11
                                      │    on flush deadline:           │
                                      │      FlushBackend()             │
                                      │      TryRecoverBackend()        │
-                                     │      TryDrainToPrev()           │
+                                     │      TryDrainToPrev() (stopping)│
                                      └─────────────────────────────────┘
                                             │         │
                                      catch(Exception) │
@@ -323,6 +323,8 @@ created: 2026-06-11
                                        _healthy stays false
                                             │
                                      finally: FlushBackend, DisposeBackend
+                                       (each guarded: an exception goes to
+                                        ConsumerException, never off the thread)
 
   ShouldKeepDraining():
     _running = true    → continue
@@ -334,6 +336,9 @@ created: 2026-06-11
     Volatile.Write(_drainDeadlineTicks, now + timeout)
     _running = false
     _thread.Join(timeout)
+
+  Dispose(): Stop(), then free the native ring only if the consumer thread has ended.
+    A thread that outlived the Join keeps its ring; a later Dispose() frees it.
 
   (SpscQueueSink non-generic follows the same loop; WriteToBackend receives ReadOnlySpan<byte>)
 
@@ -364,7 +369,7 @@ created: 2026-06-11
 
 
 ================================================================================
-                         RECOVERY — Prev DRAIN
+                         SHUTDOWN — Prev DRAIN
 ================================================================================
 
   Setup (by SinkChain.To):
@@ -372,21 +377,27 @@ created: 2026-06-11
          │
          └─ p2 is SpscQueueSink<T> / MpscQueueSink<T>? → p2.Prev = p1
 
-  Runtime: TryDrainToPrev() called on flush interval by p2's consumer thread:
+  Shutdown: after p2.Stop(), p2's consumer thread calls TryDrainToPrev() on the flush deadline.
+  While p2 runs it is a no-op: p1's ring already has a producer.
 
   [p2 consumer thread]
        │
-       ├─ p2.Prev (= p1) healthy?  → drain ring back to p1
-       │      while ring.TryConsume(out item):
-       │          if !p1.IsHealthy: break
-       │          p1.Enqueue(item)          ← items routed upstream
-       │
-       └─ p1 still unhealthy → skip (items remain in p2's ring)
+       └─ while before the Stop deadline and ring.TryConsume(out item):
+              p1.TryDrainIn(item)?          ← never routes to p1.Next (= p2)
+                 true  → p1 owns the item
+                 false → WriteToBackend(item), back to the consume loop
 
-  Use case:
-    p1 = FileStreamSink<T> (primary, was broken)
-    p2 = MemorySink<T> (fallback, accumulated items during p1 outage)
-    On p1 recovery → p2 drains back to p1 → normal path resumes
+  TryDrainIn by p1 type:
+    queue sink (SPSC / MPSC)    healthy, consumer running, ring not full
+    FilterSink, SerializeSink   asks the downstream / target sink
+    BatchSink, HttpBatchSink    also false for an oversized payload or a failing endpoint
+    ForkSink, Multi*, Memory*,
+    SharedMemorySpscSink        false: no confirmed delivery (p2 writes the item itself)
+    other sinks                 healthy and Accept returned true
+
+  Shutdown order: stop the producers, then stop and dispose the sinks from last to first.
+    A producer still calling p1.Enqueue during p2's drain is a second writer on p1's ring.
+    If p2.Stop() timed out, disposing p1 can still race with p2's last item.
 
   Only SpscQueueSink<T> / MpscQueueSink<T> nodes get Prev. Other DispatchSink<T>
   subclasses without a consumer thread (Multi, Fork, Filter, Null, Ram) do not participate.
@@ -414,7 +425,7 @@ created: 2026-06-11
 
   .To(next):
        if next is SpscQueueSink<T> / MpscQueueSink<T>:
-           next.Prev = _tail          ← recovery drain link
+           next.Prev = _tail          ← shutdown drain link
        _tail.Next = next              ← fallback routing link
        _tail = next
 
@@ -474,7 +485,7 @@ created: 2026-06-11
   │    ram.Next  = null   (ram is DispatchSink → no Prev)            │
   │                                                                  │
   │  ram.Prev is NOT set — MemorySink<T> is not SpscQueueSink<T>.    │
-  │  Recovery drain is tcp → file (tcp drains to its predecessor).   │
+  │  Shutdown drain is tcp → file (tcp drains to its predecessor).   │
   └──────────────────────────────────────────────────────────────────┘
 
 
