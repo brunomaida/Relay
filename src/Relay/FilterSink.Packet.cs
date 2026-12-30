@@ -51,6 +51,9 @@ public sealed class FilterSink : PacketSink
         return true;
     }
 
+    // Asks the downstream directly: Accept returns true even when the downstream drops the payload.
+    internal override bool TryDrainIn(ReadOnlySpan<byte> payload) => !_predicate(payload) || _downstream.TryDrainIn(payload);
+
     /// <inheritdoc/>
     public override void Flush()   => _downstream.Flush();
 

@@ -95,6 +95,12 @@ public abstract class PacketSink : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected abstract bool Accept(ReadOnlySpan<byte> payload);
 
+    /// <summary>
+    /// Takes one payload from a stopping successor's backlog. True means this sink now owns the payload; false leaves
+    /// it with the caller. Never routes to <see cref="Next"/>, which can be the sink being drained.
+    /// </summary>
+    internal virtual bool TryDrainIn(ReadOnlySpan<byte> payload) => !PropagateAfterAccept && IsHealthy && Accept(payload);
+
     /// <summary>Flushes any buffered payloads to the backend. Consumer-thread-only semantics
     /// for subclasses with a consumer thread; safe to call from any thread otherwise.</summary>
     public abstract void Flush();
