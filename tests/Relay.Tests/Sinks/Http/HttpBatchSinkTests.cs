@@ -109,18 +109,20 @@ public sealed class HttpBatchSinkTests
         sink.BreakerOpenCount.Should().BeGreaterThan(0);
     }
 
-    [Fact]
-    public void TryDrainIn_BreakerOpen_LeavesPayloadWithCaller()
+    [Theory]
+    [InlineData(60_000)] // breaker open
+    [InlineData(0)]      // open window over, no successful probe yet
+    public void TryDrainIn_EndpointFailing_LeavesPayloadWithCaller(int cbOpenDurationMs)
     {
         var (server, _) = BuildServer(HttpStatusCode.InternalServerError);
-        using var sink = new TestHttpBatchSink(server.CreateClient(), new Uri("http://localhost/ingest"), cbFailures: 1, cbOpenDurationMs: 60_000);
+        using var sink = new TestHttpBatchSink(server.CreateClient(), new Uri("http://localhost/ingest"), cbFailures: 1, cbOpenDurationMs);
         sink.Start();
-        sink.TryDrainIn(new byte[] { 1 }).Should().BeTrue("the breaker is closed");
+        sink.TryDrainIn(new byte[] { 1 }).Should().BeTrue("no request has failed");
         sink.Flush();
         WaitFor(() => sink.BreakerOpenCount > 0, timeoutMs: 5_000);
 
         sink.IsHealthy.Should().BeTrue("the breaker does not change health");
-        sink.TryDrainIn(new byte[] { 2 }).Should().BeFalse("an open breaker would drop the batch");
+        sink.TryDrainIn(new byte[] { 2 }).Should().BeFalse("the endpoint still fails");
     }
 
     [Fact]

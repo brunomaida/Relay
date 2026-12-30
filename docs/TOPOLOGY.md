@@ -390,7 +390,7 @@ created: 2026-06-11
   TryDrainIn by p1 type:
     queue sink (SPSC / MPSC)    healthy, consumer running, ring not full
     FilterSink, SerializeSink   asks the downstream / target sink
-    BatchSink, HttpBatchSink    also false for an oversized payload or an open breaker
+    BatchSink, HttpBatchSink    also false for an oversized payload or a failing endpoint
     ForkSink, Multi*, Memory*,
     SharedMemorySpscSink        false: no confirmed delivery (p2 writes the item itself)
     other sinks                 healthy and Accept returned true

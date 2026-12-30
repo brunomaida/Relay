@@ -18,7 +18,7 @@ namespace Relay;
 /// <see cref="TryRecoverBackend"/>, and <see cref="TryDrainToPrev"/> on a flush-interval cadence.
 /// <para>
 /// Shutdown drain: after <see cref="Stop"/>, payloads left in the ring are offered to <see cref="Prev"/> on the
-/// flush deadline; an payload it refuses goes to this sink's own backend. It never runs before <see cref="Stop"/>.
+/// flush deadline; a payload it refuses goes to this sink's own backend. It never runs before <see cref="Stop"/>.
 /// </para>
 /// <para>Thread safety: <c>multi-producer-safe via Interlocked CAS</c>. Any number of threads may
 /// call <see cref="PacketSink.Enqueue"/> concurrently. Do NOT wrap <c>Enqueue</c> in an external
@@ -52,7 +52,7 @@ public abstract class MpscQueueSink : PacketSink
     /// <summary>Predecessor in the chain. Wired by the sink-chain builder.</summary>
     internal PacketSink? Prev { get; set; }
 
-    /// <summary>False if the consumer thread terminated with an unhandled exception.</summary>
+    /// <summary>True from <see cref="Start"/> until <see cref="Stop"/> or a consumer crash.</summary>
     public bool IsConsuming => _running && _consumerException is null;
 
     /// <summary>Non-null when the consumer thread crashed. Read on cold path only.</summary>

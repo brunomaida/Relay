@@ -54,7 +54,7 @@ public abstract class MpscQueueSink<T> : DispatchSink<T> where T : unmanaged
     /// <summary>Set by <see cref="Builder.SinkChain{T,THead}.To"/> — predecessor in the chain.</summary>
     internal DispatchSink<T>? Prev { get; set; }
 
-    /// <summary>False if the consumer thread terminated with an unhandled exception.</summary>
+    /// <summary>True from <see cref="Start"/> until <see cref="Stop"/> or a consumer crash.</summary>
     public bool IsConsuming => _running && _consumerException is null;
 
     /// <summary>Non-null when the consumer thread crashed. Read on cold path only.</summary>

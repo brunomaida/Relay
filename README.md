@@ -62,7 +62,7 @@ Producer
 
 **Start and shutdown:** `Start()` starts one sink, never the chain: start every queue sink you wire, fallbacks included, or its ring fills and nothing reads it. At shutdown, stop the producers first, then stop and dispose the sinks from last to first.
 
-**Shutdown drain:** while the pipeline runs, a fallback queue sink writes its items to its own backend, even after the failed sink recovers. During `Stop` it keeps writing; on a flush deadline it offers the items still in its ring to its predecessor, if that one is healthy and running, and goes back to its own backend at the first refusal. Items still in the ring at the `Stop` deadline are lost. `MemorySink` never drains on its own: call `DrainTo`.
+**Shutdown drain:** while the pipeline runs, a fallback queue sink writes its items to its own backend, even after the failed sink recovers. During `Stop` it keeps writing; on a flush deadline it offers the items still in its ring to its predecessor, if that one is healthy and running, and goes back to its own backend at the first refusal. Items still in the ring at the `Stop` deadline are lost. `MemorySink` never drains on its own: call `DrainTo`. If the target's ring fills, refused items go back to the memory sink: the typed one loses their order, and either one can drop them when it is full.
 
 Full type hierarchy, ring-buffer internals, builder operators, and recommended topologies: [`docs/TOPOLOGY.md`](docs/TOPOLOGY.md).
 

@@ -48,7 +48,7 @@ public abstract class SpscQueueSink : PacketSink
     /// <inheritdoc/>
     public override bool IsHealthy => _healthy;
 
-    /// <summary>False only when the consumer thread exited due to an unhandled exception.</summary>
+    /// <summary>True from <see cref="Start"/> until <see cref="Stop"/> or a consumer crash.</summary>
     public bool IsConsuming => _running && _consumerException is null;
 
     /// <summary>Non-null when the consumer thread crashed. Read on cold path only.</summary>
