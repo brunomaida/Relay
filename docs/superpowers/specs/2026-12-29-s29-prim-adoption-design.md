@@ -35,7 +35,7 @@ The same clock, ring and affinity code exists in eight places across the owner's
 |---|---|
 | Is the cloud spike enough? | Start now. A quiet-host A/B on the owner's machine is a gate before the merge |
 | Prim pin | Exact `[0.2.1]`. The merge waits for the publish |
-| Hosted CI | Same as Reply and Journal: `build.yml` does not gate, `release.yml` only packs. O1 was decided on 2026-12-29: both restore Prim from GitHub Packages through `NuGet.ci.config` |
+| Hosted CI | Same as Reply and Journal: `build.yml` does not gate, `release.yml` only packs. O1 was decided on 2026-12-29: both restore Prim from GitHub Packages |
 | `MemorySink<T>` | Keeps its lazy allocation, in a small internal Relay helper |
 
 ## Spike evidence (cloud VM, indicative only)
@@ -93,17 +93,14 @@ The source-scan gate of ADR-7 stays: `NativeMemory` calls are allowed only in `L
 
 Today, publishing to or draining a queue sink after `Dispose` touches freed native memory silently. Prim's rings null their pointer, so the same misuse throws `NullReferenceException` in the typed sinks, once their threads are idle. A full SPSC ring returns false instead. A thread inside a ring call at the moment of `Dispose` can still touch freed memory, as before. Relay does not catch it: a visible fault is better than memory corruption. The changelog and the ADR record it.
 
-The consumer thread can meet this case when `Stop` times out with a stuck backend and `Dispose` then frees the ring. If the consumer then touches the ring, its existing `catch` stores the exception in `ConsumerException`. Tests cover both sinks.
-
-A disposed sink still reports healthy, so a fallback that drains to a disposed predecessor records the same exception and loses its backlog. Fallbacks are therefore disposed before the head.
+Relay 1.2.1 (S30, merged here on 2026-12-30) closes the two other cases this design first described. `Dispose` keeps the ring while the consumer thread is alive, so a consumer that outlives `Stop` never sees a freed ring. A stopped or disposed predecessor refuses the shutdown drain, so the fallback writes its backlog to its own backend.
 
 ### Package wiring
 
 - `Directory.Packages.props`: `Prim` at `[0.2.1]`, and transitive pinning on.
-- `NuGet.config`: new, the sources and mapping that Reply commits. Own ids resolve only from the local feed.
-- `NuGet.ci.config`: new, for hosted runners only. It maps `Prim` to GitHub Packages. The mirror is not in `NuGet.config`, because every local restore would then need a token.
+- `NuGet.config`: new, the form of Libs ADR D3. Own ids resolve only from GitHub Packages, with the token in `GITHUB_PACKAGES_TOKEN`. The same file serves the owner's machine, the cloud and hosted CI.
 - `Relay.csproj` references `Prim`. The packed `.nuspec` then shows one dependency, `Prim [0.2.1]`.
-- `build.yml` and `release.yml`: restore through `NuGet.ci.config`; `build.yml` runs on Linux and Windows. `release.yml` loses its push steps and its `packages: write` permission.
+- `build.yml` and `release.yml`: map the workflow token to `GITHUB_PACKAGES_TOKEN`; `build.yml` runs on Linux and Windows. `release.yml` loses its push steps and its `packages: write` permission.
 - Lock files hold the hash of the Prim package published on GitHub Packages; both workflows restore with `--locked-mode`.
 
 An exact pin reaches Relay's consumers. Reply and Journal pin Prim `[0.1.0]` and must move to `[0.2.1]` when they take this Relay version; so must any solution that combines it with Metrics or KStream. The orchestrator tracks that work.
@@ -123,10 +120,10 @@ An exact pin reaches Relay's consumers. Reply and Journal pin Prim `[0.1.0]` and
 | Dependencies | `Relay` references only the BCL and `Prim`; the packed `.nuspec` holds exactly `Prim [0.2.1]` |
 | Lazy allocation | Constructing a large `MemorySink<T>` does not make its memory resident (Linux, reads `/proc/self/status`) |
 | Footprint | The existing allocation tests, on both counters |
-| After `Dispose` | Publishing throws `NullReferenceException`; a consumer that touches the ring after it outlived `Stop` records its exception |
+| After `Dispose` | Publishing throws `NullReferenceException`. The S30 shutdown tests cover a consumer that outlives `Stop` and a stopped predecessor |
 | Everything else | The existing suite, unchanged except for type names. The two tests of the deleted `ThreadAffinity` go; Prim owns them |
 
-The commit gate stays the one in `CLAUDE.md`. In the cloud, restore uses a scratch feed through the `RestoreConfigFile` environment variable; nothing cloud-specific is committed.
+The commit gate stays the one in `CLAUDE.md`. In the cloud, the same `NuGet.config` restores through the environment's read credential.
 
 ## Benchmarks
 
@@ -134,8 +131,8 @@ The voting rows stay the 36 of S1.8. One benchmark is added: batch consume with 
 
 ## Steps on the owner's machine, in order, before the merge
 
-1. Publish Prim 0.2.1 (Prim S4.2, then S4.1).
-2. Quiet-host A/B: v1.2.0 against this branch, order A1 B1 B2 A2, S1.8 rules. A FAIL blocks the merge.
+1. Prim S4.2 (ring parity). Prim 0.2.1 is already published.
+2. Quiet-host A/B: v1.2.1 (same rings as v1.2.0) against this branch, order A1 B1 B2 A2, S1.8 rules. A FAIL blocks the merge.
 3. Locked restore and the commit gate on Windows: done on a hosted runner, see the plan.
 
 After the merge: official baselines, tag and feed publish. All of these stay listed in the roadmap row.

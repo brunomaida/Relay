@@ -104,6 +104,9 @@ public unsafe class MemorySink : PacketSink
         }
     }
 
+    // No consumer thread empties this ring at shutdown, so a drained payload would be lost on Dispose.
+    internal override bool TryDrainIn(ReadOnlySpan<byte> payload) => false;
+
     /// <inheritdoc/>
     public override void Flush() { }   // No consumer thread; nothing to flush.
 

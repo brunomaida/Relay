@@ -133,6 +133,8 @@ And in `SpscQueueSinkTests`, `AffinityCpuOutOfRange_ConsumerStillRuns`: a sink b
 [Fact] public void Spsc_ConsumerOutlivesStop_RecordsExceptionAndDeliversNothingToPrev();
 ```
 
+Superseded by S30: the merge of 1.2.1 removed the third test, because `Dispose` now keeps the ring of a live consumer. `QueueSinkShutdownTests` covers it.
+
 The third test uses a sink with `flushIntervalMs: 1`, a healthy counting predecessor in `Prev`, and a backend that signals `entered` and then waits on `gate`. Publish one item, wait for `entered`, publish a second, `Stop(50)`, `Dispose()`, set `gate`, and wait at most 5 s for the backend's `DisposeBackend`. Assert `ConsumerException` is `NullReferenceException` and the predecessor received 0 items.
 
 - [ ] **Step 2: Run them.** Expected: the architecture test and all three new tests fail. Run each new test in its own process: today they touch freed memory.
@@ -187,8 +189,8 @@ The third test uses a sink with `flushIntervalMs: 1`, a healthy counting predece
 
 They need the owner's machine and stay listed in the roadmap row. None is done in the cloud.
 
-1. Put Prim 0.2.1 on the local feed: the same `.nupkg` that GitHub Packages serves since 2026-12-29, never a second pack, because the lock files hold its hash. Prim S4.2 (ring parity on a quiet host) also runs before the merge.
-2. Quiet-host A/B. A is a worktree at `v1.2.0`; B is this branch. Copy `benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs` into A, with `SpscRing<` replaced by `SpscRingBuffer<` and `using Prim.Buffers;` by `using Relay.Buffers;`. Order A1 B1 B2 A2, from each root:
+1. Prim S4.2 (ring parity on a quiet host). Restore needs `GITHUB_PACKAGES_TOKEN` with `read:packages`; Prim 0.2.1 comes from GitHub Packages, never from a second pack, because the lock files hold its hash.
+2. Quiet-host A/B. A is a worktree at `v1.2.1` (the rings of v1.2.0 plus the S30 shutdown fix, which this branch also has); B is this branch. Copy `benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs` into A, with `SpscRing<` replaced by `SpscRingBuffer<` and `using Prim.Buffers;` by `using Relay.Buffers;`. Order A1 B1 B2 A2, from each root:
 
 ```powershell
 dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj -- --filter "*.RingBufferBenchmarks.*" "*.MpscBenchmarks.*" "*.QueuePipeThroughputBenchmarks.*" "*.BatchConsumeBenchmarks.*" --launchCount 2 --warmupCount 6 --iterationCount 10 --exporters json --artifacts <out>/<run>/main

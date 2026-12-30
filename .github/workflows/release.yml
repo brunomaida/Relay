@@ -1,11 +1,13 @@
 name: Release
-# Pack only: no push to any feed. Prim comes from GitHub Packages through NuGet.ci.config.
+# Pack only: no push to any feed. Prim comes from GitHub Packages.
 on:
   push:
     tags: ['v*']
 permissions:
   contents: read
   packages: read
+env:
+  GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 jobs:
   pack:
     runs-on: ubuntu-latest
@@ -16,9 +18,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '9.x'
-      - run: dotnet restore Relay.sln --locked-mode --configfile NuGet.ci.config
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: dotnet restore Relay.sln --locked-mode
       - run: dotnet build Relay.sln -c Release -warnaserror --no-restore
       - run: dotnet test Relay.sln -c Release --no-build --filter "Category!=Endurance&Category!=Stress&Category!=Perf"
       - name: Pack

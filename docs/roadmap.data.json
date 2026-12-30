@@ -6,11 +6,10 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2027-01-01",
+    "end": "2027-01-02",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
-      "bdn",
       "bug",
       "core",
       "docs",
@@ -21,7 +20,166 @@
       "testing",
       "tests"
     ],
-    "progress": 60,
+    "progress": 25,
+    "docs": [],
+    "children": [
+      {
+        "id": "P8",
+        "type": "phase",
+        "name": "Phase 8: Robustness Follow-ups",
+        "start": "2026-12-30",
+        "end": "2027-01-02",
+        "status": "wip",
+        "statusLabel": "In Progress",
+        "tags": [
+          "bug",
+          "core",
+          "sinks"
+        ],
+        "progress": 50,
+        "docs": [],
+        "children": [
+          {
+            "id": "S25",
+            "type": "spec",
+            "name": "TcpSink refused-connect socket leak",
+            "start": "2026-12-31",
+            "end": "2027-01-02",
+            "status": "todo",
+            "statusLabel": "Registered",
+            "tags": [
+              "core",
+              "sinks"
+            ],
+            "progress": 0,
+            "docs": [],
+            "reason": "`TcpSink.TryConnect` (`TcpSink.cs:186-190`) does not dispose its socket when `Connect` is refused, so the handle lives until finalization; found by the SWAN S5.5d review",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "Unreleased",
+            "verBadge": null
+          },
+          {
+            "id": "S30",
+            "type": "spec",
+            "name": "Queue sink shutdown correctness",
+            "start": "2026-12-30",
+            "end": "2027-01-01",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bug",
+              "core"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "fix-261230-s30-queue-sink-shutdown.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/archived/1.2.1/fix-261230-s30-queue-sink-shutdown.md)",
+                "title": "fix-261230-s30-queue-sink-shutdown.md)"
+              },
+              {
+                "name": "2026-12-30-s30-queue-sink-shutdown.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2026-12-30-s30-queue-sink-shutdown.md",
+                "title": "Implementation Report — s30-queue-sink-shutdown"
+              }
+            ],
+            "reason": "Shutdown drain to `Prev` never ends when `Prev` is full or a fork: `Stop` times out and `Dispose` frees the ring under a live consumer (uncatchable `AccessViolationException`, shipped in 1.2.0). Same branch: backlog lost into a stopped `Prev`, process exit when the final flush throws, drain and start docs. Found by the 2026-12-30 library review; S29 is held by the Prim adoption branch",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "PRJ",
+        "type": "phase",
+        "name": "Project & Cross-cutting Docs",
+        "start": "2026-04-23",
+        "end": "2027-01-02",
+        "statusLabel": "Reference",
+        "tags": [
+          "bug",
+          "docs",
+          "perf",
+          "receivers",
+          "release",
+          "sinks",
+          "testing",
+          "tests"
+        ],
+        "progress": 0,
+        "docs": [
+          {
+            "name": "2026-05-28-improve-readme-md-with-ascii-fancy-bird.md",
+            "type": "spec",
+            "path": "/docs/superpowers/plans/2026-05-28-improve-readme-md-with-ascii-fancy-bird.md",
+            "title": "Plan: Add Pipeline Topology Diagrams to README.md"
+          },
+          {
+            "name": "2026-05-28-ok-ent-o-siga-imperative-dragonfly.md",
+            "type": "spec",
+            "path": "/docs/superpowers/plans/2026-05-28-ok-ent-o-siga-imperative-dragonfly.md",
+            "title": "Context"
+          },
+          {
+            "name": "2026-08-20-native-alloc-footprint-guard.md",
+            "type": "spec",
+            "path": "/docs/superpowers/plans/2026-08-20-native-alloc-footprint-guard.md",
+            "title": "Plan: Native-allocation footprint regression guard (Relay)"
+          },
+          {
+            "name": "ci-test-failures.md",
+            "type": "report",
+            "path": "/changelog.d/archived/1.0.1/ci-test-failures.md",
+            "title": "Fixed"
+          },
+          {
+            "name": "feature-260526-14-shm-pipe-receivers.md",
+            "type": "report",
+            "path": "/changelog.d/archived/1.0.3/feature-260526-14-shm-pipe-receivers.md",
+            "title": "Summary"
+          },
+          {
+            "name": "fix-260526-receiver-desync-stall.md",
+            "type": "report",
+            "path": "/changelog.d/archived/1.0.3/fix-260526-receiver-desync-stall.md",
+            "title": "Summary"
+          },
+          {
+            "name": "260820-native-alloc-footprint-guard.md",
+            "type": "report",
+            "path": "/changelog.d/archived/1.2.0/260820-native-alloc-footprint-guard.md",
+            "title": "Added"
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "REL:1.2.1",
+    "type": "release",
+    "name": "1.2.1 · 2026-12-30",
+    "version": "1.2.1",
+    "released": true,
+    "start": "2026-11-25",
+    "end": "2026-12-30",
+    "status": "wip",
+    "statusLabel": "In Progress",
+    "tags": [
+      "bdn",
+      "core",
+      "perf",
+      "testing",
+      "tests"
+    ],
+    "progress": 90,
     "docs": [],
     "children": [
       {
@@ -57,52 +215,14 @@
                 "name": "feature-261125-swan-hot-route-proofs.md",
                 "type": "report",
                 "path": "/changelog.d/feature-261125-swan-hot-route-proofs.md",
-                "title": "Tests"
+                "title": "feature-261125-swan-hot-route-proofs.md"
               }
             ],
             "reason": "SWAN S5.5d: flow tests for 41 of the 48 frozen SWAN hot routes of Relay (34 new under `tests/Relay.Tests/SwanRoutes/`, 7 existing tests linked); 7 owner-signed H3 exclusions (5 type-level hops, 2 unreachable exits); the `.swan/` slice and its links; S23 is held by another local branch",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
-            "version": "Unreleased",
-            "verBadge": null
-          }
-        ]
-      },
-      {
-        "id": "P8",
-        "type": "phase",
-        "name": "Phase 8: Robustness Follow-ups",
-        "start": "2026-12-30",
-        "end": "2027-01-01",
-        "status": "todo",
-        "statusLabel": "Registered",
-        "tags": [
-          "core",
-          "sinks"
-        ],
-        "progress": 0,
-        "docs": [],
-        "children": [
-          {
-            "id": "S25",
-            "type": "spec",
-            "name": "TcpSink refused-connect socket leak",
-            "start": "2026-12-30",
-            "end": "2027-01-01",
-            "status": "todo",
-            "statusLabel": "Registered",
-            "tags": [
-              "core",
-              "sinks"
-            ],
-            "progress": 0,
-            "docs": [],
-            "reason": "`TcpSink.TryConnect` (`TcpSink.cs:186-190`) does not dispose its socket when `Connect` is refused, so the handle lives until finalization; found by the SWAN S5.5d review",
-            "is_branch": false,
-            "start_synthetic": true,
-            "end_synthetic": true,
-            "version": "Unreleased",
+            "version": "1.2.1",
             "verBadge": null
           }
         ]
@@ -137,7 +257,7 @@
               {
                 "name": "refactor-261218-path-tiers.md)",
                 "type": "report",
-                "path": "/[](../changelog.d/refactor-261218-path-tiers.md)",
+                "path": "/[](../changelog.d/archived/1.2.1/refactor-261218-path-tiers.md)",
                 "title": "refactor-261218-path-tiers.md)"
               },
               {
@@ -151,7 +271,7 @@
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
-            "version": "Unreleased",
+            "version": "1.2.1",
             "verBadge": null
           }
         ]
@@ -194,7 +314,7 @@
               {
                 "name": "chore-261225-s27-linux-cloud-bench.md",
                 "type": "report",
-                "path": "/changelog.d/chore-261225-s27-linux-cloud-bench.md",
+                "path": "/changelog.d/archived/1.2.1/chore-261225-s27-linux-cloud-bench.md",
                 "title": "chore/261225-s27-linux-cloud-bench — 2026-12-26"
               },
               {
@@ -202,19 +322,13 @@
                 "type": "report",
                 "path": "/docs/reports/2026-12-26-s27-linux-cloud-bench.md",
                 "title": "Linux cloud benchmark reference (S27)"
-              },
-              {
-                "name": "docs-261226-linux-bench-doc-metadata.md",
-                "type": "report",
-                "path": "/changelog.d/docs-261226-linux-bench-doc-metadata.md",
-                "title": "docs/261226-linux-bench-doc-metadata — 2026-12-26"
               }
             ],
             "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair on a Linux cloud VM, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
-            "version": "Unreleased",
+            "version": "1.2.1",
             "verBadge": null
           }
         ]
@@ -251,153 +365,16 @@
                 "type": "spec",
                 "path": "/docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md",
                 "title": "S28 Relay.Pipes: Design"
-              },
-              {
-                "name": "docs-261228-s28-relay-pipes-design.md",
-                "type": "report",
-                "path": "/changelog.d/docs-261228-s28-relay-pipes-design.md",
-                "title": "docs/261228-s28-relay-pipes-design — 2026-12-29"
               }
             ],
             "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Pending on the owner's machine: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
-            "version": "Unreleased",
+            "version": "1.2.1",
             "verBadge": null
           }
         ]
-      },
-      {
-        "id": "P12",
-        "type": "phase",
-        "name": "Phase 12: Prim Adoption",
-        "start": "2026-12-29",
-        "end": "2026-12-31",
-        "status": "wip",
-        "statusLabel": "In Progress",
-        "tags": [
-          "core"
-        ],
-        "progress": 60,
-        "docs": [],
-        "children": [
-          {
-            "id": "S29",
-            "type": "spec",
-            "name": "Relay adopts Prim: typed rings, clock, affinity, native buffers",
-            "start": "2026-12-29",
-            "end": "2026-12-31",
-            "status": "wip",
-            "statusLabel": "In Progress",
-            "tags": [
-              "core"
-            ],
-            "progress": 60,
-            "docs": [
-              {
-                "name": "2026-12-29-s29-prim-adoption-design.md",
-                "type": "spec",
-                "path": "/docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md",
-                "title": "S29 Relay adopts Prim: Design"
-              },
-              {
-                "name": "2026-12-29-s29-prim-adoption.md",
-                "type": "report",
-                "path": "/docs/superpowers/reports/2026-12-29-s29-prim-adoption.md",
-                "title": "Implementation Report — s29-prim-adoption"
-              },
-              {
-                "name": "refactor-261229-s29-prim-adoption.md",
-                "type": "report",
-                "path": "/changelog.d/refactor-261229-s29-prim-adoption.md",
-                "title": "refactor/261229-s29-prim-adoption — 2026-12-29"
-              }
-            ],
-            "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.1]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. Code done and reviewed; stays open until the owner-machine steps in the plan pass: Prim 0.2.1 on the local feed (published on GitHub Packages 2026-12-29), quiet-host A/B against v1.2.0 (include `BatchConsumeBenchmarks`: batch 4 read 1.4 to 1.7 times slower in the cloud), official baselines, tag, feed publish. New group P12: first production dependency",
-            "is_branch": false,
-            "start_synthetic": false,
-            "end_synthetic": false,
-            "version": "Unreleased",
-            "verBadge": null
-          }
-        ]
-      },
-      {
-        "id": "PRJ",
-        "type": "phase",
-        "name": "Project & Cross-cutting Docs",
-        "start": "2026-04-23",
-        "end": "2027-01-01",
-        "statusLabel": "Reference",
-        "tags": [
-          "bug",
-          "docs",
-          "perf",
-          "receivers",
-          "release",
-          "sinks",
-          "testing",
-          "tests"
-        ],
-        "progress": 0,
-        "docs": [
-          {
-            "name": "2026-05-28-improve-readme-md-with-ascii-fancy-bird.md",
-            "type": "spec",
-            "path": "/docs/superpowers/plans/2026-05-28-improve-readme-md-with-ascii-fancy-bird.md",
-            "title": "Plan: Add Pipeline Topology Diagrams to README.md"
-          },
-          {
-            "name": "2026-05-28-ok-ent-o-siga-imperative-dragonfly.md",
-            "type": "spec",
-            "path": "/docs/superpowers/plans/2026-05-28-ok-ent-o-siga-imperative-dragonfly.md",
-            "title": "Context"
-          },
-          {
-            "name": "2026-08-20-native-alloc-footprint-guard.md",
-            "type": "spec",
-            "path": "/docs/superpowers/plans/2026-08-20-native-alloc-footprint-guard.md",
-            "title": "Plan: Native-allocation footprint regression guard (Relay)"
-          },
-          {
-            "name": "docs-260917-0-adr-convention-migration.md",
-            "type": "report",
-            "path": "/changelog.d/docs-260917-0-adr-convention-migration.md",
-            "title": "Docs"
-          },
-          {
-            "name": "refactor-260924-24-roadmap-id-standard.md",
-            "type": "report",
-            "path": "/changelog.d/refactor-260924-24-roadmap-id-standard.md",
-            "title": "Docs"
-          },
-          {
-            "name": "ci-test-failures.md",
-            "type": "report",
-            "path": "/changelog.d/archived/1.0.1/ci-test-failures.md",
-            "title": "Fixed"
-          },
-          {
-            "name": "feature-260526-14-shm-pipe-receivers.md",
-            "type": "report",
-            "path": "/changelog.d/archived/1.0.3/feature-260526-14-shm-pipe-receivers.md",
-            "title": "Summary"
-          },
-          {
-            "name": "fix-260526-receiver-desync-stall.md",
-            "type": "report",
-            "path": "/changelog.d/archived/1.0.3/fix-260526-receiver-desync-stall.md",
-            "title": "Summary"
-          },
-          {
-            "name": "260820-native-alloc-footprint-guard.md",
-            "type": "report",
-            "path": "/changelog.d/archived/1.2.0/260820-native-alloc-footprint-guard.md",
-            "title": "Added"
-          }
-        ],
-        "children": []
       }
     ]
   },
@@ -1465,20 +1442,7 @@
               "release"
             ],
             "progress": 100,
-            "docs": [
-              {
-                "name": "chore-260924-roadmap-project-mode.md",
-                "type": "report",
-                "path": "/changelog.d/chore-260924-roadmap-project-mode.md",
-                "title": "Docs"
-              },
-              {
-                "name": "docs-260921-5-doc-sync.md",
-                "type": "report",
-                "path": "/changelog.d/docs-260921-5-doc-sync.md",
-                "title": "Docs"
-              }
-            ],
+            "docs": [],
             "reason": "Release workflow, GitHub Packages + NuGet publishing, symbols",
             "is_branch": false,
             "start_synthetic": true,

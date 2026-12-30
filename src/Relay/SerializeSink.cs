@@ -33,6 +33,10 @@ public sealed class SerializeSink<T> : DispatchSink<T> where T : unmanaged
         return true;
     }
 
+    // Asks the target directly: Accept returns true even when the target drops the payload.
+    internal override bool TryDrainIn(in T item) =>
+        _target.TryDrainIn(MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(in item, 1)));
+
     /// <inheritdoc/>
     public override void Flush()   => _target.Flush();
 

@@ -72,6 +72,9 @@ public unsafe class MemorySink<T> : DispatchSink<T> where T : unmanaged
         }
     }
 
+    // No consumer thread empties this ring at shutdown, so a drained item would be lost on Dispose.
+    internal override bool TryDrainIn(in T item) => false;
+
     public override void Flush() { }
 
     ~MemorySink()
