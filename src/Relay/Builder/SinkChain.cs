@@ -22,7 +22,7 @@ public sealed class SinkChain<T, THead>
     /// <summary>
     /// Appends <paramref name="next"/> as the fallback for the current tail. If
     /// <paramref name="next"/> is a <see cref="SpscQueueSink{T}"/> or <see cref="MpscQueueSink{T}"/>,
-    /// wires its <c>Prev</c> pointer so recovery can drain back to the predecessor.
+    /// wires its <c>Prev</c> pointer so its shutdown can drain back to the predecessor.
     /// </summary>
     public SinkChain<T, THead> To(DispatchSink<T> next)
     {

@@ -17,10 +17,9 @@ namespace Relay;
 /// <see cref="FlushBackend"/>, <see cref="TryRecoverBackend"/>, and <see cref="TryDrainToPrev"/>
 /// on a flush-interval cadence.
 /// <para>
-/// Recovery drain: on flush interval, if <see cref="DispatchSink{T}.Next"/> (set via builder as
-/// <see cref="Prev"/>) has recovered, items buffered during failure are drained back upstream.
-/// Drain-to-Prev is SPSC w.r.t. Prev — the consumer thread is the sole caller of Prev.Enqueue
-/// during drain, matching the single-consumer contract on this ring.
+/// Shutdown drain: after <see cref="Stop"/>, items left in the ring are offered to <see cref="Prev"/> on the
+/// flush deadline; an item it refuses goes to this sink's own backend. It never runs before <see cref="Stop"/>.
+/// Producers must be stopped first: an SPSC <see cref="Prev"/> accepts one writer.
 /// </para>
 /// <para>Thread safety: <c>multi-producer-safe via Interlocked CAS</c>. Any number of threads may
 /// call <see cref="DispatchSink{T}.Enqueue"/> concurrently. Do NOT wrap <c>Enqueue</c> in an

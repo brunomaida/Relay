@@ -17,8 +17,8 @@ namespace Relay;
 /// Consumer thread runs <see cref="WriteToBackend"/>, <see cref="FlushBackend"/>,
 /// <see cref="TryRecoverBackend"/>, and <see cref="TryDrainToPrev"/> on a flush-interval cadence.
 /// <para>
-/// Recovery drain: on flush interval, if <see cref="PacketSink.Next"/> (set via builder as
-/// <see cref="Prev"/>) has recovered, byte payloads buffered during failure are drained back upstream.
+/// Shutdown drain: after <see cref="Stop"/>, payloads left in the ring are offered to <see cref="Prev"/> on the
+/// flush deadline; an payload it refuses goes to this sink's own backend. It never runs before <see cref="Stop"/>.
 /// </para>
 /// <para>Thread safety: <c>multi-producer-safe via Interlocked CAS</c>. Any number of threads may
 /// call <see cref="PacketSink.Enqueue"/> concurrently. Do NOT wrap <c>Enqueue</c> in an external

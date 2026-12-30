@@ -150,6 +150,9 @@ public unsafe class SharedMemorySpscSink : PacketSink
         }
     }
 
+    // Accept has no full check, so a drained frame could overwrite one the reader has not read.
+    internal override bool TryDrainIn(ReadOnlySpan<byte> payload) => false;
+
     /// <inheritdoc/>
     public override void Flush() { }
 

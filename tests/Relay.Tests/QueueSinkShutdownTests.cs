@@ -49,6 +49,27 @@ public sealed class QueueSinkShutdownTests
 
     [Theory]
     [InlineData(Kind.Spsc), InlineData(Kind.Mpsc), InlineData(Kind.PacketSpsc), InlineData(Kind.PacketMpsc)]
+    public void Stop_PrevRunningWithRoom_DrainsBacklogToPrev(Kind kind)
+    {
+        var prev     = Create(kind);
+        var fallback = Create(kind);
+        Link(prev, fallback);
+        fallback.Probe.Gate.Reset();
+        prev.Start();
+        fallback.Start();
+        for (int i = 0; i < Backlog; i++) fallback.Send(i);
+
+        StopHeldBacklog(fallback);
+        prev.Stop(StopTimeoutMs);
+
+        prev.Probe.Written.Should().NotBeEmpty("the backlog beyond the held batch drains to Prev");
+        fallback.Probe.Written.Concat(prev.Probe.Written).Should().Equal(Enumerable.Range(0, Backlog));
+        prev.Dispose();
+        fallback.Dispose();
+    }
+
+    [Theory]
+    [InlineData(Kind.Spsc), InlineData(Kind.Mpsc), InlineData(Kind.PacketSpsc), InlineData(Kind.PacketMpsc)]
     public void Stop_PrevIsFork_DeliversEachItemOncePerBranch(Kind kind)
     {
         var primary  = Create(kind);

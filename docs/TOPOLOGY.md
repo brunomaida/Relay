@@ -390,7 +390,9 @@ created: 2026-06-11
   TryDrainIn by p1 type:
     queue sink (SPSC / MPSC)    healthy, consumer running, ring not full
     FilterSink, SerializeSink   asks the downstream / target sink
-    ForkSink, Multi*, Memory*   false: no confirmed delivery (p2 writes the item itself)
+    BatchSink, HttpBatchSink    also false for an oversized payload or an open breaker
+    ForkSink, Multi*, Memory*,
+    SharedMemorySpscSink        false: no confirmed delivery (p2 writes the item itself)
     other sinks                 healthy and Accept returned true
 
   Shutdown order: stop the producers, then stop and dispose the sinks from last to first.
@@ -423,7 +425,7 @@ created: 2026-06-11
 
   .To(next):
        if next is SpscQueueSink<T> / MpscQueueSink<T>:
-           next.Prev = _tail          ← recovery drain link
+           next.Prev = _tail          ← shutdown drain link
        _tail.Next = next              ← fallback routing link
        _tail = next
 

@@ -16,8 +16,8 @@ namespace Relay;
 /// Consumer thread runs <see cref="WriteToBackend"/>, <see cref="FlushBackend"/>,
 /// <see cref="TryRecoverBackend"/>, and <see cref="TryDrainToPrev"/> on a flush-interval cadence.
 /// <para>
-/// Recovery drain: on flush interval, if <see cref="DispatchSink{T}.Next"/> (set via builder as
-/// <see cref="Prev"/>) has recovered, items buffered during failure are drained back upstream.
+/// Shutdown drain: after <see cref="Stop"/>, items left in the ring are offered to <see cref="Prev"/> on the
+/// flush deadline; an item it refuses goes to this sink's own backend. It never runs before <see cref="Stop"/>.
 /// </para>
 /// <para>Thread safety: <c>single-producer</c>. Only one thread may call
 /// <see cref="DispatchSink{T}.Enqueue"/> at a time. The consumer thread that drains the ring is

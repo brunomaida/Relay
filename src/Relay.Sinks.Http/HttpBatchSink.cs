@@ -78,6 +78,10 @@ public abstract class HttpBatchSink : BatchSink
     /// <summary>Optional hook to add per-request headers (auth, vendor-specific).</summary>
     protected virtual void ConfigureRequest(HttpRequestMessage request) { }
 
+    // An open breaker drops batches while IsHealthy stays true: leave the backlog with the caller.
+    internal override bool TryDrainIn(ReadOnlySpan<byte> payload) =>
+        HfClock.NowTicks >= Volatile.Read(ref _breakerOpenUntilTicks) && base.TryDrainIn(payload);
+
     /// <inheritdoc/>
     protected sealed override void OnFlush(ReadOnlySpan<byte> batch)
     {

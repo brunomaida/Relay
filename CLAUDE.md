@@ -194,7 +194,7 @@ cleaner and costs nothing at runtime.
 ## `SpscQueueSink<T>` lifecycle
 - `Start()` must be called before `Enqueue` — spawns consumer thread and pre-faults the ring.
 - `Stop(drainTimeoutMs)` signals stop and joins with drain window. `Dispose()` calls `Stop()` — always dispose via `using` or explicit `Stop`. The native ring is freed only once the consumer thread has ended.
-- `IsConsuming` is false only after the consumer thread exits due to an unhandled exception.
+- `IsConsuming` is true from `Start()` until `Stop()` or a consumer crash; `TryDrainIn` relies on it.
 - `ConsumerException` is set in the catch block; read only on cold path (diagnostic).
 
 # Concrete Sinks

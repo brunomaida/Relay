@@ -26,10 +26,10 @@ public sealed class HttpBatchSinkTests
 {
     private sealed class TestHttpBatchSink : HttpBatchSink
     {
-        public TestHttpBatchSink(HttpClient client, Uri endpoint)
+        public TestHttpBatchSink(HttpClient client, Uri endpoint, int cbFailures = 3, int cbOpenDurationMs = 100)
             : base(client, endpoint,
                    ringCapacity: 4096, batchCapacity: 256, flushIntervalMs: 50,
-                   cbFailures: 3, cbOpenDurationMs: 100, sinkName: "test") { }
+                   cbFailures, cbOpenDurationMs, sinkName: "test") { }
 
         protected override string ContentType => "application/octet-stream";
     }
@@ -107,6 +107,31 @@ public sealed class HttpBatchSinkTests
 
         received.Count.Should().Be(requestsBefore, "breaker open suppresses the request");
         sink.BreakerOpenCount.Should().BeGreaterThan(0);
+    }
+
+    [Fact]
+    public void TryDrainIn_BreakerOpen_LeavesPayloadWithCaller()
+    {
+        var (server, _) = BuildServer(HttpStatusCode.InternalServerError);
+        using var sink = new TestHttpBatchSink(server.CreateClient(), new Uri("http://localhost/ingest"), cbFailures: 1, cbOpenDurationMs: 60_000);
+        sink.Start();
+        sink.TryDrainIn(new byte[] { 1 }).Should().BeTrue("the breaker is closed");
+        sink.Flush();
+        WaitFor(() => sink.BreakerOpenCount > 0, timeoutMs: 5_000);
+
+        sink.IsHealthy.Should().BeTrue("the breaker does not change health");
+        sink.TryDrainIn(new byte[] { 2 }).Should().BeFalse("an open breaker would drop the batch");
+    }
+
+    [Fact]
+    public void TryDrainIn_PayloadLargerThanScratch_LeavesPayloadWithCaller()
+    {
+        var (server, _) = BuildServer();
+        using var sink = new TestHttpBatchSink(server.CreateClient(), new Uri("http://localhost/ingest"));
+        sink.Start();
+
+        sink.TryDrainIn(new byte[257]).Should().BeFalse("the 256-byte scratch buffer would drop it");
+        sink.TryDrainIn(new byte[256]).Should().BeTrue();
     }
 
     [Fact]
