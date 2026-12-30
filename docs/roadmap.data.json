@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2026-12-31",
+    "end": "2027-01-01",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -21,7 +21,7 @@
       "testing",
       "tests"
     ],
-    "progress": 60,
+    "progress": 65,
     "docs": [],
     "children": [
       {
@@ -74,14 +74,14 @@
         "type": "phase",
         "name": "Phase 8: Robustness Follow-ups",
         "start": "2026-12-29",
-        "end": "2026-12-31",
-        "status": "todo",
-        "statusLabel": "Registered",
+        "end": "2027-01-01",
+        "status": "wip",
+        "statusLabel": "In Progress",
         "tags": [
           "core",
           "sinks"
         ],
-        "progress": 0,
+        "progress": 30,
         "docs": [],
         "children": [
           {
@@ -99,6 +99,26 @@
             "progress": 0,
             "docs": [],
             "reason": "`TcpSink.TryConnect` (`TcpSink.cs:186-190`) does not dispose its socket when `Connect` is refused, so the handle lives until finalization; found by the SWAN S5.5d review",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "Unreleased",
+            "verBadge": null
+          },
+          {
+            "id": "S30",
+            "type": "spec",
+            "name": "Queue sink shutdown correctness",
+            "start": "2026-12-30",
+            "end": "2027-01-01",
+            "status": "wip",
+            "statusLabel": "In Progress",
+            "tags": [
+              "core"
+            ],
+            "progress": 60,
+            "docs": [],
+            "reason": "Shutdown drain to `Prev` never ends when `Prev` is full or a fork: `Stop` times out and `Dispose` frees the ring under a live consumer (uncatchable `AccessViolationException`, shipped in 1.2.0). Same branch: backlog lost into a stopped `Prev`, process exit when the final flush throws, drain and start docs. Found by the 2026-12-30 library review; S29 is held by the Prim adoption branch",
             "is_branch": false,
             "start_synthetic": true,
             "end_synthetic": true,
@@ -273,7 +293,7 @@
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2026-12-31",
+        "end": "2027-01-01",
         "statusLabel": "Reference",
         "tags": [
           "bug",
