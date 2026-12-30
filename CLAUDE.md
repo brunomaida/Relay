@@ -69,9 +69,10 @@ Full type tree and directory map: `docs/TOPOLOGY.md`.
 - On any failure (`IsHealthy == false` OR `Accept == false`), `Next?.Enqueue(item)` is called.
 - `Next == null` → silent drop. No exception, no log.
 
-## `Prev` (recovery drain)
+## `Prev` (shutdown drain)
 - Set by `SinkChain.To()` on `SpscQueueSink<T>` and `MpscQueueSink<T>` instances.
-- Used in `TryDrainToPrev()`: when the predecessor recovers, the fallback pipe drains accumulated items back upstream.
+- Used in `TryDrainToPrev()`, after `Stop` only: the fallback offers its backlog through `Prev.TryDrainIn`, which never routes to `Next`; a refused item goes to the fallback's own backend. Never call `Prev.Enqueue` there: `Prev.Next` is the ring being drained.
+- A new composite sink overrides `TryDrainIn` when its `Accept` can return true without a delivery.
 - Only `SpscQueueSink` / `MpscQueueSink` participate in `Prev`-based drain. Other `DispatchSink<T>` subclasses do not get `Prev` wired.
 
 ## `MultiSink<T>` semantics
@@ -140,9 +141,8 @@ layout:
   advancing head — recycles the slot for the next producer generation.
 - Max payload length: `2^31 - 2 = 0x7FFFFFFE` (one less than the padding sentinel).
 
-**Prev-based recovery drain** applies to both MPSC consumer sinks just as for SPSC — the
-drain runs on the single consumer thread, with the same narrow-window caveat on concurrent
-resumed producers.
+**Prev-based shutdown drain** applies to both MPSC consumer sinks just as for SPSC — the
+drain runs on the single consumer thread, and producers must be stopped first.
 
 ## Packet-sink hierarchy
 
@@ -193,7 +193,7 @@ cleaner and costs nothing at runtime.
 
 ## `SpscQueueSink<T>` lifecycle
 - `Start()` must be called before `Enqueue` — spawns consumer thread and pre-faults the ring.
-- `Stop(drainTimeoutMs)` signals stop and joins with drain window. `Dispose()` calls `Stop()` — always dispose via `using` or explicit `Stop`.
+- `Stop(drainTimeoutMs)` signals stop and joins with drain window. `Dispose()` calls `Stop()` — always dispose via `using` or explicit `Stop`. The native ring is freed only once the consumer thread has ended.
 - `IsConsuming` is false only after the consumer thread exits due to an unhandled exception.
 - `ConsumerException` is set in the catch block; read only on cold path (diagnostic).
 
