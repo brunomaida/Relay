@@ -48,7 +48,7 @@ public abstract class SpscQueueSink : PacketSink
     /// <inheritdoc/>
     public override bool IsHealthy => _healthy;
 
-    /// <summary>False only when the consumer thread exited due to an unhandled exception.</summary>
+    /// <summary>True from <see cref="Start"/> until <see cref="Stop"/> or a consumer crash.</summary>
     public bool IsConsuming => _running && _consumerException is null;
 
     /// <summary>Non-null when the consumer thread crashed. Read on cold path only.</summary>
@@ -115,6 +115,9 @@ public abstract class SpscQueueSink : PacketSink
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected override bool Accept(ReadOnlySpan<byte> payload) => _ring.TryPublish(payload);
 
+    // Without a live consumer the ring is never read (and a disposed ring is freed memory).
+    internal override bool TryDrainIn(ReadOnlySpan<byte> payload) => IsConsuming && base.TryDrainIn(payload);
+
     /// <summary>Writes a single payload to the backend. Called exclusively on the consumer thread.</summary>
     protected abstract void WriteToBackend(ReadOnlySpan<byte> payload);
 
@@ -178,7 +181,7 @@ public abstract class SpscQueueSink : PacketSink
                     }
                     else
                     {
-                        Thread.Sleep(SleepMs);
+                        Thread.Sleep(SleepMs); // [cold-path]
                         checkDeadline = true;
                     }
                     idleSpin++;
@@ -215,22 +218,25 @@ public abstract class SpscQueueSink : PacketSink
         }
         finally
         {
-            FlushBackend();
-            DisposeBackend();
+            CloseBackend();
         }
     }
 
-    // On shutdown, drains ring payloads back to the predecessor (which has recovered).
-    // Gated on !_running: if drain ran during _running=true the consumer thread calling
-    // Prev.Enqueue here would race with the original producer — two writers on a SPSC ring.
+    // An exception that leaves this thread ends the process, so both steps are guarded and the first error is kept.
+    private void CloseBackend()
+    {
+        try { FlushBackend(); }   catch (Exception ex) { _consumerException ??= ex; }
+        try { DisposeBackend(); } catch (Exception ex) { _consumerException ??= ex; }
+    }
+
+    // Shutdown only: offers the backlog to Prev, one payload at a time, until Prev refuses one or the Stop deadline passes.
+    // Producers must be stopped first: on an SPSC Prev this thread becomes the only producer.
     private void TryDrainToPrev()
     {
-        if (_running) return;
-        if (Prev is not { IsHealthy: true }) return;
-        while (_ring.TryPeek(out var payload, out int advance))
+        if (_running || Prev is not { } prev) return;
+        while (ShouldKeepDraining() && _ring.TryPeek(out var payload, out int advance))
         {
-            if (!Prev.IsHealthy) break;
-            Prev.Enqueue(payload);
+            if (!prev.TryDrainIn(payload)) return;
             _ring.Advance(advance);
         }
     }

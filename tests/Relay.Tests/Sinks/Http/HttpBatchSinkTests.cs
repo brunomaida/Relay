@@ -26,10 +26,10 @@ public sealed class HttpBatchSinkTests
 {
     private sealed class TestHttpBatchSink : HttpBatchSink
     {
-        public TestHttpBatchSink(HttpClient client, Uri endpoint)
+        public TestHttpBatchSink(HttpClient client, Uri endpoint, int cbFailures = 3, int cbOpenDurationMs = 100)
             : base(client, endpoint,
                    ringCapacity: 4096, batchCapacity: 256, flushIntervalMs: 50,
-                   cbFailures: 3, cbOpenDurationMs: 100, sinkName: "test") { }
+                   cbFailures, cbOpenDurationMs, sinkName: "test") { }
 
         protected override string ContentType => "application/octet-stream";
     }
@@ -107,6 +107,33 @@ public sealed class HttpBatchSinkTests
 
         received.Count.Should().Be(requestsBefore, "breaker open suppresses the request");
         sink.BreakerOpenCount.Should().BeGreaterThan(0);
+    }
+
+    [Theory]
+    [InlineData(60_000)] // breaker open
+    [InlineData(0)]      // open window over, no successful probe yet
+    public void TryDrainIn_EndpointFailing_LeavesPayloadWithCaller(int cbOpenDurationMs)
+    {
+        var (server, _) = BuildServer(HttpStatusCode.InternalServerError);
+        using var sink = new TestHttpBatchSink(server.CreateClient(), new Uri("http://localhost/ingest"), cbFailures: 1, cbOpenDurationMs);
+        sink.Start();
+        sink.TryDrainIn(new byte[] { 1 }).Should().BeTrue("no request has failed");
+        sink.Flush();
+        WaitFor(() => sink.BreakerOpenCount > 0, timeoutMs: 5_000);
+
+        sink.IsHealthy.Should().BeTrue("the breaker does not change health");
+        sink.TryDrainIn(new byte[] { 2 }).Should().BeFalse("the endpoint still fails");
+    }
+
+    [Fact]
+    public void TryDrainIn_PayloadLargerThanScratch_LeavesPayloadWithCaller()
+    {
+        var (server, _) = BuildServer();
+        using var sink = new TestHttpBatchSink(server.CreateClient(), new Uri("http://localhost/ingest"));
+        sink.Start();
+
+        sink.TryDrainIn(new byte[257]).Should().BeFalse("the 256-byte scratch buffer would drop it");
+        sink.TryDrainIn(new byte[256]).Should().BeTrue();
     }
 
     [Fact]

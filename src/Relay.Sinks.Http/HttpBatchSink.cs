@@ -78,6 +78,10 @@ public abstract class HttpBatchSink : BatchSink
     /// <summary>Optional hook to add per-request headers (auth, vendor-specific).</summary>
     protected virtual void ConfigureRequest(HttpRequestMessage request) { }
 
+    // A failing endpoint drops batches while IsHealthy stays true: keep the backlog out until a request succeeds.
+    internal override bool TryDrainIn(ReadOnlySpan<byte> payload) =>
+        Volatile.Read(ref _failures) == 0 && base.TryDrainIn(payload);
+
     /// <inheritdoc/>
     protected sealed override void OnFlush(ReadOnlySpan<byte> batch)
     {

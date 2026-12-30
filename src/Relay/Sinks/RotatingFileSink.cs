@@ -65,7 +65,7 @@ public sealed class RotatingFileSink : SpscQueueSink
         _maxFiles       = maxFiles;
         _writeBuffer    = GC.AllocateArray<byte>(writeBufferCapacity, pinned: true);
         _header         = header ?? ReadOnlyMemory<byte>.Empty;
-        _utcNow               = utcNow ?? (static () => DateTime.UtcNow);
+        _utcNow               = utcNow ?? (static () => DateTime.UtcNow); // [cold-path]
         _currentDay           = _utcNow().Date;
         _nextDayBoundaryTicks = ComputeNextDayBoundaryTicks();
     }
@@ -202,8 +202,8 @@ public sealed class RotatingFileSink : SpscQueueSink
         try
         {
             var files = Directory.GetFiles(_dir, $"{_prefix}-*.log")
-                                 .OrderByDescending(f => f)
-                                 .Skip(_maxFiles)
+                                 .OrderByDescending(f => f) // [cold-path]
+                                 .Skip(_maxFiles) // [cold-path]
                                  .ToArray();
             foreach (var f in files) File.Delete(f);
         }

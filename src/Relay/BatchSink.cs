@@ -40,6 +40,9 @@ public abstract class BatchSink : SpscQueueSink
     /// <summary>Number of payloads dropped because their length exceeded <see cref="BatchCapacity"/>.</summary>
     public long OversizedDropCount => Volatile.Read(ref _oversizedDropCount);
 
+    // WriteToBackend drops an oversized payload: leave it with the caller.
+    internal override bool TryDrainIn(ReadOnlySpan<byte> payload) => payload.Length <= _scratch.Length && base.TryDrainIn(payload);
+
     /// <inheritdoc/>
     protected sealed override void WriteToBackend(ReadOnlySpan<byte> payload)
     {

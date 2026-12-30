@@ -65,13 +65,14 @@ created: 2026-06-11
        ├── SpscQueueSink  (abstract, non-generic)
        │       │  _ring: SpscByteRingBuffer      ← lock-free length-prefixed SPSC ring
        │       │  _healthy: volatile bool
-       │       │  Prev: PacketSink?              ← drain-to-prev on recovery
+       │       │  Prev: PacketSink?              ← drain-to-prev at shutdown
        │       │
        │       ├── FileSink          (sealed)  ← byte append to FileStream, POH buffer
        │       ├── RotatingFileSink  (sealed)  ← size + date rotation, max-file cleanup
        │       ├── NamedPipeSink     (sealed)  ← length-prefixed named-pipe client
        │       ├── UdpSink           (sealed)  ← UDP datagrams
        │       ├── TcpSink           (sealed)  ← length-framed TCP, POH send buffer
+       │       ├── UnixSocketSink    (sealed)  ← Unix domain socket client, 4-byte BE length prefix (linux/macos)
        │       └── BatchSink  (abstract)
        │               │  _scratch: byte[] POH  ← accumulates payloads per batch
        │               │  OversizedDropCount    ← observable counter
@@ -97,9 +98,10 @@ created: 2026-06-11
        │  Native memory fill-once buffer, linear layout with 4-byte BE headers
        │  DrainTo(PacketSink) ← called externally on recovery
 
-  SharedMemorySink  (sealed)  ← synchronous PacketSink, Log2 MMF wire protocol
+  SharedMemorySpscSink  (unsealed, Windows-only)  ← synchronous PacketSink, Log2 MMF wire protocol
        │  Named MemoryMappedFile ring (128-byte header + data area)
        │  No consumer thread — writes synchronously on producer thread
+       │  SharedMemorySink (sealed, [Obsolete]) = compat shim deriving from it (Sinks/_Compat)
 
   ─────────────────────────────────────────────────────────────────────────────
   PacketCallback<TState>  (delegate, namespace Relay)
@@ -140,7 +142,8 @@ created: 2026-06-11
   │                            SpscByteRingBuffer, MpscByteRingBuffer    [internal]
   ├── namespace Relay.Sinks    FileStreamSink<T>, MmfSink<T>, TcpSink<T>, MemorySink<T>
   │                            FileSink, RotatingFileSink, NamedPipeSink,
-  │                            UdpSink, TcpSink, MemorySink, SharedMemorySink
+  │                            UdpSink, TcpSink, MemorySink, SharedMemorySpscSink,
+  │                            UnixSocketSink, SharedMemorySink [Obsolete]
   ├── namespace Relay.Receivers UdpReceiver<TState>, TcpReceiver<TState>,
   │                            SharedMemorySpscReceiver<TState>, NamedPipeReceiver<TState>
   ├── namespace Relay.Builder  RelayBuilder, SinkChain<T,THead>, MultiBuilder<T>,
@@ -312,7 +315,7 @@ created: 2026-06-11
                                      │    on flush deadline:           │
                                      │      FlushBackend()             │
                                      │      TryRecoverBackend()        │
-                                     │      TryDrainToPrev()           │
+                                     │      TryDrainToPrev() (stopping)│
                                      └─────────────────────────────────┘
                                             │         │
                                      catch(Exception) │
@@ -320,6 +323,8 @@ created: 2026-06-11
                                        _healthy stays false
                                             │
                                      finally: FlushBackend, DisposeBackend
+                                       (each guarded: an exception goes to
+                                        ConsumerException, never off the thread)
 
   ShouldKeepDraining():
     _running = true    → continue
@@ -331,6 +336,9 @@ created: 2026-06-11
     Volatile.Write(_drainDeadlineTicks, now + timeout)
     _running = false
     _thread.Join(timeout)
+
+  Dispose(): Stop(), then free the native ring only if the consumer thread has ended.
+    A thread that outlived the Join keeps its ring; a later Dispose() frees it.
 
   (SpscQueueSink non-generic follows the same loop; WriteToBackend receives ReadOnlySpan<byte>)
 
@@ -361,7 +369,7 @@ created: 2026-06-11
 
 
 ================================================================================
-                         RECOVERY — Prev DRAIN
+                         SHUTDOWN — Prev DRAIN
 ================================================================================
 
   Setup (by SinkChain.To):
@@ -369,21 +377,27 @@ created: 2026-06-11
          │
          └─ p2 is SpscQueueSink<T> / MpscQueueSink<T>? → p2.Prev = p1
 
-  Runtime: TryDrainToPrev() called on flush interval by p2's consumer thread:
+  Shutdown: after p2.Stop(), p2's consumer thread calls TryDrainToPrev() on the flush deadline.
+  While p2 runs it is a no-op: p1's ring already has a producer.
 
   [p2 consumer thread]
        │
-       ├─ p2.Prev (= p1) healthy?  → drain ring back to p1
-       │      while ring.TryConsume(out item):
-       │          if !p1.IsHealthy: break
-       │          p1.Enqueue(item)          ← items routed upstream
-       │
-       └─ p1 still unhealthy → skip (items remain in p2's ring)
+       └─ while before the Stop deadline and ring.TryConsume(out item):
+              p1.TryDrainIn(item)?          ← never routes to p1.Next (= p2)
+                 true  → p1 owns the item
+                 false → WriteToBackend(item), back to the consume loop
 
-  Use case:
-    p1 = FileStreamSink<T> (primary, was broken)
-    p2 = MemorySink<T> (fallback, accumulated items during p1 outage)
-    On p1 recovery → p2 drains back to p1 → normal path resumes
+  TryDrainIn by p1 type:
+    queue sink (SPSC / MPSC)    healthy, consumer running, ring not full
+    FilterSink, SerializeSink   asks the downstream / target sink
+    BatchSink, HttpBatchSink    also false for an oversized payload or a failing endpoint
+    ForkSink, Multi*, Memory*,
+    SharedMemorySpscSink        false: no confirmed delivery (p2 writes the item itself)
+    other sinks                 healthy and Accept returned true
+
+  Shutdown order: stop the producers, then stop and dispose the sinks from last to first.
+    A producer still calling p1.Enqueue during p2's drain is a second writer on p1's ring.
+    If p2.Stop() timed out, disposing p1 can still race with p2's last item.
 
   Only SpscQueueSink<T> / MpscQueueSink<T> nodes get Prev. Other DispatchSink<T>
   subclasses without a consumer thread (Multi, Fork, Filter, Null, Ram) do not participate.
@@ -411,7 +425,7 @@ created: 2026-06-11
 
   .To(next):
        if next is SpscQueueSink<T> / MpscQueueSink<T>:
-           next.Prev = _tail          ← recovery drain link
+           next.Prev = _tail          ← shutdown drain link
        _tail.Next = next              ← fallback routing link
        _tail = next
 
@@ -471,7 +485,7 @@ created: 2026-06-11
   │    ram.Next  = null   (ram is DispatchSink → no Prev)            │
   │                                                                  │
   │  ram.Prev is NOT set — MemorySink<T> is not SpscQueueSink<T>.    │
-  │  Recovery drain is tcp → file (tcp drains to its predecessor).   │
+  │  Shutdown drain is tcp → file (tcp drains to its predecessor).   │
   └──────────────────────────────────────────────────────────────────┘
 
 
@@ -630,9 +644,16 @@ created: 2026-06-11
   Fill-once native memory ring. Linear layout with 4-byte host-order headers.
   DrainTo(PacketSink) for recovery. No consumer thread.
 
-  SharedMemorySink
-  ────────────────
-  Synchronous (no consumer thread). Named MemoryMappedFile ring.
+  UnixSocketSink  (linux/macos)
+  ─────────────────────────────
+  Ring → [consumer thread] → Unix domain socket client → 4-byte BE length prefix + payload
+  Expects an existing server (e.g. Input2Log UnixSocketInput). Batches into a POH send buffer.
+  Failure:  send failure → _healthy = false; reconnect backoff 1s → 30s
+  Default:  sendBufferCapacity=65536, ringCapacity=65536, flushInterval=100ms
+
+  SharedMemorySpscSink  (Windows-only; [Obsolete] alias: SharedMemorySink)
+  ────────────────────
+  Synchronous (no consumer thread). Named MemoryMappedFile ring. Single producer only.
   Wire protocol: 128-byte MMF header (magic + capacity + write/read index)
                  + data area with 4-byte BE length-prefixed records.
   Compatible with Log2 SharedMemorySink consumer.
@@ -652,11 +673,12 @@ created: 2026-06-11
   relay-file-<name>      BelowNormal  RotatingFileSink          Drain ring → rotating file
   relay-pipe-<name>      BelowNormal  NamedPipeSink             Drain ring → NamedPipe
   relay-udp              BelowNormal  UdpSink                   Drain ring → UDP socket
+  relay-packet-unix-<fn> BelowNormal  UnixSocketSink            Drain ring → Unix domain socket
   relay-tcp (packet)     BelowNormal  TcpSink (packet)          Drain ring → TCP stream
   relay-seq              BelowNormal  SeqSink                   Drain ring → HTTP POST
   relay-{name}           BelowNormal  SpscQueueSink subclass    Custom backend
 
-  MemorySink, MemorySink (packet), SharedMemorySink have NO dedicated thread.
+  MemorySink, MemorySink (packet), SharedMemorySpscSink have NO dedicated thread.
   Writes happen synchronously on the producer thread.
   MultiSink, ForkSink, FilterSink, NullSink, SerializeSink have NO threads.
 
@@ -822,8 +844,8 @@ created: 2026-06-11
 | Assembly | Role | Latency tier | Key types |
 |---|---|---|---|
 | `Relay` | Core dispatch library — composable fallback-sink chains over `T : unmanaged` and byte-payload `PacketSink`; SPSC/MPSC lock-free ring buffers, builder API. Zero external production dependencies. | nanosecond (ultra-low-latency, zero-alloc `Enqueue`→`Accept` hot path) | `DispatchSink<T>`, `SpscQueueSink<T>`, `MpscQueueSink<T>`, `PacketSink`, `BatchSink`, `RelayBuilder` |
-| `Relay.Sinks.Http` | Abstract circuit-breaker HTTP batch-POST sink (`PacketSink` → `SpscQueueSink` → `BatchSink` chain) — subclasses supply endpoint, content-type, per-request headers | warm runtime (I/O-bound, background consumer thread — off the producer `Enqueue` path); enforcement tier is still `ultra-low-latency` — `banned-api-enforce` applies to every `.cs` (CLAUDE.md § Tier) | `HttpBatchSink` |
-| `Relay.Sinks.Observability` | Concrete `HttpBatchSink` for Seq — POSTs CLEF/JSON lines to `/api/events/raw` | warm runtime (I/O-bound, background consumer thread — off the producer `Enqueue` path); enforcement tier is still `ultra-low-latency` — `banned-api-enforce` applies to every `.cs` (CLAUDE.md § Tier) | `SeqSink` |
+| `Relay.Sinks.Http` | Abstract circuit-breaker HTTP batch-POST sink (`PacketSink` → `SpscQueueSink` → `BatchSink` chain) — subclasses supply endpoint, content-type, per-request headers | warm runtime (I/O-bound, background consumer thread — off the producer `Enqueue` path); enforcement tier is still `ultra-low-latency` — `banned-api-enforce` hot scope is `src/` per `.claude/config/path-tiers.json` (CLAUDE.md § Tier) | `HttpBatchSink` |
+| `Relay.Sinks.Observability` | Concrete `HttpBatchSink` for Seq — POSTs CLEF/JSON lines to `/api/events/raw` | warm runtime (I/O-bound, background consumer thread — off the producer `Enqueue` path); enforcement tier is still `ultra-low-latency` — `banned-api-enforce` hot scope is `src/` per `.claude/config/path-tiers.json` (CLAUDE.md § Tier) | `SeqSink` |
 
 ## Dependency Direction Graph
 

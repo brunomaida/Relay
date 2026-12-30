@@ -1,0 +1,356 @@
+{
+  "title": "Relay — Zero-Allocation .NET Dispatch/Sink Relay Library Roadmap",
+  "source": {
+    "type": "manifest",
+    "path": "docs/roadmap.md"
+  },
+  "tree": [
+    {
+      "id": "P0",
+      "name": "Phase 0: Core Foundation",
+      "members": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6"
+      ]
+    },
+    {
+      "id": "P1",
+      "name": "Phase 1: Cost-Map BDN Coverage",
+      "members": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Phase 2: Observability Sinks",
+      "members": [
+        "S9",
+        "S10",
+        "S11",
+        "S12"
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Phase 3: Hardening & Correctness",
+      "members": [
+        "S13",
+        "S14",
+        "S15"
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Phase 4: Passive Receivers",
+      "members": [
+        "S16",
+        "S17"
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Phase 5: Topology Testing",
+      "members": [
+        "S18",
+        "S19"
+      ]
+    },
+    {
+      "id": "P6",
+      "name": "Phase 6: Bench Infra & Doc Taxonomy",
+      "members": [
+        "S20",
+        "S21",
+        "S22"
+      ]
+    },
+    {
+      "id": "P7",
+      "name": "Phase 7: SWAN Hot-Route Proofs",
+      "members": [
+        "S24"
+      ]
+    },
+    {
+      "id": "P8",
+      "name": "Phase 8: Robustness Follow-ups",
+      "members": [
+        "S25",
+        "S30"
+      ]
+    },
+    {
+      "id": "P9",
+      "name": "Phase 9: Harness Declarations",
+      "members": [
+        "S26"
+      ]
+    },
+    {
+      "id": "P10",
+      "name": "Phase 10: Linux Benchmark Reference",
+      "members": [
+        "S27"
+      ]
+    },
+    {
+      "id": "P11",
+      "name": "Phase 11: Named-Pipe Fan-out",
+      "members": [
+        "S28"
+      ]
+    }
+  ],
+  "releases": {
+    "1.0.0": {
+      "ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10",
+        "S11",
+        "S12"
+      ]
+    },
+    "1.0.2": {
+      "ids": [
+        "S13",
+        "S14",
+        "S15"
+      ]
+    },
+    "1.0.3": {
+      "ids": [
+        "S16",
+        "S17"
+      ]
+    },
+    "1.0.4": {
+      "ids": [
+        "S18",
+        "S19"
+      ]
+    }
+  },
+  "aliases": {
+    "S1": [
+      "relay-phase1",
+      "dispatch",
+      "spsc-ring"
+    ],
+    "S3": [
+      "byte-vs-typed",
+      "mpsc-ringbuffer",
+      "byte-vs-log2",
+      "bytepipe"
+    ],
+    "S4": [
+      "resource-cost-map-relay",
+      "spsc-opt"
+    ],
+    "S5": [
+      "bdn-typed-mpsc",
+      "mpsc-propagate"
+    ],
+    "S7": [
+      "master-cost-map",
+      "cost-map-coverage",
+      "phase2-packet",
+      "packet-symmetry",
+      "phase3-mpsc",
+      "mpsc-byte",
+      "phase4-backends",
+      "phase6-multi2",
+      "multi2-packet",
+      "phase7-mpsc",
+      "mpsc-contention"
+    ],
+    "S8": [
+      "rotatingfilesink",
+      "day-boundary",
+      "hot-path-performance",
+      "performance-memory"
+    ],
+    "S12": [
+      "release-skills"
+    ],
+    "S14": [
+      "robustness",
+      "hot-path-audit-relay"
+    ],
+    "S15": [
+      "resilient-cat",
+      "externalai",
+      "external-ai",
+      "ex-resilient"
+    ],
+    "S16": [
+      "audit-receivers",
+      "hot-path-audit-receivers"
+    ],
+    "S17": [
+      "cost-map-receivers",
+      "resource-cost-map-receivers"
+    ],
+    "S18": [
+      "idempotent-thompson",
+      "circular-ring",
+      "audit-circular"
+    ],
+    "S19": [
+      "thompson",
+      "throughput"
+    ],
+    "S20": [
+      "doc-taxonomy"
+    ],
+    "S21": [
+      "bench-methodology",
+      "bench-history"
+    ],
+    "S22": [
+      "merry-weaving",
+      "weaving-sprout"
+    ]
+  },
+  "phase_docs": {
+    "P0": [
+      [
+        "docs/TOPOLOGY.md",
+        "spec"
+      ]
+    ],
+    "P1": [
+      [
+        "docs/reports/2026-04-29-resource-cost-map-relay.md",
+        "report"
+      ]
+    ],
+    "P6": [
+      [
+        "docs/bench-methodology.md",
+        "spec"
+      ]
+    ]
+  },
+  "domain": {
+    "core": [
+      "dispatch",
+      "sink",
+      "ring",
+      "spsc",
+      "mpsc",
+      "buffer",
+      "enqueue",
+      "consumer",
+      "hfclock",
+      "padded",
+      "hot-path",
+      "drain"
+    ],
+    "packet": [
+      "packet",
+      "byte",
+      "serialize",
+      "span",
+      "payload",
+      "bytepipe"
+    ],
+    "sinks": [
+      "file",
+      "filestream",
+      "tcp",
+      "udp",
+      "mmf",
+      "rotating",
+      "namedpipe",
+      "memory",
+      "sharedmemory",
+      "batch",
+      "ram"
+    ],
+    "receivers": [
+      "receiver",
+      "poll",
+      "udpreceiver",
+      "tcpreceiver",
+      "namedpipereceiver",
+      "callback",
+      "packetcallback"
+    ],
+    "observability": [
+      "seq",
+      "clef",
+      "http",
+      "httpbatch",
+      "circuit-breaker",
+      "observability"
+    ],
+    "composition": [
+      "fork",
+      "multi",
+      "filter",
+      "null",
+      "builder",
+      "chain",
+      "fanout",
+      "tee"
+    ],
+    "perf": [
+      "bench",
+      "bdn",
+      "audit",
+      "cost-map",
+      "resource-cost",
+      "optimization",
+      "throughput",
+      "latency",
+      "alloc",
+      "perf"
+    ],
+    "testing": [
+      "test",
+      "circular",
+      "saturation",
+      "stress",
+      "thompson",
+      "topology-test"
+    ],
+    "resilience": [
+      "recovery",
+      "fallback",
+      "backoff",
+      "healthy",
+      "robustness",
+      "resilient"
+    ],
+    "docs": [
+      "taxonomy",
+      "frontmatter",
+      "topology",
+      "readme",
+      "methodology",
+      "index"
+    ],
+    "release": [
+      "release",
+      "ci",
+      "cd",
+      "nuget",
+      "packaging",
+      "github-packages"
+    ]
+  },
+  "domain_fallback": "core"
+}

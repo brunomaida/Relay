@@ -38,6 +38,9 @@ public sealed class FilterSink<T> : DispatchSink<T> where T : unmanaged
         return true;
     }
 
+    // Asks the downstream directly: Accept returns true even when the downstream drops the item.
+    internal override bool TryDrainIn(in T item) => !_predicate(item) || _downstream.TryDrainIn(in item);
+
     public override void Flush()   => _downstream.Flush();
     public override void Dispose() => _downstream.Dispose();
 }

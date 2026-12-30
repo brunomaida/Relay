@@ -62,6 +62,26 @@ in `Relay.Tests` (`tests\Relay.Tests\Memory\NativeAllocationSizeTests.cs`,
 significant changes only). The thresholds below are **conservative starting values** — tighten after
 calibration.
 
+## Linux cloud reference
+
+Second reference, tag `linux-cloud`: a 4 vCPU cloud VM, same .NET patch (9.0.14) as the Windows history.
+The CPU differs between sessions: each report states its own `lscpu`. The S27 session ran on a KVM guest,
+`Intel Xeon Processor @ 2.10GHz`, family 6 model 207, 1 thread per core, AVX-512.
+Each session runs the same binary twice (A1, A2); the A/A spread is the noise of that host. The tag is not gated.
+
+- Allocation of single-operation cases is comparable with Windows, and so is a change from 0 to non-zero. Threaded cases vary between
+  two rounds of one binary (1 B to 12 KB in S27); only the one-op-per-iteration contention suites move in 336 B steps, see the [S27 report](reports/2026-12-26-s27-linux-cloud-bench.md). Absolute ns is not: CPU, ISA and OS differ.
+- Never ingest a gated tag (`micro` or any other) on the cloud host.
+- The CPU name is masked, so two hosts can share one `env_key`. Trust deltas only inside one session.
+- One suite at a time, nothing else running on the VM. Contention and multi-thread throughput suites are indicative only on 4 vCPU.
+- Named memory maps are Windows-only: `SharedMemorySinkBenchmarks` and `SharedMemorySpscReceiverBenchmark` do not run.
+- Archive with `ingest --tag linux-cloud --no-readme --window-hours 0`, otherwise the README headline switches to Linux.
+- Run that `ingest` in a clean clone detached at the measured SHA (it stamps the HEAD of its repo), after deleting the result
+  files of suites that failed in every case. For a suite without results, `ingest` picks up the tracked
+  Windows report under `benchmarks/artifacts/` and stamps it as Linux: leave that run out. Copy only the measured Linux runs to the branch,
+  then `render --no-readme` there.
+- The tag has `noiseFloorNs` 1, not the default 10, because most cases run under 10 ns. It only affects the markers of A2 against A1: the tag is not gated.
+
 ## Machine knobs
 
 The block below is parsed by the `bench-report` tooling. Edit the values; keep the sentinel comments
@@ -71,9 +91,10 @@ and the ```json fence intact.
 ```json
 {
   "schemaVersion": 1,
-  "version": 1,
+  "version": 2,
   "defaults": { "regressionPct": 0.05, "noiseSigma": 2.0, "noiseFloorNs": 10, "gateMaxRegression": 0.05, "gated": true },
   "perTag": {
+    "linux-cloud": {"gated": false, "gateBenchIds": [], "noiseFloorNs": 1, "run": "dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj -- --filter \"*\" --exporters json"},
     "micro": { "run": "dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj -- --filter \"*\"" }
   }
 }

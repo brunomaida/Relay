@@ -1,0 +1,1457 @@
+[
+  {
+    "id": "REL:Unreleased",
+    "type": "release",
+    "name": "Unreleased",
+    "version": "Unreleased",
+    "released": false,
+    "start": "2026-04-23",
+    "end": "2027-01-02",
+    "status": "wip",
+    "statusLabel": "In Progress",
+    "tags": [
+      "bug",
+      "core",
+      "docs",
+      "perf",
+      "receivers",
+      "release",
+      "sinks",
+      "testing",
+      "tests"
+    ],
+    "progress": 25,
+    "docs": [],
+    "children": [
+      {
+        "id": "P8",
+        "type": "phase",
+        "name": "Phase 8: Robustness Follow-ups",
+        "start": "2026-12-30",
+        "end": "2027-01-02",
+        "status": "wip",
+        "statusLabel": "In Progress",
+        "tags": [
+          "bug",
+          "core",
+          "sinks"
+        ],
+        "progress": 50,
+        "docs": [],
+        "children": [
+          {
+            "id": "S25",
+            "type": "spec",
+            "name": "TcpSink refused-connect socket leak",
+            "start": "2026-12-31",
+            "end": "2027-01-02",
+            "status": "todo",
+            "statusLabel": "Registered",
+            "tags": [
+              "core",
+              "sinks"
+            ],
+            "progress": 0,
+            "docs": [],
+            "reason": "`TcpSink.TryConnect` (`TcpSink.cs:186-190`) does not dispose its socket when `Connect` is refused, so the handle lives until finalization; found by the SWAN S5.5d review",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "Unreleased",
+            "verBadge": null
+          },
+          {
+            "id": "S30",
+            "type": "spec",
+            "name": "Queue sink shutdown correctness",
+            "start": "2026-12-30",
+            "end": "2027-01-01",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bug",
+              "core"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "fix-261230-s30-queue-sink-shutdown.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/archived/1.2.1/fix-261230-s30-queue-sink-shutdown.md)",
+                "title": "fix-261230-s30-queue-sink-shutdown.md)"
+              },
+              {
+                "name": "2026-12-30-s30-queue-sink-shutdown.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2026-12-30-s30-queue-sink-shutdown.md",
+                "title": "Implementation Report — s30-queue-sink-shutdown"
+              }
+            ],
+            "reason": "Shutdown drain to `Prev` never ends when `Prev` is full or a fork: `Stop` times out and `Dispose` frees the ring under a live consumer (uncatchable `AccessViolationException`, shipped in 1.2.0). Same branch: backlog lost into a stopped `Prev`, process exit when the final flush throws, drain and start docs. Found by the 2026-12-30 library review; S29 is held by the Prim adoption branch",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "PRJ",
+        "type": "phase",
+        "name": "Project & Cross-cutting Docs",
+        "start": "2026-04-23",
+        "end": "2027-01-02",
+        "statusLabel": "Reference",
+        "tags": [
+          "bug",
+          "docs",
+          "perf",
+          "receivers",
+          "release",
+          "sinks",
+          "testing",
+          "tests"
+        ],
+        "progress": 0,
+        "docs": [
+          {
+            "name": "2026-05-28-improve-readme-md-with-ascii-fancy-bird.md",
+            "type": "spec",
+            "path": "/docs/superpowers/plans/2026-05-28-improve-readme-md-with-ascii-fancy-bird.md",
+            "title": "Plan: Add Pipeline Topology Diagrams to README.md"
+          },
+          {
+            "name": "2026-05-28-ok-ent-o-siga-imperative-dragonfly.md",
+            "type": "spec",
+            "path": "/docs/superpowers/plans/2026-05-28-ok-ent-o-siga-imperative-dragonfly.md",
+            "title": "Context"
+          },
+          {
+            "name": "2026-08-20-native-alloc-footprint-guard.md",
+            "type": "spec",
+            "path": "/docs/superpowers/plans/2026-08-20-native-alloc-footprint-guard.md",
+            "title": "Plan: Native-allocation footprint regression guard (Relay)"
+          },
+          {
+            "name": "ci-test-failures.md",
+            "type": "report",
+            "path": "/changelog.d/archived/1.0.1/ci-test-failures.md",
+            "title": "Fixed"
+          },
+          {
+            "name": "feature-260526-14-shm-pipe-receivers.md",
+            "type": "report",
+            "path": "/changelog.d/archived/1.0.3/feature-260526-14-shm-pipe-receivers.md",
+            "title": "Summary"
+          },
+          {
+            "name": "fix-260526-receiver-desync-stall.md",
+            "type": "report",
+            "path": "/changelog.d/archived/1.0.3/fix-260526-receiver-desync-stall.md",
+            "title": "Summary"
+          },
+          {
+            "name": "260820-native-alloc-footprint-guard.md",
+            "type": "report",
+            "path": "/changelog.d/archived/1.2.0/260820-native-alloc-footprint-guard.md",
+            "title": "Added"
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "REL:1.2.1",
+    "type": "release",
+    "name": "1.2.1 · 2026-12-30",
+    "version": "1.2.1",
+    "released": true,
+    "start": "2026-11-25",
+    "end": "2026-12-30",
+    "status": "wip",
+    "statusLabel": "In Progress",
+    "tags": [
+      "bdn",
+      "core",
+      "perf",
+      "testing",
+      "tests"
+    ],
+    "progress": 90,
+    "docs": [],
+    "children": [
+      {
+        "id": "P7",
+        "type": "phase",
+        "name": "Phase 7: SWAN Hot-Route Proofs",
+        "start": "2026-11-25",
+        "end": "2026-11-27",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "testing",
+          "tests"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S24",
+            "type": "spec",
+            "name": "SWAN Hot-Route Flow Tests",
+            "start": "2026-11-25",
+            "end": "2026-11-27",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "testing",
+              "tests"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "feature-261125-swan-hot-route-proofs.md",
+                "type": "report",
+                "path": "/changelog.d/feature-261125-swan-hot-route-proofs.md",
+                "title": "feature-261125-swan-hot-route-proofs.md"
+              }
+            ],
+            "reason": "SWAN S5.5d: flow tests for 41 of the 48 frozen SWAN hot routes of Relay (34 new under `tests/Relay.Tests/SwanRoutes/`, 7 existing tests linked); 7 owner-signed H3 exclusions (5 type-level hops, 2 unreachable exits); the `.swan/` slice and its links; S23 is held by another local branch",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.2.1",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P9",
+        "type": "phase",
+        "name": "Phase 9: Harness Declarations",
+        "start": "2026-12-18",
+        "end": "2026-12-20",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "core"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S26",
+            "type": "spec",
+            "name": "Path tiers declaration for the banned-api hooks",
+            "start": "2026-12-18",
+            "end": "2026-12-20",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "refactor-261218-path-tiers.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/archived/1.2.1/refactor-261218-path-tiers.md)",
+                "title": "refactor-261218-path-tiers.md)"
+              },
+              {
+                "name": "2026-12-18-s26-path-tiers.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2026-12-18-s26-path-tiers.md",
+                "title": "Implementation Report — s26-path-tiers"
+              }
+            ],
+            "reason": "`.claude` S5.2b: `path-tiers.json` declares `src/` hot; cold lines there carry `// [cold-path]`. New group P9: no existing phase covers harness declarations",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.2.1",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P10",
+        "type": "phase",
+        "name": "Phase 10: Linux Benchmark Reference",
+        "start": "2026-12-25",
+        "end": "2026-12-27",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "bdn",
+          "perf"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S27",
+            "type": "spec",
+            "name": "Linux Cloud Benchmark Reference",
+            "start": "2026-12-25",
+            "end": "2026-12-27",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bdn",
+              "perf"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-12-25-s27-linux-cloud-bench.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-12-25-s27-linux-cloud-bench.md",
+                "title": "S27 Linux Cloud Benchmark Reference: Implementation Plan"
+              },
+              {
+                "name": "chore-261225-s27-linux-cloud-bench.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.2.1/chore-261225-s27-linux-cloud-bench.md",
+                "title": "chore/261225-s27-linux-cloud-bench — 2026-12-26"
+              },
+              {
+                "name": "2026-12-26-s27-linux-cloud-bench.md",
+                "type": "report",
+                "path": "/docs/reports/2026-12-26-s27-linux-cloud-bench.md",
+                "title": "Linux cloud benchmark reference (S27)"
+              }
+            ],
+            "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair on a Linux cloud VM, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.2.1",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P11",
+        "type": "phase",
+        "name": "Phase 11: Named-Pipe Fan-out",
+        "start": "2026-12-28",
+        "end": "2026-12-30",
+        "status": "wip",
+        "statusLabel": "In Progress",
+        "tags": [
+          "core"
+        ],
+        "progress": 60,
+        "docs": [],
+        "children": [
+          {
+            "id": "S28",
+            "type": "spec",
+            "name": "Relay.Pipes broadcast sink and reconnecting reader",
+            "start": "2026-12-28",
+            "end": "2026-12-30",
+            "status": "wip",
+            "statusLabel": "In Progress",
+            "tags": [
+              "core"
+            ],
+            "progress": 60,
+            "docs": [
+              {
+                "name": "2026-12-28-s28-relay-pipes-design.md",
+                "type": "spec",
+                "path": "/docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md",
+                "title": "S28 Relay.Pipes: Design"
+              }
+            ],
+            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Pending on the owner's machine: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.2.1",
+            "verBadge": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "REL:1.2.0",
+    "type": "release",
+    "name": "1.2.0 · 2026-08-20",
+    "version": "1.2.0",
+    "released": true,
+    "start": "2026-06-11",
+    "end": "2026-07-05",
+    "status": "done",
+    "statusLabel": "Released",
+    "tags": [
+      "bdn",
+      "bug",
+      "core",
+      "docs",
+      "hot-path",
+      "perf",
+      "resilience",
+      "review"
+    ],
+    "progress": 100,
+    "docs": [],
+    "children": [
+      {
+        "id": "P6",
+        "type": "phase",
+        "name": "Phase 6: Bench Infra & Doc Taxonomy",
+        "start": "2026-06-11",
+        "end": "2026-07-05",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "bdn",
+          "bug",
+          "core",
+          "docs",
+          "hot-path",
+          "perf",
+          "resilience",
+          "review"
+        ],
+        "progress": 100,
+        "docs": [
+          {
+            "name": "bench-methodology.md",
+            "type": "spec",
+            "path": "/docs/bench-methodology.md",
+            "title": "Relay — Benchmark Methodology"
+          }
+        ],
+        "children": [
+          {
+            "id": "S20",
+            "type": "spec",
+            "name": "Doc taxonomy",
+            "start": "2026-06-11",
+            "end": "2026-06-13",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "docs"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "260611-doc-taxonomy.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.0.5/260611-doc-taxonomy.md",
+                "title": "Docs"
+              }
+            ],
+            "reason": "YAML frontmatter, _index hub, relative cross-links, TOPOLOGY naming canon",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.5",
+            "verBadge": "1.0.5"
+          },
+          {
+            "id": "S21",
+            "type": "spec",
+            "name": "Bench methodology + bench-history",
+            "start": "2026-07-03",
+            "end": "2026-07-05",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bdn",
+              "docs",
+              "perf"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "bench-history.md",
+                "type": "report",
+                "path": "/docs/reports/bench-history/bench-history.md",
+                "title": "Benchmark History"
+              },
+              {
+                "name": "260724-claudemd-relay.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.2.0/260724-claudemd-relay.md",
+                "title": "Docs"
+              }
+            ],
+            "reason": "bench-methodology doc; bench-history bootstrap via backfill; micro baselines",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "1.2.0",
+            "verBadge": null
+          },
+          {
+            "id": "S22",
+            "type": "spec",
+            "name": "Resource cost map + robustness/perf fixes",
+            "start": "2026-06-11",
+            "end": "2026-07-02",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bug",
+              "core",
+              "hot-path",
+              "perf",
+              "resilience",
+              "review"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-06-11-merry-weaving-sprout.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-06-11-merry-weaving-sprout.md",
+                "title": "Plan: Relay Hot-Path Cost Map + Robustness Audit"
+              },
+              {
+                "name": "2026-06-11-merry-weaving-sprout-2.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-06-11-merry-weaving-sprout-2.md",
+                "title": "Plan: Relay Robustness + Hot-Path Fixes"
+              },
+              {
+                "name": "2026-07-02-resource-cost-map-relay.md",
+                "type": "report",
+                "path": "/docs/reports/2026-07-02-resource-cost-map-relay.md",
+                "title": "Resource Cost Map — Relay"
+              }
+            ],
+            "reason": "Cost-map refresh; FileStreamSink crash guard, RDTSC throttle, MpscByteRingBuffer recursion fix",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.5",
+            "verBadge": "1.0.5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "REL:1.0.4",
+    "type": "release",
+    "name": "1.0.4 · 2026-05-28",
+    "version": "1.0.4",
+    "released": true,
+    "start": "2026-05-27",
+    "end": "2026-05-29",
+    "status": "done",
+    "statusLabel": "Released",
+    "tags": [
+      "composition",
+      "core",
+      "docs",
+      "hot-path",
+      "perf",
+      "release",
+      "review",
+      "testing",
+      "tests"
+    ],
+    "progress": 100,
+    "docs": [],
+    "children": [
+      {
+        "id": "P5",
+        "type": "phase",
+        "name": "Phase 5: Topology Testing",
+        "start": "2026-05-27",
+        "end": "2026-05-29",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "composition",
+          "core",
+          "docs",
+          "hot-path",
+          "perf",
+          "release",
+          "review",
+          "testing",
+          "tests"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S18",
+            "type": "spec",
+            "name": "Circular ring topology test suite",
+            "start": "2026-05-27",
+            "end": "2026-05-29",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "composition",
+              "core",
+              "docs",
+              "hot-path",
+              "perf",
+              "release",
+              "review",
+              "testing",
+              "tests"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-05-27-quero-criar-um-teste-idempotent-thompson.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-05-27-quero-criar-um-teste-idempotent-thompson.md",
+                "title": "Circular Ring Topology Tests — Relay.Tests"
+              },
+              {
+                "name": "2026-05-27-quero-criar-um-teste-idempotent-thompson-2.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-05-27-quero-criar-um-teste-idempotent-thompson-2.md",
+                "title": "Plano: Throughput Perf Tests + Warmup nos Stress Tests Existentes"
+              },
+              {
+                "name": "2026-05-27-quero-criar-um-teste-idempotent-thompson-3.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-05-27-quero-criar-um-teste-idempotent-thompson-3.md",
+                "title": "Status: Testes 30s em Sinks, Chains e Circular"
+              },
+              {
+                "name": "2026-05-27-hot-path-audit-circular-ring-tests.md",
+                "type": "report",
+                "path": "/docs/reports/2026-05-27-hot-path-audit-circular-ring-tests.md",
+                "title": "Hot Path Audit — Circular Ring Tests"
+              }
+            ],
+            "reason": "Pure/Backend/Saturation/Receiver ring tests; 30s stress + 5s warmup",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.4",
+            "verBadge": null
+          },
+          {
+            "id": "S19",
+            "type": "spec",
+            "name": "Throughput perf tests + warmup",
+            "start": "2026-05-27",
+            "end": "2026-05-29",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "composition",
+              "core",
+              "docs",
+              "perf",
+              "release",
+              "testing",
+              "tests"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-05-27-quero-criar-um-teste-idempotent-thompson-2.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-05-27-quero-criar-um-teste-idempotent-thompson-2.md",
+                "title": "Plano: Throughput Perf Tests + Warmup nos Stress Tests Existentes"
+              },
+              {
+                "name": "2026-05-27-quero-criar-um-teste-idempotent-thompson-3.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-05-27-quero-criar-um-teste-idempotent-thompson-3.md",
+                "title": "Status: Testes 30s em Sinks, Chains e Circular"
+              },
+              {
+                "name": "2026-05-27-quero-criar-um-teste-idempotent-thompson.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-05-27-quero-criar-um-teste-idempotent-thompson.md",
+                "title": "Circular Ring Topology Tests — Relay.Tests"
+              }
+            ],
+            "reason": "Steady-state throughput benchmarks; JIT warmup in MPSC harness",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.4",
+            "verBadge": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "REL:1.0.3",
+    "type": "release",
+    "name": "1.0.3 · 2026-05-26",
+    "version": "1.0.3",
+    "released": true,
+    "start": "2026-05-26",
+    "end": "2026-05-28",
+    "status": "done",
+    "statusLabel": "Released",
+    "tags": [
+      "bug",
+      "core",
+      "hot-path",
+      "packet",
+      "perf",
+      "receivers",
+      "review"
+    ],
+    "progress": 100,
+    "docs": [],
+    "children": [
+      {
+        "id": "P4",
+        "type": "phase",
+        "name": "Phase 4: Passive Receivers",
+        "start": "2026-05-26",
+        "end": "2026-05-28",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "bug",
+          "core",
+          "hot-path",
+          "packet",
+          "perf",
+          "receivers",
+          "review"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S16",
+            "type": "spec",
+            "name": "PacketReceiver hierarchy + PacketCallback",
+            "start": "2026-05-26",
+            "end": "2026-05-28",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core",
+              "hot-path",
+              "packet",
+              "perf",
+              "receivers",
+              "review"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-05-26-hot-path-audit-receivers.md",
+                "type": "report",
+                "path": "/docs/reports/2026-05-26-hot-path-audit-receivers.md",
+                "title": "Hot-Path Audit — Receivers (post v1.0.2 back-merge)"
+              }
+            ],
+            "reason": "UDP/TCP/SharedMemory-SPSC/NamedPipe receivers; zero-alloc span callback; From factories",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.3",
+            "verBadge": null
+          },
+          {
+            "id": "S17",
+            "type": "spec",
+            "name": "Receiver audit fixes (F0/F0b/F1/F3)",
+            "start": "2026-05-26",
+            "end": "2026-05-28",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bug",
+              "perf",
+              "receivers",
+              "review"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-05-26-resource-cost-map-receivers.md",
+                "type": "report",
+                "path": "/docs/reports/2026-05-26-resource-cost-map-receivers.md",
+                "title": "Resource Cost Map — receivers (post v1.0.2)"
+              }
+            ],
+            "reason": "Frame-length validation, SHM_MAGIC check, doc correctness, drop pinned header",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.3",
+            "verBadge": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "REL:1.0.2",
+    "type": "release",
+    "name": "1.0.2 · 2026-05-25",
+    "version": "1.0.2",
+    "released": true,
+    "start": "2026-05-24",
+    "end": "2026-07-05",
+    "status": "done",
+    "statusLabel": "Released",
+    "tags": [
+      "bug",
+      "core",
+      "hot-path",
+      "perf",
+      "release",
+      "resilience",
+      "review",
+      "sinks"
+    ],
+    "progress": 100,
+    "docs": [],
+    "children": [
+      {
+        "id": "P3",
+        "type": "phase",
+        "name": "Phase 3: Hardening & Correctness",
+        "start": "2026-05-24",
+        "end": "2026-07-05",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "bug",
+          "core",
+          "hot-path",
+          "perf",
+          "release",
+          "resilience",
+          "review",
+          "sinks"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S13",
+            "type": "spec",
+            "name": "Thread priority/affinity + RotatingFileSink fileNameFormat",
+            "start": "2026-07-03",
+            "end": "2026-07-05",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core",
+              "sinks"
+            ],
+            "progress": 100,
+            "docs": [],
+            "reason": "Consumer-thread priority/CPU pinning; custom filename patterns; Func<DateTime> injection",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "1.0.2",
+            "verBadge": null
+          },
+          {
+            "id": "S14",
+            "type": "spec",
+            "name": "Robustness fixes (v1.0.2)",
+            "start": "2026-07-02",
+            "end": "2026-07-04",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bug",
+              "core",
+              "hot-path",
+              "perf",
+              "resilience",
+              "review"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-07-02-hot-path-audit-relay.md",
+                "type": "report",
+                "path": "/docs/reports/2026-07-02-hot-path-audit-relay.md",
+                "title": "Hot-Path Audit — Relay core (2026-07-02)"
+              },
+              {
+                "name": "2026-04-23-hot-path-audit-relay-v2.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-23-hot-path-audit-relay-v2.md",
+                "title": "Hot Path Audit — Relay Library (Post-Fix Pass)"
+              },
+              {
+                "name": "260611-robustness-perf-fixes.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.0.5/260611-robustness-perf-fixes.md",
+                "title": "Fixed"
+              }
+            ],
+            "reason": "SHM publish ordering, TcpSink health guard, partial-send loops, oversized-payload guard",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.2",
+            "verBadge": null
+          },
+          {
+            "id": "S15",
+            "type": "spec",
+            "name": "External-AI audit triage",
+            "start": "2026-05-24",
+            "end": "2026-05-26",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "perf",
+              "release",
+              "resilience",
+              "review"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-05-24-ExternalAI-Audit.md",
+                "type": "spec",
+                "path": "/docs/text-specs/2026-05-24-ExternalAI-Audit.md",
+                "title": "Relatório de Análise Gemini 3.1"
+              },
+              {
+                "name": "2026-05-24-analisando-docs-text-specs-2026-05-24-ex-resilient-cat.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-05-24-analisando-docs-text-specs-2026-05-24-ex-resilient-cat.md",
+                "title": "Relatório de Triagem — docs/text-specs/2026-05-24-ExternalAI-Audit.md"
+              },
+              {
+                "name": "2026-05-24-analisando-docs-text-specs-2026-05-24-ex-resilient-cat-2.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-05-24-analisando-docs-text-specs-2026-05-24-ex-resilient-cat-2.md",
+                "title": "Plano — Execução das 4 decisões pendentes (§2.2, §2.3, §2.4, §3.3)"
+              }
+            ],
+            "reason": "Gemini 3.1 audit → triage + decision execution (§2.2/2.3/2.4/3.3)",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.2",
+            "verBadge": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "REL:1.0.0",
+    "type": "release",
+    "name": "1.0.0 · 2026-05-09",
+    "version": "1.0.0",
+    "released": true,
+    "start": "2026-04-23",
+    "end": "2026-05-01",
+    "status": "done",
+    "statusLabel": "Released",
+    "tags": [
+      "analysis",
+      "bdn",
+      "composition",
+      "core",
+      "hot-path",
+      "observability",
+      "packet",
+      "perf",
+      "release",
+      "review",
+      "sinks",
+      "tests"
+    ],
+    "progress": 100,
+    "docs": [],
+    "children": [
+      {
+        "id": "P0",
+        "type": "phase",
+        "name": "Phase 0: Core Foundation",
+        "start": "2026-04-23",
+        "end": "2026-04-27",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "analysis",
+          "bdn",
+          "composition",
+          "core",
+          "hot-path",
+          "packet",
+          "perf",
+          "review"
+        ],
+        "progress": 100,
+        "docs": [
+          {
+            "name": "TOPOLOGY.md",
+            "type": "spec",
+            "path": "/docs/TOPOLOGY.md",
+            "title": "Relay Library — Topology"
+          }
+        ],
+        "children": [
+          {
+            "id": "S1",
+            "type": "spec",
+            "name": "Typed dispatch hierarchy + SPSC ring + concrete sinks",
+            "start": "2026-04-23",
+            "end": "2026-04-25",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core",
+              "hot-path",
+              "perf",
+              "review"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-04-24-relay-phase1-design.md",
+                "type": "spec",
+                "path": "/docs/superpowers/specs/2026-04-24-relay-phase1-design.md",
+                "title": "Relay Fase 1 — Design spec"
+              },
+              {
+                "name": "2026-04-23-hot-path-audit-relay.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-23-hot-path-audit-relay.md",
+                "title": "Hot Path Audit — Relay Library"
+              },
+              {
+                "name": "feature-260525-4-relay-receivers.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.0.3/feature-260525-4-relay-receivers.md",
+                "title": "Summary"
+              }
+            ],
+            "reason": "DispatchSink<T> hot path, lock-free SPSC ring, FileStream/Tcp/Mmf/Memory backends",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.0",
+            "verBadge": null
+          },
+          {
+            "id": "S2",
+            "type": "spec",
+            "name": "Composition sinks + fluent builder",
+            "start": "2026-04-23",
+            "end": "2026-04-25",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "analysis",
+              "bdn",
+              "composition",
+              "core",
+              "perf"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-04-23-bdn-vs-static-analysis.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-23-bdn-vs-static-analysis.md",
+                "title": "BDN Measurements vs Static Analysis — Relay Hot Path"
+              }
+            ],
+            "reason": "Fork/Multi/Multi2/Filter/Null + RelayBuilder chain wiring (Next/Prev)",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.0",
+            "verBadge": null
+          },
+          {
+            "id": "S3",
+            "type": "spec",
+            "name": "Packet (byte) sink hierarchy",
+            "start": "2026-04-23",
+            "end": "2026-04-25",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bdn",
+              "core",
+              "packet",
+              "perf"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-04-23-bdn-byte-vs-typed.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-23-bdn-byte-vs-typed.md",
+                "title": "BDN — Byte-pipe hierarchy vs Typed baseline"
+              },
+              {
+                "name": "2026-04-23-mpsc-ringbuffer-byte-vs-log2.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-23-mpsc-ringbuffer-byte-vs-log2.md",
+                "title": "MPSC ring buffers — Relay byte vs Log2 typed"
+              }
+            ],
+            "reason": "Parallel PacketSink tree over SpscByteRingBuffer for variable-length payloads",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.0",
+            "verBadge": null
+          },
+          {
+            "id": "S4",
+            "type": "spec",
+            "name": "SPSC ring hot-path optimization",
+            "start": "2026-04-23",
+            "end": "2026-04-25",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core",
+              "hot-path",
+              "perf"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-04-23-resource-cost-map-relay.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-23-resource-cost-map-relay.md",
+                "title": "Resource Cost Map — Relay"
+              }
+            ],
+            "reason": "Remote-index caching, bounds-check elimination, flush-deadline throttling",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.0",
+            "verBadge": null
+          },
+          {
+            "id": "S5",
+            "type": "spec",
+            "name": "BenchmarkDotNet suite",
+            "start": "2026-04-24",
+            "end": "2026-04-26",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bdn",
+              "core",
+              "perf"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-04-24-bdn-typed-mpsc-propagate.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-24-bdn-typed-mpsc-propagate.md",
+                "title": "BDN — typed MPSC + Propagate + throughput harness"
+              }
+            ],
+            "reason": "Full hot-path BDN coverage: ring buffers, enqueue depth, multi, filter",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.0",
+            "verBadge": null
+          },
+          {
+            "id": "S6",
+            "type": "spec",
+            "name": "Naming canonicalization",
+            "start": "2026-04-25",
+            "end": "2026-04-27",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core"
+            ],
+            "progress": 100,
+            "docs": [],
+            "reason": "Tee→Fork, FanOut→Multi, RamSink→MemorySink + [Obsolete] compat shims",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "1.0.0",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P1",
+        "type": "phase",
+        "name": "Phase 1: Cost-Map BDN Coverage",
+        "start": "2026-04-29",
+        "end": "2026-05-01",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "bdn",
+          "composition",
+          "core",
+          "hot-path",
+          "packet",
+          "perf",
+          "review",
+          "sinks",
+          "tests"
+        ],
+        "progress": 100,
+        "docs": [
+          {
+            "name": "2026-04-29-resource-cost-map-relay.md",
+            "type": "report",
+            "path": "/docs/reports/2026-04-29-resource-cost-map-relay.md",
+            "title": "Resource Cost Map — Relay"
+          }
+        ],
+        "children": [
+          {
+            "id": "S7",
+            "type": "spec",
+            "name": "Cost-map BDN coverage",
+            "start": "2026-04-29",
+            "end": "2026-05-01",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "bdn",
+              "composition",
+              "core",
+              "packet",
+              "perf",
+              "tests"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-04-29-master-cost-map-coverage.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-04-29-master-cost-map-coverage.md",
+                "title": "Cost-Map Coverage — Master Plan (8 phases)"
+              },
+              {
+                "name": "2026-04-29-phase2-packet-symmetry.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-04-29-phase2-packet-symmetry.md",
+                "title": "Phase 2 — Packet-Tree Symmetry BDNs"
+              },
+              {
+                "name": "2026-04-29-phase3-mpsc-byte-and-end-to-end.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-04-29-phase3-mpsc-byte-and-end-to-end.md",
+                "title": "Phase 3 — MPSC Byte Ring + MPSC End-to-End"
+              },
+              {
+                "name": "2026-04-29-phase4-backends.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-04-29-phase4-backends.md",
+                "title": "Phase 4 — Concrete Backend BDNs"
+              },
+              {
+                "name": "2026-04-29-phase6-multi2-packet.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-04-29-phase6-multi2-packet.md",
+                "title": "Phase 6 — Multi2PacketSink (CRTP variant for packet hierarchy)"
+              },
+              {
+                "name": "2026-04-29-phase7-mpsc-contention.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-04-29-phase7-mpsc-contention.md",
+                "title": "Phase 7 — MPSC Multi-Thread Contention BDN"
+              },
+              {
+                "name": "2026-04-29-resource-cost-map-relay.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-29-resource-cost-map-relay.md",
+                "title": "Resource Cost Map — Relay"
+              }
+            ],
+            "reason": "8-phase master plan: packet symmetry, MPSC byte, backends, Multi2, contention",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.0",
+            "verBadge": null
+          },
+          {
+            "id": "S8",
+            "type": "spec",
+            "name": "RotatingFileSink day-boundary cache",
+            "start": "2026-04-29",
+            "end": "2026-05-01",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core",
+              "hot-path",
+              "perf",
+              "review",
+              "sinks"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-04-29-rotatingfilesink-day-boundary-cache.md",
+                "type": "spec",
+                "path": "/docs/superpowers/plans/2026-04-29-rotatingfilesink-day-boundary-cache.md",
+                "title": "RotatingFileSink Day-Boundary Cache — Phase 1 Implementation Plan"
+              },
+              {
+                "name": "2026-04-30-hot-path-audit-relay.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-30-hot-path-audit-relay.md",
+                "title": "Hot Path Audit — Relay (v4)"
+              },
+              {
+                "name": "2026-04-30-hot-path-performance-memory-relay.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-30-hot-path-performance-memory-relay.md",
+                "title": "Relay hot-path performance and memory report - 2026-04-30"
+              }
+            ],
+            "reason": "Cache next UTC-midnight in HfClock ticks; remove DateTime.UtcNow.Date from consumer hot path",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.0",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P2",
+        "type": "phase",
+        "name": "Phase 2: Observability Sinks",
+        "start": "2026-04-26",
+        "end": "2026-05-01",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "core",
+          "hot-path",
+          "observability",
+          "perf",
+          "release",
+          "review",
+          "sinks"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S9",
+            "type": "spec",
+            "name": "BatchSink — POH scratch accumulator",
+            "start": "2026-04-26",
+            "end": "2026-04-28",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core",
+              "hot-path",
+              "perf",
+              "review",
+              "sinks"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "2026-04-26-hot-path-audit-relay.md",
+                "type": "report",
+                "path": "/docs/reports/2026-04-26-hot-path-audit-relay.md",
+                "title": "Hot Path Audit — Relay (v3)"
+              }
+            ],
+            "reason": "Batching base over SpscQueueSink; OversizedDropCount; OnFlush(full batch)",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "1.0.0",
+            "verBadge": null
+          },
+          {
+            "id": "S10",
+            "type": "spec",
+            "name": "HttpBatchSink + Relay.Sinks.Http",
+            "start": "2026-04-27",
+            "end": "2026-04-29",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core",
+              "observability",
+              "sinks"
+            ],
+            "progress": 100,
+            "docs": [],
+            "reason": "HTTP POST batch sink with circuit breaker + observability counters",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "1.0.0",
+            "verBadge": null
+          },
+          {
+            "id": "S11",
+            "type": "spec",
+            "name": "SeqSink + Relay.Sinks.Observability",
+            "start": "2026-04-28",
+            "end": "2026-04-30",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core",
+              "observability"
+            ],
+            "progress": 100,
+            "docs": [],
+            "reason": "CLEF-over-HTTP sink to Seq /api/events/raw",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "1.0.0",
+            "verBadge": null
+          },
+          {
+            "id": "S12",
+            "type": "spec",
+            "name": "CI/CD + NuGet packaging",
+            "start": "2026-04-29",
+            "end": "2026-05-01",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "release"
+            ],
+            "progress": 100,
+            "docs": [],
+            "reason": "Release workflow, GitHub Packages + NuGet publishing, symbols",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "1.0.0",
+            "verBadge": null
+          }
+        ]
+      }
+    ]
+  }
+]

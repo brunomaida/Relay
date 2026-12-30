@@ -1,0 +1,40 @@
+{
+  "timestamp_utc": "2026-12-26T00:52:45Z",
+  "suite": "Relay.Benchmarks.PacketSinks.MultiPacketIsHealthyBenchmarks",
+  "tag": "linux-cloud",
+  "env_key": "6db0cb7a",
+  "env": {
+    "cpu": "Intel Xeon Processor 2.10GHz",
+    "cores": 4,
+    "os": "Ubuntu 24.04.5 LTS (Noble Numbat)",
+    "runtime": ".NET 9.0.14 (9.0.1426.11910)",
+    "bdn_version": "0.13.12",
+    "arch": "X64"
+  },
+  "git_sha": "5a28711",
+  "git_dirty": false,
+  "source": "ingest",
+  "confidence": "high",
+  "baseline": false,
+  "records": [
+    {
+      "bench_id": "Relay.Benchmarks.PacketSinks.MultiPacketIsHealthyBenchmarks.Multi_Packet_IsHealthy",
+      "suite": "Relay.Benchmarks.PacketSinks.MultiPacketIsHealthyBenchmarks",
+      "unit": "ns",
+      "mean": 1.1355397307447024,
+      "median": 1.1095338314771652,
+      "stddev": 0.06598256886335506,
+      "min": 1.0763087905943394,
+      "max": 1.3142802901566029,
+      "p95": 1.2537906739860774,
+      "p99": 1.2537906739860774,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    }
+  ],
+  "run_id": "151591d894290840",
+  "methodology_version": "1"
+}

@@ -16,8 +16,8 @@ namespace Relay;
 /// Consumer thread runs <see cref="WriteToBackend"/>, <see cref="FlushBackend"/>,
 /// <see cref="TryRecoverBackend"/>, and <see cref="TryDrainToPrev"/> on a flush-interval cadence.
 /// <para>
-/// Recovery drain: on flush interval, if <see cref="DispatchSink{T}.Next"/> (set via builder as
-/// <see cref="Prev"/>) has recovered, items buffered during failure are drained back upstream.
+/// Shutdown drain: after <see cref="Stop"/>, items left in the ring are offered to <see cref="Prev"/> on the
+/// flush deadline; an item it refuses goes to this sink's own backend. It never runs before <see cref="Stop"/>.
 /// </para>
 /// <para>Thread safety: <c>single-producer</c>. Only one thread may call
 /// <see cref="DispatchSink{T}.Enqueue"/> at a time. The consumer thread that drains the ring is
@@ -53,7 +53,7 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
     /// <summary>Set by <see cref="Builder.SinkChain{T,THead}.To"/> — predecessor in the chain.</summary>
     internal DispatchSink<T>? Prev { get; set; }
 
-    /// <summary>False if the consumer thread terminated with an unhandled exception.</summary>
+    /// <summary>True from <see cref="Start"/> until <see cref="Stop"/> or a consumer crash.</summary>
     public bool IsConsuming => _running && _consumerException is null;
 
     /// <summary>Non-null when the consumer thread crashed. Read on cold path only.</summary>
@@ -129,6 +129,9 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected override bool Accept(in T item) => _ring.TryPublish(in item);
 
+    // Without a live consumer the ring is never read (and a disposed ring is freed memory).
+    internal override bool TryDrainIn(in T item) => IsConsuming && base.TryDrainIn(in item);
+
     /// <summary>
     /// Publishes up to <paramref name="items"/>.Length entries in a single producer fence.
     /// Items that don't fit locally fall through to <see cref="DispatchSink{T}.Next"/> one by one
@@ -177,7 +180,8 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
     public override void Dispose()
     {
         Stop();
-        _ring.Dispose();
+        // A consumer that outlived Stop still reads the native ring: leak it instead of freeing it under the thread.
+        if (_thread is not { IsAlive: true }) _ring.Dispose();
     }
 
     private void ConsumeLoop()
@@ -219,7 +223,7 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
                     }
                     else
                     {
-                        Thread.Sleep(SleepMs);
+                        Thread.Sleep(SleepMs); // [cold-path]
                         checkDeadline = true;
                     }
                     idleSpin++;
@@ -254,23 +258,27 @@ public abstract class SpscQueueSink<T> : DispatchSink<T> where T : unmanaged
         }
         finally
         {
-            FlushBackend();
-            DisposeBackend();
+            CloseBackend();
         }
     }
 
-    // On shutdown, drains ring items back to the predecessor (which has recovered).
-    // Gated on !_running: if drain ran during _running=true the consumer thread calling
-    // Prev.Enqueue here would race with the original producer — two writers on a SPSC ring.
-    // Items consumed by WriteToBackend before shutdown are not affected.
+    // An exception that leaves this thread ends the process, so both steps are guarded and the first error is kept.
+    private void CloseBackend()
+    {
+        try { FlushBackend(); }   catch (Exception ex) { _consumerException ??= ex; }
+        try { DisposeBackend(); } catch (Exception ex) { _consumerException ??= ex; }
+    }
+
+    // Shutdown only: offers the backlog to Prev, one item at a time, until Prev refuses one or the Stop deadline passes.
+    // Producers must be stopped first: on an SPSC Prev this thread becomes the only producer.
     private void TryDrainToPrev()
     {
-        if (_running) return;
-        if (Prev is not { IsHealthy: true }) return;
-        while (_ring.TryConsume(out var item))
+        if (_running || Prev is not { } prev) return;
+        while (ShouldKeepDraining() && _ring.TryConsume(out var item))
         {
-            if (!Prev.IsHealthy) break;
-            Prev.Enqueue(in item);
+            if (prev.TryDrainIn(in item)) continue;
+            WriteToBackend(in item);
+            return;
         }
     }
 

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hot": [
+    "src/"
+  ],
+  "warm": [],
+  "bannedEverywhere": [
+    "DateTime.Now"
+  ],
+  "hotOptOut": "// [cold-path]",
+  "warmOptOut": "// [warm-ok]"
+}

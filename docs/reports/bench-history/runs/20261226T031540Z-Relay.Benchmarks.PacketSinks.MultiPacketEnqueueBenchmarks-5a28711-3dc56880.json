@@ -1,0 +1,57 @@
+{
+  "timestamp_utc": "2026-12-26T03:15:40Z",
+  "suite": "Relay.Benchmarks.PacketSinks.MultiPacketEnqueueBenchmarks",
+  "tag": "linux-cloud",
+  "env_key": "6db0cb7a",
+  "env": {
+    "cpu": "Intel Xeon Processor 2.10GHz",
+    "cores": 4,
+    "os": "Ubuntu 24.04.5 LTS (Noble Numbat)",
+    "runtime": ".NET 9.0.14 (9.0.1426.11910)",
+    "bdn_version": "0.13.12",
+    "arch": "X64"
+  },
+  "git_sha": "5a28711",
+  "git_dirty": false,
+  "source": "ingest",
+  "confidence": "high",
+  "baseline": false,
+  "records": [
+    {
+      "bench_id": "Relay.Benchmarks.PacketSinks.MultiPacketEnqueueBenchmarks.Multi_Packet_Enqueue",
+      "suite": "Relay.Benchmarks.PacketSinks.MultiPacketEnqueueBenchmarks",
+      "unit": "ns",
+      "mean": 5.299660181908896,
+      "median": 5.168246433138847,
+      "stddev": 0.22961591900995348,
+      "min": 5.128401890397072,
+      "max": 5.850579246878624,
+      "p95": 5.7690578490495685,
+      "p99": 5.7690578490495685,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    },
+    {
+      "bench_id": "Relay.Benchmarks.PacketSinks.MultiPacketEnqueueBenchmarks.Multi2_Packet_Enqueue",
+      "suite": "Relay.Benchmarks.PacketSinks.MultiPacketEnqueueBenchmarks",
+      "unit": "ns",
+      "mean": 6.988617793789932,
+      "median": 6.9894856959581375,
+      "stddev": 0.027097341291876548,
+      "min": 6.930035948753357,
+      "max": 7.029817998409271,
+      "p95": 7.02606740295887,
+      "p99": 7.02606740295887,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    }
+  ],
+  "run_id": "3dc568803066b73b",
+  "methodology_version": "1"
+}

@@ -15,7 +15,7 @@ public sealed class SinkChain<THead> where THead : PacketSink
     /// <summary>
     /// Appends <paramref name="sink"/> as fallback. Wires <see cref="SpscQueueSink.Prev"/> or
     /// <see cref="MpscQueueSink.Prev"/> when <paramref name="sink"/> is a queue sink (enables
-    /// drain-to-prev recovery).
+    /// drain-to-prev at shutdown).
     /// </summary>
     public SinkChain<THead> To(PacketSink sink)
     {

@@ -1,0 +1,57 @@
+{
+  "timestamp_utc": "2026-12-26T03:23:38Z",
+  "suite": "Relay.Benchmarks.Sinks.RamPacketSinkBenchmarks",
+  "tag": "linux-cloud",
+  "env_key": "6db0cb7a",
+  "env": {
+    "cpu": "Intel Xeon Processor 2.10GHz",
+    "cores": 4,
+    "os": "Ubuntu 24.04.5 LTS (Noble Numbat)",
+    "runtime": ".NET 9.0.14 (9.0.1426.11910)",
+    "bdn_version": "0.13.12",
+    "arch": "X64"
+  },
+  "git_sha": "5a28711",
+  "git_dirty": false,
+  "source": "ingest",
+  "confidence": "high",
+  "baseline": false,
+  "records": [
+    {
+      "bench_id": "Relay.Benchmarks.Sinks.RamPacketSinkBenchmarks.Accept_Single(PayloadSize: 64)",
+      "suite": "Relay.Benchmarks.Sinks.RamPacketSinkBenchmarks",
+      "unit": "ns",
+      "mean": 6.6346235520073344,
+      "median": 6.563676930963993,
+      "stddev": 0.14384213266580823,
+      "min": 6.543392643332481,
+      "max": 6.968790456652641,
+      "p95": 6.919184989482164,
+      "p99": 6.919184989482164,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    },
+    {
+      "bench_id": "Relay.Benchmarks.Sinks.RamPacketSinkBenchmarks.Accept_Single(PayloadSize: 256)",
+      "suite": "Relay.Benchmarks.Sinks.RamPacketSinkBenchmarks",
+      "unit": "ns",
+      "mean": 7.610325021239428,
+      "median": 7.583293817937374,
+      "stddev": 0.26899685451771227,
+      "min": 7.2582429349422455,
+      "max": 8.10347694158554,
+      "p95": 8.086406417191029,
+      "p99": 8.086406417191029,
+      "alloc_bytes": 0,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "extra": {}
+    }
+  ],
+  "run_id": "0c272fe7bb5da40f",
+  "methodology_version": "1"
+}

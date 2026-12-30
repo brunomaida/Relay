@@ -42,6 +42,9 @@ public sealed class MultiSink : PacketSink
         return true;
     }
 
+    // A broadcast cannot confirm delivery: Accept returns true even when a child drops the payload.
+    internal override bool TryDrainIn(ReadOnlySpan<byte> payload) => false;
+
     /// <inheritdoc/>
     public override void Flush()
     {
@@ -97,6 +100,9 @@ public sealed class Multi2PacketSink<TC1, TC2> : PacketSink
         _c2.Enqueue(payload);
         return true;
     }
+
+    // A broadcast cannot confirm delivery: Accept returns true even when a child drops the payload.
+    internal override bool TryDrainIn(ReadOnlySpan<byte> payload) => false;
 
     /// <inheritdoc/>
     public override void Flush()
