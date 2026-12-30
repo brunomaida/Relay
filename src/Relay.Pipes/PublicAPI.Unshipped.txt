@@ -1,1 +1,15 @@
 #nullable enable
+Relay.Pipes.PipeBroadcastSink<T>
+Relay.Pipes.PipeBroadcastSink<T>.ConnectedClients.get -> int
+Relay.Pipes.PipeBroadcastSink<T>.DiscardedOnDisconnect.get -> long
+Relay.Pipes.PipeBroadcastSink<T>.DroppedNoClient.get -> long
+Relay.Pipes.PipeBroadcastSink<T>.DroppedRingFull.get -> long
+Relay.Pipes.PipeBroadcastSink<T>.GetDroppedRingFull(int slot) -> long
+Relay.Pipes.PipeBroadcastSink<T>.LastError.get -> System.Exception?
+Relay.Pipes.PipeBroadcastSink<T>.MaxClients.get -> int
+Relay.Pipes.PipeBroadcastSink<T>.PipeBroadcastSink(string! pipeName, int ringCapacity, int maxClients = 4) -> void
+Relay.Pipes.PipeBroadcastSink<T>.Start() -> void
+Relay.Pipes.PipeBroadcastSink<T>.Stop(int drainTimeoutMs = 5000) -> void
+override Relay.Pipes.PipeBroadcastSink<T>.Dispose() -> void
+override Relay.Pipes.PipeBroadcastSink<T>.Flush() -> void
+override Relay.Pipes.PipeBroadcastSink<T>.IsHealthy.get -> bool
