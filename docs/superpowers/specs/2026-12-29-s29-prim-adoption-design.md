@@ -33,7 +33,7 @@ The same clock, ring and affinity code exists in eight places across the owner's
 
 | Question | Ruling |
 |---|---|
-| Is the cloud spike enough? | Start now. A quiet-host A/B on the owner's machine is a gate before the merge |
+| Is the cloud spike enough? | Start now. The quiet-host A/B on the owner's machine was a gate before the merge; on 2026-12-30 the owner postponed it to leaf S31 and approved the merge without it |
 | Prim pin | Exact `[0.2.2]`, published on 2026-12-30 (first `[0.2.1]`; changed for the small-batch fix, see Benchmarks) |
 | Hosted CI | Same as Reply and Journal: `build.yml` does not gate, `release.yml` only packs. O1 was decided on 2026-12-29: both restore Prim from GitHub Packages |
 | `MemorySink<T>` | Keeps its lazy allocation, in a small internal Relay helper |
@@ -127,20 +127,22 @@ The commit gate stays the one in `CLAUDE.md`. In the cloud, the same `NuGet.conf
 
 ## Benchmarks
 
-The voting rows stay the 36 of S1.8. One benchmark is added: batch consume with 1, 4 and 32 items, to cover the case the spike missed. Its 3 rows join the pre-merge A/B under the same rules, because batch 4 read slower with Prim in the cloud.
+The voting rows stay the 36 of S1.8. One benchmark is added: batch consume with 1, 4 and 32 items, to cover the case the spike missed. Its 3 rows join the quiet-host A/B (S31) under the same rules, because batch 4 read slower with Prim in the cloud.
 
 Cause, found on 2026-12-30 with an in-run A/B (cloud VM, 6 launches, batch 4, ratio to the v1.2.0 code): Prim 0.2.1 reads 1.40. `TryPublishBatch` and `TryConsumeBatch` always made a second `Span.CopyTo` for the wrapped part, and it is empty unless the batch crosses the end of the ring. Skipping it when empty reads 1.10; copying batches of up to 8 items with a loop as well reads 0.88. Batch 32 keeps its gain in both forms. The old fence is not the cause: removing it from the old code changed little. Prim 0.2.2 holds the fix (Prim leaf S4.4), and this branch pins it. Checked on 2026-12-30 with the published 0.2.2 (cloud VM, indicative, order A1 B1 B2 A2 against v1.2.1): batch 1 at 0.29, batch 4 at 0.76 and batch 32 at 0.61, 0 B/op.
 
-## Steps on the owner's machine, in order, before the merge
+## Steps on the owner's machine, postponed to S31
+
+The owner decided on 2026-12-30 to merge first. Until S31 runs, the only timing evidence is from the cloud VM, which is indicative.
 
 1. Prim S4.2 (ring parity), on 0.2.2.
-2. Quiet-host A/B: v1.2.1 (same rings as v1.2.0) against this branch, order A1 B1 B2 A2, S1.8 rules. A FAIL blocks the merge.
+2. Quiet-host A/B: v1.2.1 (same rings as v1.2.0) against this branch, order A1 B1 B2 A2, S1.8 rules. A FAIL needs a fix in a new version, because the merge is already done.
 3. Locked restore and the commit gate on Windows: done on a hosted runner, see the plan.
 
-After the merge: official baselines, tag and feed publish. All of these stay listed in the roadmap row.
+Then: official baselines, tag and feed publish. S31 lists all of these.
 
 ## Exit
 
 - The branch passes the commit gate and the `adversarial-reviewer` review.
-- The A/B is within the gate.
+- The quiet-host A/B is not an exit condition any more: S31 holds it.
 - ADR-11 is merged.

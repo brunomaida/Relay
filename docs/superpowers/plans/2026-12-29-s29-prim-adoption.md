@@ -187,9 +187,9 @@ The third test uses a sink with `flushIntervalMs: 1`, a healthy counting predece
 - [ ] **Step 4: Package check.** `dotnet pack src/Relay/Relay.csproj -c Release -o <scratch>`; the `.nuspec` lists one dependency, `Prim` with version `[0.2.1]`.
 - [ ] **Step 5: Commit gate, then commit** `docs(S29): record the Prim dependency (S29 Task 5)`.
 
-## Owner-side steps before the merge
+## Owner-side steps, postponed to S31
 
-They need the owner's machine and stay listed in the roadmap row. None is done in the cloud.
+They need the owner's machine. On 2026-12-30 the owner postponed steps 1 and 2 to leaf S31 and approved the merge without them. After the merge, B is `develop`.
 
 1. Prim S4.2 (ring parity on a quiet host), on 0.2.2. Restore needs `GITHUB_PACKAGES_TOKEN` with `read:packages`; Prim 0.2.2 comes from GitHub Packages, never from a second pack, because the lock files hold its hash.
 2. Quiet-host A/B. A is a worktree at `v1.2.1` (the rings of v1.2.0 plus the S30 shutdown fix, which this branch also has); B is this branch. Copy `benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs` into A, with `SpscRing<` replaced by `SpscRingBuffer<` and `using Prim.Buffers;` by `using Relay.Buffers;`. Order A1 B1 B2 A2, from each root:
@@ -198,7 +198,7 @@ They need the owner's machine and stay listed in the roadmap row. None is done i
 dotnet run -c Release --project benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj -- --filter "*.RingBufferBenchmarks.*" "*.MpscBenchmarks.*" "*.QueuePipeThroughputBenchmarks.*" "*.BatchConsumeBenchmarks.*" --launchCount 2 --warmupCount 6 --iterationCount 10 --exporters json --artifacts <out>/<run>/main
 ```
 
-   Rules of S1.8 apply to the 36 rows and to the 3 `BatchConsumeBenchmarks` rows. A FAIL blocks the merge.
+   Rules of S1.8 apply to the 36 rows and to the 3 `BatchConsumeBenchmarks` rows. A FAIL needs a fix in a new version.
 3. Done on 2026-12-29 on hosted runners at `2b9b01a` (run 52552346755): locked restore against the published Prim, build and commit gate. Windows: 339 passed, 11 skipped. Linux: 299 passed, 25 skipped.
 
 ## Model Routing

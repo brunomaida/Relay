@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 37,
+    "progress": 28,
     "docs": [],
     "children": [
       {
@@ -142,7 +142,50 @@
                 "title": "refactor/261229-s29-prim-adoption — 2026-12-29"
               }
             ],
-            "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.2]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. Code done and reviewed; stays open until the owner-machine steps in the plan pass: Prim S4.2, quiet-host A/B against v1.2.1 (include `BatchConsumeBenchmarks`: batch 4 read about 1.4 times slower with Prim 0.2.1 in the cloud; 0.2.2 fixes the empty second span copy behind it), official baselines, tag, feed publish. Prim is public since 2026-12-30, so others can restore Relay. New group P12: first production dependency",
+            "reason": "Libs S5.1 (Libs spec § 8, O7): internal copies are deleted for Prim `[0.2.2]`; byte rings and the lazy `MemorySink<T>` allocation stay. Unblocks S28. The owner approved the merge on 2026-12-30 without the quiet-host A/B, which moved to S31. Prim is public since 2026-12-30, so others can restore Relay. New group P12: first production dependency",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P13",
+        "type": "phase",
+        "name": "Phase 13: Quiet-Host Validation",
+        "start": "2026-12-29",
+        "end": "2026-12-31",
+        "status": "todo",
+        "statusLabel": "Registered",
+        "tags": [
+          "core"
+        ],
+        "progress": 0,
+        "docs": [],
+        "children": [
+          {
+            "id": "S31",
+            "type": "spec",
+            "name": "Quiet-host validation of the Prim adoption",
+            "start": "2026-12-29",
+            "end": "2026-12-31",
+            "status": "todo",
+            "statusLabel": "Registered",
+            "tags": [
+              "core"
+            ],
+            "progress": 0,
+            "docs": [
+              {
+                "name": "2026-12-29-s29-prim-adoption-design.md",
+                "type": "spec",
+                "path": "/docs/superpowers/specs/2026-12-29-s29-prim-adoption-design.md",
+                "title": "S29 Relay adopts Prim: Design"
+              }
+            ],
+            "reason": "Postponed from S29 by the owner on 2026-12-30; needs the owner's machine. Prim S4.2 (ring parity) on 0.2.2, then the A/B of Relay on Prim against v1.2.1, `BatchConsumeBenchmarks` included; commands in the S29 plan. A FAIL needs a fix in a new version. Also pending there: official baselines, then the Relay release (tag, feed publish) on the owner's go. New group P13: future phase",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
