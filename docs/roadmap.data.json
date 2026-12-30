@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2027-01-01",
+    "end": "2027-01-02",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -21,7 +21,7 @@
       "testing",
       "tests"
     ],
-    "progress": 65,
+    "progress": 68,
     "docs": [],
     "children": [
       {
@@ -73,23 +73,24 @@
         "id": "P8",
         "type": "phase",
         "name": "Phase 8: Robustness Follow-ups",
-        "start": "2026-12-29",
-        "end": "2027-01-01",
+        "start": "2026-12-30",
+        "end": "2027-01-02",
         "status": "wip",
         "statusLabel": "In Progress",
         "tags": [
+          "bug",
           "core",
           "sinks"
         ],
-        "progress": 30,
+        "progress": 50,
         "docs": [],
         "children": [
           {
             "id": "S25",
             "type": "spec",
             "name": "TcpSink refused-connect socket leak",
-            "start": "2026-12-29",
-            "end": "2026-12-31",
+            "start": "2026-12-31",
+            "end": "2027-01-02",
             "status": "todo",
             "statusLabel": "Registered",
             "tags": [
@@ -111,17 +112,31 @@
             "name": "Queue sink shutdown correctness",
             "start": "2026-12-30",
             "end": "2027-01-01",
-            "status": "wip",
-            "statusLabel": "In Progress",
+            "status": "done",
+            "statusLabel": "Completed",
             "tags": [
+              "bug",
               "core"
             ],
-            "progress": 60,
-            "docs": [],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "fix-261230-s30-queue-sink-shutdown.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/fix-261230-s30-queue-sink-shutdown.md)",
+                "title": "fix-261230-s30-queue-sink-shutdown.md)"
+              },
+              {
+                "name": "2026-12-30-s30-queue-sink-shutdown.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2026-12-30-s30-queue-sink-shutdown.md",
+                "title": "Implementation Report — s30-queue-sink-shutdown"
+              }
+            ],
             "reason": "Shutdown drain to `Prev` never ends when `Prev` is full or a fork: `Stop` times out and `Dispose` frees the ring under a live consumer (uncatchable `AccessViolationException`, shipped in 1.2.0). Same branch: backlog lost into a stopped `Prev`, process exit when the final flush throws, drain and start docs. Found by the 2026-12-30 library review; S29 is held by the Prim adoption branch",
             "is_branch": false,
-            "start_synthetic": true,
-            "end_synthetic": true,
+            "start_synthetic": false,
+            "end_synthetic": false,
             "version": "Unreleased",
             "verBadge": null
           }
@@ -293,7 +308,7 @@
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2027-01-01",
+        "end": "2027-01-02",
         "statusLabel": "Reference",
         "tags": [
           "bug",
