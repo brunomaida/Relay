@@ -20,7 +20,7 @@ created: 2026-12-29
 
 ## Global Constraints
 
-- `Prim` is pinned as `[0.2.1]` in `Directory.Packages.props`. No other production dependency.
+- `Prim` is pinned as `[0.2.2]` in `Directory.Packages.props` (`[0.2.1]` until 2026-12-30; the Task steps below keep the version they ran with). No other production dependency.
 - No public signature of Relay changes.
 - `ImplicitUsings` stays disabled: explicit `using` lines, `System.*` first, then `Prim.*`, then `Relay.*`. No `global using`.
 - Never commit a cloud feed path, a `packages.lock.json` or a hash produced in the cloud.
@@ -191,7 +191,7 @@ The third test uses a sink with `flushIntervalMs: 1`, a healthy counting predece
 
 They need the owner's machine and stay listed in the roadmap row. None is done in the cloud.
 
-1. Prim S4.2 (ring parity on a quiet host). Restore needs `GITHUB_PACKAGES_TOKEN` with `read:packages`; Prim 0.2.1 comes from GitHub Packages, never from a second pack, because the lock files hold its hash.
+1. Prim S4.2 (ring parity on a quiet host), on 0.2.2. Restore needs `GITHUB_PACKAGES_TOKEN` with `read:packages`; Prim 0.2.2 comes from GitHub Packages, never from a second pack, because the lock files hold its hash.
 2. Quiet-host A/B. A is a worktree at `v1.2.1` (the rings of v1.2.0 plus the S30 shutdown fix, which this branch also has); B is this branch. Copy `benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs` into A, with `SpscRing<` replaced by `SpscRingBuffer<` and `using Prim.Buffers;` by `using Relay.Buffers;`. Order A1 B1 B2 A2, from each root:
 
 ```powershell

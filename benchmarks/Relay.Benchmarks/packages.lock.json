@@ -255,14 +255,14 @@
       "relay": {
         "type": "Project",
         "dependencies": {
-          "Prim": "[0.2.1, 0.2.1]"
+          "Prim": "[0.2.2, 0.2.2]"
         }
       },
       "Prim": {
         "type": "CentralTransitive",
-        "requested": "[0.2.1, 0.2.1]",
-        "resolved": "0.2.1",
-        "contentHash": "JCFTU9narMaRghZdftsx9wIcRJP4+z4FCav6XgM5PGhcv3Hj0/VME3/whwZeGUzQKJGWCBNwO/DixhjzR7ibVw=="
+        "requested": "[0.2.2, 0.2.2]",
+        "resolved": "0.2.2",
+        "contentHash": "AtF+uWujH5OymNueGLzdiMJmwi1qxs1Npqkw8wyFf2XcABAWbG+atqUSrsJuAKZpNrmtvPRofKTrJEC3LHeLuw=="
       }
     }
   }

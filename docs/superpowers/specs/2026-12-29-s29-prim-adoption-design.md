@@ -34,7 +34,7 @@ The same clock, ring and affinity code exists in eight places across the owner's
 | Question | Ruling |
 |---|---|
 | Is the cloud spike enough? | Start now. A quiet-host A/B on the owner's machine is a gate before the merge |
-| Prim pin | Exact `[0.2.1]`. The merge waits for the publish |
+| Prim pin | Exact `[0.2.2]`, published on 2026-12-30 (first `[0.2.1]`; changed for the small-batch fix, see Benchmarks) |
 | Hosted CI | Same as Reply and Journal: `build.yml` does not gate, `release.yml` only packs. O1 was decided on 2026-12-29: both restore Prim from GitHub Packages |
 | `MemorySink<T>` | Keeps its lazy allocation, in a small internal Relay helper |
 
@@ -58,7 +58,7 @@ Relay v1.2.0 against Relay on Prim 0.2.1 (`4a0240d`), same rows and rules as the
 ## Design
 
 ```
-  Relay (net9.0)                                   Prim [0.2.1] (BCL only)
+  Relay (net9.0)                                   Prim [0.2.2] (BCL only)
   ├─ SpscQueueSink<T> ───────────────────────────► Prim.Buffers.SpscRing<T>
   ├─ MpscQueueSink<T> ───────────────────────────► Prim.Buffers.MpscRing<T>
   ├─ queue sinks, file/tcp/udp/pipe sinks ───────► Prim.Time.HfClock
@@ -97,13 +97,13 @@ Relay 1.2.1 (S30, merged here on 2026-12-30) closes the two other cases this des
 
 ### Package wiring
 
-- `Directory.Packages.props`: `Prim` at `[0.2.1]`, and transitive pinning on.
+- `Directory.Packages.props`: `Prim` at `[0.2.2]`, and transitive pinning on.
 - `NuGet.config`: new, the form of Libs ADR D3. Own ids resolve only from GitHub Packages, with the token in `GITHUB_PACKAGES_TOKEN`. The same file serves the owner's machine, the cloud and hosted CI.
-- `Relay.csproj` references `Prim`. The packed `.nuspec` then shows one dependency, `Prim [0.2.1]`.
+- `Relay.csproj` references `Prim`. The packed `.nuspec` then shows one dependency, `Prim [0.2.2]`.
 - `build.yml` and `release.yml`: map the workflow token to `GITHUB_PACKAGES_TOKEN`; `build.yml` runs on Linux and Windows. `release.yml` loses its push steps and its `packages: write` permission.
 - Lock files hold the hash of the Prim package published on GitHub Packages; both workflows restore with `--locked-mode`.
 
-An exact pin reaches Relay's consumers. Reply and Journal pin Prim `[0.1.0]` and must move to `[0.2.1]` when they take this Relay version; so must any solution that combines it with Metrics or KStream. The orchestrator tracks that work.
+An exact pin reaches Relay's consumers. Reply and Journal pin Prim `[0.1.0]` and must move to `[0.2.2]` when they take this Relay version; so must any solution that combines it with Metrics or KStream. The orchestrator tracks that work.
 
 ### Documentation
 
@@ -117,7 +117,7 @@ An exact pin reaches Relay's consumers. Reply and Journal pin Prim `[0.1.0]` and
 | Concern | Check |
 |---|---|
 | No copy left | An architecture test fails if `Relay` defines a type named `HfClock`, `ThreadAffinity`, `PaddedLong`, `NativeBuffer`, `SpscRingBuffer` or `MpscRingBuffer` |
-| Dependencies | `Relay` references only the BCL and `Prim`; the packed `.nuspec` holds exactly `Prim [0.2.1]` |
+| Dependencies | `Relay` references only the BCL and `Prim`; the packed `.nuspec` holds exactly `Prim [0.2.2]` |
 | Lazy allocation | Constructing a large `MemorySink<T>` does not make its memory resident (Linux, reads `/proc/self/status`) |
 | Footprint | The existing allocation tests, on both counters |
 | After `Dispose` | Publishing throws `NullReferenceException`. The S30 shutdown tests cover a consumer that outlives `Stop` and a stopped predecessor |
@@ -129,11 +129,11 @@ The commit gate stays the one in `CLAUDE.md`. In the cloud, the same `NuGet.conf
 
 The voting rows stay the 36 of S1.8. One benchmark is added: batch consume with 1, 4 and 32 items, to cover the case the spike missed. Its 3 rows join the pre-merge A/B under the same rules, because batch 4 read slower with Prim in the cloud.
 
-Cause, found on 2026-12-30 with an in-run A/B (cloud VM, 6 launches, batch 4, ratio to the v1.2.0 code): Prim 0.2.1 reads 1.40. `TryPublishBatch` and `TryConsumeBatch` always make a second `Span.CopyTo` for the wrapped part, and it is empty unless the batch crosses the end of the ring. Skipping it when empty reads 1.10; copying batches of up to 8 items with a loop as well reads 0.88. Batch 32 keeps its gain in both forms. The old fence is not the cause: removing it from the old code changed little. The fix belongs in Prim.
+Cause, found on 2026-12-30 with an in-run A/B (cloud VM, 6 launches, batch 4, ratio to the v1.2.0 code): Prim 0.2.1 reads 1.40. `TryPublishBatch` and `TryConsumeBatch` always made a second `Span.CopyTo` for the wrapped part, and it is empty unless the batch crosses the end of the ring. Skipping it when empty reads 1.10; copying batches of up to 8 items with a loop as well reads 0.88. Batch 32 keeps its gain in both forms. The old fence is not the cause: removing it from the old code changed little. Prim 0.2.2 holds the fix (Prim leaf S4.4), and this branch pins it.
 
 ## Steps on the owner's machine, in order, before the merge
 
-1. Prim S4.2 (ring parity). Prim 0.2.1 is already published.
+1. Prim S4.2 (ring parity), on 0.2.2.
 2. Quiet-host A/B: v1.2.1 (same rings as v1.2.0) against this branch, order A1 B1 B2 A2, S1.8 rules. A FAIL blocks the merge.
 3. Locked restore and the commit gate on Windows: done on a hosted runner, see the plan.
 
