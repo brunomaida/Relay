@@ -2,7 +2,7 @@ name: Build & Test
 # Non-gating (spec C2): the local commit gate is the merge gate. Prim comes from GitHub Packages.
 on:
   push:
-    branches: [develop, master]
+    branches: [develop, master, refactor/261229-s29-prim-adoption]
   pull_request:
     branches: [develop, master]
   workflow_dispatch:
