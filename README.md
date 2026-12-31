@@ -60,7 +60,7 @@ Producer
 
 **`Enqueue` is the only public entry point.** It is always synchronous from the producer's perspective. `SpscQueueSink<T>` subclasses buffer items in a lock-free SPSC ring and drain them on a dedicated consumer thread — the producer never blocks waiting for I/O.
 
-**Start and shutdown:** `Start()` starts one sink, never the chain: start every queue sink you wire, fallbacks included, or its ring fills and nothing reads it. At shutdown, stop the producers first, then stop and dispose the sinks from last to first.
+**Start and shutdown:** `Start()` starts one sink, never the chain: start every queue sink you wire, fallbacks included, or its ring fills and nothing reads it. At shutdown, stop the producers first, then stop and dispose the sinks from last to first. Exception: stop a `PipeBroadcastSink<T>` before its `Next`.
 
 **Shutdown drain:** while the pipeline runs, a fallback queue sink writes its items to its own backend, even after the failed sink recovers. During `Stop` it keeps writing; on a flush deadline it offers the items still in its ring to its predecessor, if that one is healthy and running, and goes back to its own backend at the first refusal. Items still in the ring at the `Stop` deadline are lost. `MemorySink` never drains on its own: call `DrainTo`. If the target's ring fills, refused items go back to the memory sink: the typed one loses their order, and either one can drop them when it is full.
 
@@ -140,7 +140,7 @@ dotnet build
 dotnet test tests/Relay.Tests
 ```
 
-**Struct requirements (typed tree):** `T` must be `unmanaged` and a positive multiple of 64 bytes (64, 128, 192, 256, …). In DEBUG builds, `SinkConstraints.AssertCacheLineAligned<T>()` enforces this at construction time.
+**Struct requirements (typed tree):** `T` must be `unmanaged` and a positive multiple of 64 bytes (64, 128, 192, 256, …). In DEBUG builds, `SinkConstraints.AssertCacheLineAligned<T>()` enforces this at construction time. Exception: `Relay.Pipes` takes any `unmanaged` size (ADR-13).
 
 ```csharp
 [StructLayout(LayoutKind.Explicit, Size = 64)]
@@ -376,6 +376,7 @@ var head  = RelayBuilder.Start<Tick, PipeBroadcastSink<Tick>>(ticks)
     .Build();
 
 ticks.Start();
+fallback.Start();                      // each queue sink needs its own Start
 head.Enqueue(in tick);                 // never waits for a client
 
 // Stop order: the producer, then the pipe sink, then its Next
@@ -883,7 +884,7 @@ while (running) { udpRecv.Poll(); shmRecv.Poll(); }
 | **Circuit breaker** | `HttpBatchSink` opens the breaker after `cbFailures` consecutive HTTP failures, dropping batches for `cbOpenDurationMs` before probing again. |
 | **POH buffer** | `GC.AllocateArray<byte>(size, pinned: true)` — allocated once, never moved by the GC, safe for native I/O. |
 | **`HfClock`** | All timestamps use `Stopwatch.GetTimestamp()`. `DateTime.UtcNow` is never used on any hot path. |
-| **Cache-line alignment** | `sizeof(T)` must be a positive multiple of 64B so adjacent ring slots never share a cache line. Enforced in DEBUG by `SinkConstraints.AssertCacheLineAligned<T>()`. |
+| **Cache-line alignment** | `sizeof(T)` must be a positive multiple of 64B so adjacent ring slots never share a cache line. Enforced in DEBUG by `SinkConstraints.AssertCacheLineAligned<T>()`. Exception: `Relay.Pipes` takes any `unmanaged` size (ADR-13). |
 | **One production dependency** | `src/Relay` references only `Prim` (pinned exactly, ADR-11). `Relay.Sinks.Http` / `Relay.Sinks.Observability` add only inbox `System.Net.Http`; `Relay.Pipes` adds only inbox `System.IO.Pipes`. Tests use xUnit 2.9.2 and FluentAssertions 6.12.1. |
 
 ---

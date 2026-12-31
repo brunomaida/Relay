@@ -45,7 +45,7 @@ Full type tree and directory map: `docs/TOPOLOGY.md`.
 - **No `async`/`await`** in the dispatch or consume path.
 - **No `DateTime.UtcNow`.** Use Prim `HfClock.NowTicks` (`Stopwatch.GetTimestamp()`).
 - **`[MethodImpl(AggressiveInlining)]`** on `Enqueue`, `Accept`, `TryPublish`, `TryConsume`, and `IsFull`.
-- Hot path structs must be a positive multiple of 64 bytes (64, 128, 192, 256, 320, …) so adjacent ring slots never share a cache line. `SinkConstraints.AssertCacheLineAligned<T>()` enforces this in DEBUG.
+- Hot path structs must be a positive multiple of 64 bytes (64, 128, 192, 256, 320, …) so adjacent ring slots never share a cache line. `SinkConstraints.AssertCacheLineAligned<T>()` enforces this in DEBUG. Exception: `Relay.Pipes` takes any `unmanaged` size (ADR-13).
 
 ## Cycle Budget (reference: Intel i9-12900K, hot caches)
 | Operation | Cycles |
