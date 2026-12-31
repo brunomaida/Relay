@@ -146,7 +146,8 @@ public sealed class ReconnectingPipeReaderTests
         using var server = new RawPipeServer(name);
         server.Accept();
 
-        server.Write(Records(1, 10));
+        try { server.Write(Records(1, 10)); }
+        catch (IOException) { } // on Windows the write ends with an error when the reader leaves after 8 bytes
 
         WaitUntil(() => reader.HandshakeRejects >= 1);
         reader.TryRead(out _).Should().BeFalse();
@@ -191,8 +192,13 @@ public sealed class ReconnectingPipeReaderTests
         WaitUntil(() => reader.ConsecutiveFailures == 1);
         Advance(clock, ms: 500);
         WaitUntil(() => reader.ConsecutiveFailures == 2);
-        Advance(clock, ms: 1_000);
-        using (RawPipeServer.Serving(name)) WaitUntil(() => reader.State == PipeReaderState.Connected);
+        using (var first = new RawPipeServer(name)) // before the clock moves: the next attempt lasts only 200 ms
+        {
+            Advance(clock, ms: 1_000);
+            first.Accept();
+            first.Write(Handshake(64));
+            WaitUntil(() => reader.State == PipeReaderState.Connected);
+        }
         reader.ConsecutiveFailures.Should().Be(0);
         WaitUntil(() => reader.State == PipeReaderState.Connecting);
 
@@ -208,7 +214,7 @@ public sealed class ReconnectingPipeReaderTests
     public async Task RingFull_AppliesBackPressure_NoLoss()
     {
         string name = NewPipeName();
-        using var reader = Started(name, ringCapacity: 16);
+        using var reader = Started(name, ringCapacity: 256);
         using var server = RawPipeServer.Serving(name);
 
         var writer = Task.Factory.StartNew(

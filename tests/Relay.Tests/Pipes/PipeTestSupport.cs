@@ -140,13 +140,15 @@ internal sealed class RawPipeClient : IDisposable
     public void Dispose() => _stream.Dispose();
 }
 
-/// <summary>A pipe server without protocol knowledge that holds the only instance of its name.</summary>
+/// <summary>A pipe server without protocol knowledge.</summary>
 internal sealed class RawPipeServer : IDisposable
 {
     private readonly NamedPipeServerStream _stream;
 
-    public RawPipeServer(string name) =>
-        _stream = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+    /// <summary>Opens the pipe. No instance limit by default: a client handle can keep the previous server of the name alive.</summary>
+    public RawPipeServer(string name, int maxInstances = NamedPipeServerStream.MaxAllowedServerInstances) =>
+        _stream = new NamedPipeServerStream(
+            name, PipeDirection.InOut, maxInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
 
     /// <summary>Opens the pipe, waits for the reader and sends it a valid handshake for <see cref="Entry64"/>.</summary>
     public static RawPipeServer Serving(string name)

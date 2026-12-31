@@ -82,13 +82,13 @@ public sealed class PipeBroadcastSinkLifecycleTests
     public void Disconnect_LeftoverItems_CountedAndNotSentToNextClient()
     {
         string name = NewPipeName();
-        using var sink = Started(name, ringCapacity: 16, maxClients: 1);
+        using var sink = Started(name, ringCapacity: 256, maxClients: 1);
         var first = Connected(name, sink, expectedClients: 1);
         StallClient(sink);
 
         first.Dispose();
-        // Above the ring capacity: the interrupted batch alone can be 16 items, the full ring adds 16 more.
-        WaitUntil(() => sink.ConnectedClients == 0 && sink.DiscardedOnDisconnect > 16);
+        // Above the ring capacity: the interrupted batch alone can be 256 items, the full ring adds 256 more.
+        WaitUntil(() => sink.ConnectedClients == 0 && sink.DiscardedOnDisconnect > 256);
         using var second = Connected(name, sink, expectedClients: 1);
         for (int i = 1; i <= 10; i++) sink.Enqueue(new Entry64 { A = i });
 
@@ -99,7 +99,7 @@ public sealed class PipeBroadcastSinkLifecycleTests
     public void Stop_BlockedWrite_ReturnsWithinLimit()
     {
         string name = NewPipeName();
-        using var sink   = Started(name, ringCapacity: 16);
+        using var sink   = Started(name, ringCapacity: 256);
         using var client = Connected(name, sink, expectedClients: 1);
         StallClient(sink);
 
@@ -160,7 +160,7 @@ public sealed class PipeBroadcastSinkLifecycleTests
     {
         string name = NewPipeName();
         using var next   = new GatedNext();
-        using var sink   = RelayBuilder.Start<Entry64, PipeBroadcastSink<Entry64>>(new(name, 16)).To(next).Build();
+        using var sink   = RelayBuilder.Start<Entry64, PipeBroadcastSink<Entry64>>(new(name, 256)).To(next).Build();
         using var client = StartAndConnect(name, sink);
         next.Start();
         StallClient(sink);
@@ -215,7 +215,7 @@ public sealed class PipeBroadcastSinkLifecycleTests
     public void NameHeldByOtherServer_ServesAfterRelease()
     {
         string name = NewPipeName();
-        var holder = new RawPipeServer(name);
+        var holder = new RawPipeServer(name, maxInstances: 1);
         using var sink = Started(name);
         WaitUntil(() => sink.LastError is not null);
 

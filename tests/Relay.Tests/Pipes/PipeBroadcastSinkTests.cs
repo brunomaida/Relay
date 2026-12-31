@@ -115,7 +115,7 @@ public sealed class PipeBroadcastSinkTests
     {
         string name = NewPipeName();
         var next = new CountingNext<Entry64>();
-        using var sink   = Chained(name, next);
+        using var sink   = Chained(name, next, ringCapacity: 256);
         sink.Start();
         using var client = Connected(name, sink, expectedClients: 1);
 
@@ -163,9 +163,9 @@ public sealed class PipeBroadcastSinkTests
         return sink;
     }
 
-    private static PipeBroadcastSink<Entry64> Chained(string name, DispatchSink<Entry64> next, int maxClients = 4)
+    private static PipeBroadcastSink<Entry64> Chained(string name, DispatchSink<Entry64> next, int maxClients = 4, int ringCapacity = 16)
     {
-        var sink = new PipeBroadcastSink<Entry64>(name, 16, maxClients);
+        var sink = new PipeBroadcastSink<Entry64>(name, ringCapacity, maxClients);
         return RelayBuilder.Start<Entry64, PipeBroadcastSink<Entry64>>(sink).To(next).Build();
     }
 }

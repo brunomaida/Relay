@@ -131,6 +131,18 @@ public sealed class ReconnectingPipeReaderLifecycleTests
         TimeMs(reader.Stop).Should().BeLessThan(2_000);
     }
 
+    [LinuxFact]
+    public void UnsupportedName_ProcessSurvives()
+    {
+        using var reader = new ReconnectingPipeReader<Entry64>("a/b", 16);
+        reader.Start();
+
+        WaitUntil(() => reader.LastError is not null);
+
+        reader.LastError.Should().BeOfType<PlatformNotSupportedException>("it is neither an I/O error nor a timeout");
+        TimeMs(reader.Stop).Should().BeLessThan(2_000);
+    }
+
     [Fact]
     public void ThrowingClock_ReaderStillReconnects()
     {
