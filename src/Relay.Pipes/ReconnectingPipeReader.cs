@@ -187,7 +187,7 @@ public sealed class ReconnectingPipeReader<T> : IDisposable where T : unmanaged
                 stream.Connect(Math.Min(left, ConnectSliceMs));
                 return;
             }
-            catch (TimeoutException) when (left > ConnectSliceMs) { } // not the last slice
+            catch (TimeoutException) when (left > ConnectSliceMs || _cts.IsCancellationRequested) { } // more time, or the stop ends the next pass
         }
     }
 

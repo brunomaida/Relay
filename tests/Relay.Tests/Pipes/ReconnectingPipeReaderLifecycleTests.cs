@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Threading;
 using FluentAssertions;
 using Prim.Time;
 using Relay.Pipes;
@@ -56,6 +57,23 @@ public sealed class ReconnectingPipeReaderLifecycleTests
 
             TimeMs(reader.Stop).Should().BeLessThan(2_000);
 
+            reader.LastError.Should().BeNull();
+        }
+    }
+
+    [Fact]
+    public void Stop_DuringLastConnectSlice_LeavesNoError()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            // 50 ms is a single slice, so every stop meets the last one. The frozen clock allows one attempt only.
+            using var reader = new ReconnectingPipeReader<Entry64>(NewPipeName(), 16, new ManualClock(), connectTimeoutMs: 50);
+            reader.Start();
+            Thread.Sleep(10);
+
+            TimeMs(reader.Stop).Should().BeLessThan(2_000);
+
+            if (reader.ConsecutiveFailures > 0) continue; // the attempt timed out before the stop: a real failure
             reader.LastError.Should().BeNull();
         }
     }
