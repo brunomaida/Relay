@@ -66,6 +66,43 @@ internal static class PipeTestSupport
     public static T[] ReadItems<T>(RawPipeClient client, int count) where T : unmanaged =>
         MemoryMarshal.Cast<byte, T>(client.ReadExactly(count * Unsafe.SizeOf<T>())).ToArray();
 
+    /// <summary>The handshake of a server that sends records of <paramref name="itemSize"/> bytes.</summary>
+    public static byte[] Handshake(int itemSize)
+    {
+        var bytes = new byte[PipeHandshake.Size];
+        PipeHandshake.Write(bytes, itemSize);
+        return bytes;
+    }
+
+    /// <summary>The raw bytes of <paramref name="count"/> records numbered from <paramref name="first"/>.</summary>
+    public static byte[] Records(int first, int count)
+    {
+        var items = new Entry64[count];
+        for (int i = 0; i < count; i++) items[i].A = first + i;
+        return MemoryMarshal.AsBytes(items.AsSpan()).ToArray();
+    }
+
+    /// <summary>Reads the numbers of <paramref name="count"/> records, or throws at the deadline.</summary>
+    public static long[] ReadNumbers(ReconnectingPipeReader<Entry64> reader, int count)
+    {
+        var numbers = new long[count];
+        for (int i = 0; i < count; i++)
+        {
+            Entry64 item = default;
+            WaitUntil(() => reader.TryRead(out item));
+            numbers[i] = item.A;
+        }
+        return numbers;
+    }
+
+    /// <summary>Numbers from <paramref name="first"/>, as <see cref="Records"/> writes them.</summary>
+    public static long[] Numbers(int first, int count)
+    {
+        var numbers = new long[count];
+        for (int i = 0; i < count; i++) numbers[i] = first + i;
+        return numbers;
+    }
+
     private static void FillRing<T>(PipeBroadcastSink<T> sink, long deadline) where T : unmanaged
     {
         long before = sink.DroppedRingFull;
@@ -110,6 +147,15 @@ internal sealed class RawPipeServer : IDisposable
 
     public RawPipeServer(string name) =>
         _stream = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+
+    /// <summary>Opens the pipe, waits for the reader and sends it a valid handshake for <see cref="Entry64"/>.</summary>
+    public static RawPipeServer Serving(string name)
+    {
+        var server = new RawPipeServer(name);
+        server.Accept();
+        server.Write(PipeTestSupport.Handshake(Unsafe.SizeOf<Entry64>()));
+        return server;
+    }
 
     public void Accept()
     {
