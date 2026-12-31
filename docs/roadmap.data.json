@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2027-01-02",
+    "end": "2027-01-03",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 42,
+    "progress": 45,
     "docs": [],
     "children": [
       {
@@ -264,11 +264,47 @@
         ]
       },
       {
+        "id": "P14",
+        "type": "phase",
+        "name": "Phase 14: Ecosystem Wiring",
+        "start": "2027-01-01",
+        "end": "2027-01-03",
+        "status": "wip",
+        "statusLabel": "In Progress",
+        "tags": [
+          "core"
+        ],
+        "progress": 60,
+        "docs": [],
+        "children": [
+          {
+            "id": "S32",
+            "type": "spec",
+            "name": "Wiring refresh: SWAN scan and Metron registration",
+            "start": "2027-01-01",
+            "end": "2027-01-03",
+            "status": "wip",
+            "statusLabel": "In Progress",
+            "tags": [
+              "core"
+            ],
+            "progress": 60,
+            "docs": [],
+            "reason": "Accepted `.swan/` scan of the current `develop` by the SWAN S10.17 recipe and gate (GA), option B: seeded from the scan of `65284f9` with the owner-confirmed relinks (SWAN ADR D24); `metron.exclusions.json` and a first `metron inventory` count",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
         "id": "PRJ",
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2027-01-02",
+        "end": "2027-01-03",
         "statusLabel": "Reference",
         "tags": [
           "bug",
