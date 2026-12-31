@@ -87,7 +87,8 @@ public sealed class PipeBroadcastSinkLifecycleTests
         StallClient(sink);
 
         first.Dispose();
-        WaitUntil(() => sink.ConnectedClients == 0 && sink.DiscardedOnDisconnect > 0);
+        // Above the ring capacity: the interrupted batch alone can be 16 items, the full ring adds 16 more.
+        WaitUntil(() => sink.ConnectedClients == 0 && sink.DiscardedOnDisconnect > 16);
         using var second = Connected(name, sink, expectedClients: 1);
         for (int i = 1; i <= 10; i++) sink.Enqueue(new Entry64 { A = i });
 
@@ -128,8 +129,9 @@ public sealed class PipeBroadcastSinkLifecycleTests
         using var client = Connected(name, sink, expectedClients: 1);
 
         for (int i = 0; i < 100; i++) sink.Enqueue(new Entry64 { A = i });
-        sink.Stop();
+        long elapsedMs = TimeMs(() => sink.Stop());
 
+        elapsedMs.Should().BeLessThan(1_000, "a client that stays connected must not hold the stop");
         ReadItems<Entry64>(client, 100).Select(e => e.A).Should().Equal(Enumerable.Range(0, 100).Select(i => (long)i));
         sink.LastError.Should().BeNull();
         sink.DiscardedOnDisconnect.Should().Be(0);
@@ -142,8 +144,10 @@ public sealed class PipeBroadcastSinkLifecycleTests
         var stopped = new PipeSlot<Entry64>(NewPipeName(), index: 0, ringCapacity: 16, maxClients: 1);
         stopped.BeginStop();
 
+        open.TryPublish(default).Should().BeTrue("a producer that saw the gate open can publish after it closed");
         open.TryOpen().Should().BeTrue();
         open.Accepting.Should().BeTrue();
+        open.Discarded.Should().Be(1, "the next client must not get that item");
         stopped.TryOpen().Should().BeFalse();
         stopped.Accepting.Should().BeFalse();
 
@@ -193,6 +197,18 @@ public sealed class PipeBroadcastSinkLifecycleTests
         long elapsedMs = TimeMs(() => sink.Stop());
 
         elapsedMs.Should().BeLessThan(1_000);
+    }
+
+    [LinuxFact]
+    public void UnusablePath_WaitsBeforeRetry()
+    {
+        using var sink = Started("/nonexistent-relay/p", maxClients: 1);
+        WaitUntil(() => sink.LastError is not null);
+        var first = sink.LastError;
+
+        Thread.Sleep(300);
+
+        sink.LastError.Should().BeSameAs(first, "every retry records a new exception, and the next one is 1 s away");
     }
 
     [Fact]

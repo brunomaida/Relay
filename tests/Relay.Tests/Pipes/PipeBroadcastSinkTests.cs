@@ -90,17 +90,21 @@ public sealed class PipeBroadcastSinkTests
         using var stalled = Connected(name, sink, expectedClients: 1);
         using var reader  = Connected(name, sink, expectedClients: 2);
 
-        // Paced by the reader: only the ring of the stalled client can fill.
-        long deadline = Environment.TickCount64 + TimeoutMs;
-        long value    = 0;
-        while (sink.DroppedRingFull == 0 && Environment.TickCount64 < deadline)
+        // Paced by the reader, one ring per round: only the ring of the stalled client can stay full.
+        const int perRound = 16;
+        long deadline   = Environment.TickCount64 + TimeoutMs;
+        int  first      = 0;
+        int  fullRounds = 0;
+        while (fullRounds < 10 && Environment.TickCount64 < deadline)
         {
-            sink.Enqueue(new Entry64 { A = value });
-            ReadItems<Entry64>(reader, 1)[0].A.Should().Be(value);
-            value++;
+            long before = sink.DroppedRingFull;
+            for (int i = 0; i < perRound; i++) sink.Enqueue(new Entry64 { A = first + i });
+            ReadItems<Entry64>(reader, perRound).Select(e => e.A).Should().Equal(Numbers(first, perRound));
+            first     += perRound;
+            fullRounds = sink.DroppedRingFull == before + perRound ? fullRounds + 1 : 0;
         }
 
-        sink.DroppedRingFull.Should().BeGreaterThan(0);
+        fullRounds.Should().Be(10, "a late slot thread drops now and then, a stalled client drops every item");
         Enumerable.Range(0, sink.MaxClients).Select(sink.GetDroppedRingFull).Should().ContainSingle(d => d > 0)
             .Which.Should().Be(sink.DroppedRingFull);
         next.Received.Should().Be(0);
