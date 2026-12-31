@@ -89,9 +89,9 @@ public sealed class PipeBroadcastSink<T> : DispatchSink<T> where T : unmanaged
     public long DroppedNoClient => Volatile.Read(ref _droppedNoClient);
 
     /// <summary>
-    /// Items accepted for a client and still in its ring, or in a failed write, when it left or the sink stopped, summed
-    /// over all slots. Items that the operating system took and the client never read are not counted; on Windows that
-    /// includes a write that was blocked when the client left.
+    /// Items accepted for a client and lost when it left or the sink stopped, summed over all slots: what was still in its
+    /// ring, plus every item of a write that failed or was cancelled. A write that succeeded is never counted, even if the
+    /// client did not read it; on Windows a write that was blocked when the client left can end that way.
     /// </summary>
     public long DiscardedOnDisconnect
     {
