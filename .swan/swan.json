@@ -2,5 +2,105 @@
   "swan": 2,
   "id": "relay",
   "name": "relay",
-  "areas": []
+  "areas": [
+    {
+      "path": "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    },
+    {
+      "path": "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    },
+    {
+      "path": "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    },
+    {
+      "path": "src/Relay/Relay.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    },
+    {
+      "path": "tests/Relay.Tests/Relay.Tests.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    }
+  ],
+  "lastSync": {
+    "commit": "adbaee2bc08fad9af70a971c7994c3112f3f67d2",
+    "date": "2026-12-31T20:59:47Z"
+  }
 }

@@ -13,5 +13,25 @@
     "from": "a.robs",
     "to": "a.rhttp",
     "kind": "project"
+  },
+  {
+    "from": "relay.relay.benchmarks",
+    "to": "a.relay",
+    "kind": "project"
+  },
+  {
+    "from": "relay.relay.tests",
+    "to": "a.relay",
+    "kind": "project"
+  },
+  {
+    "from": "relay.relay.tests",
+    "to": "a.rhttp",
+    "kind": "project"
+  },
+  {
+    "from": "relay.relay.tests",
+    "to": "a.robs",
+    "kind": "project"
   }
 ]

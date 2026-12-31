@@ -1,0 +1,6 @@
+[
+  {
+    "from": "sbr.con",
+    "to": "M:Relay.Buffers.SpscByteRingBuffer.TryPeek(System.ReadOnlySpan{System.Byte}@,System.Int32@)"
+  }
+]
