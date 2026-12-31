@@ -186,7 +186,7 @@ After a client leaves, the slot calls `Disconnect()` on its stream and waits for
 A ring is native memory. Freeing it while the producer can still publish is a use-after-free. So:
 
 - Rings are allocated in the constructor and freed only in `Dispose`, never on a disconnect.
-- Items left in the ring are emptied by the slot thread, the only consumer, at three points: right after a disconnect, just before `accepting = true`, and when the thread ends. Each time they are added to `DiscardedOnDisconnect`, as is a batch whose write failed or was cancelled.
+- Items left in the ring are emptied by the slot thread, the only consumer, at three points: right after a disconnect, just before `accepting = true`, and when the thread ends. Each time they are added to `DiscardedOnDisconnect`, as is a batch whose write failed or was cancelled. A write that succeeded is never counted, even if the client did not read it. On Windows, a write that is blocked when the client leaves can end as a success (inferred from the hosted run of 2026-12-31, where the test timed out waiting for more than 256).
 - An `Enqueue` call that read `accepting = true` just before the disconnect may publish after that emptying. The next client can then receive **at most one** stale item. This is documented, not prevented: preventing it needs a producer handshake on every item.
 - `Dispose` requires that the producer has stopped, as for every Relay sink.
 - If a slot thread does not end within the join limits of `Stop`, its ring is **not** freed. A leak at shutdown is better than a crash.

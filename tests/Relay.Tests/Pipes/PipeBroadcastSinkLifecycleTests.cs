@@ -87,8 +87,9 @@ public sealed class PipeBroadcastSinkLifecycleTests
         StallClient(sink);
 
         first.Dispose();
-        // Above the ring capacity: the interrupted batch alone can be 256 items, the full ring adds 256 more.
-        WaitUntil(() => sink.ConnectedClients == 0 && sink.DiscardedOnDisconnect > 256);
+        // Linux also counts the interrupted batch. Windows reports that write as done, so only the full ring counts.
+        int minDiscarded = OperatingSystem.IsWindows() ? 256 : 257;
+        WaitUntil(() => sink.ConnectedClients == 0 && sink.DiscardedOnDisconnect >= minDiscarded);
         using var second = Connected(name, sink, expectedClients: 1);
         for (int i = 1; i <= 10; i++) sink.Enqueue(new Entry64 { A = i });
 
