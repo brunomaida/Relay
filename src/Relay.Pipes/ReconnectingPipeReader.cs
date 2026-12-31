@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Runtime.CompilerServices;
@@ -21,14 +22,18 @@ namespace Relay.Pipes;
 /// them. A full ring makes the reader wait for the consumer; the loss then happens, and is counted, on the server.</para>
 /// <para>The wait between attempts follows the clock given to the constructor. The connect and handshake limits use
 /// real time, because the operating system does.</para>
+/// <para>On Linux, a connect to a server whose accept queue is full blocks in the operating system, past
+/// <c>connectTimeoutMs</c> and past a stop, until the server accepts or closes. <see cref="Stop"/> still returns within
+/// its limit, and <see cref="Dispose"/> then does not free the ring.</para>
 /// </remarks>
 /// <typeparam name="T">The record read from the pipe as raw bytes. Both ends must agree on its layout.</typeparam>
 public sealed class ReconnectingPipeReader<T> : IDisposable where T : unmanaged
 {
-    private const int BatchSize   = 256;
-    private const int PollMs      = 10;
-    private const int RingRetryMs = 1;
-    private const int JoinLimitMs = 2_000;
+    private const int BatchSize      = 256;
+    private const int PollMs         = 10;
+    private const int RingRetryMs    = 1;
+    private const int ConnectSliceMs = 50;
+    private const int JoinLimitMs    = 2_000;
 
     private readonly string                  _pipeName;
     private readonly IClock                  _clock;
@@ -161,12 +166,29 @@ public sealed class ReconnectingPipeReader<T> : IDisposable where T : unmanaged
     {
         // InOut: the server detects a dead client through a read of its own.
         using var stream = new NamedPipeClientStream(".", _pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
-        stream.ConnectAsync(_connectTimeoutMs, _cts.Token).GetAwaiter().GetResult();
+        Connect(stream);
         ReadHandshake(stream);
         _delay.Reset();
         Volatile.Write(ref _failures, 0); // before the state: who sees Connected also sees no failure
         ChangeState(PipeReaderState.Connecting, PipeReaderState.Connected);
         ReadRecords(stream);
+    }
+
+    // On this thread, in slices that watch the stop: ConnectAsync would hold a pool worker for the whole limit.
+    private void Connect(NamedPipeClientStream stream)
+    {
+        long start = HfClock.NowTicks;
+        while (true)
+        {
+            _cts.Token.ThrowIfCancellationRequested();
+            int left = _connectTimeoutMs - (int)Math.Min(Stopwatch.GetElapsedTime(start).TotalMilliseconds, _connectTimeoutMs);
+            try
+            {
+                stream.Connect(Math.Min(left, ConnectSliceMs));
+                return;
+            }
+            catch (TimeoutException) when (left > ConnectSliceMs) { } // not the last slice
+        }
     }
 
     // The limit is needed: on Linux a client can connect while every slot is busy, and then receives nothing.
