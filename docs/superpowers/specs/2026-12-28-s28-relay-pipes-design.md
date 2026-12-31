@@ -2,7 +2,7 @@
 title: "S28 Relay.Pipes: Design"
 type: spec
 solution: Relay
-status: approved
+status: implemented
 created: 2026-12-28
 ---
 
@@ -152,6 +152,8 @@ Single producer, as in every SPSC sink of Relay.
 
 ### Health
 
+> As-built: see D1.
+
 `IsHealthy` is false before `Start` and as soon as `Stop` begins. Between them it is true when at least one slot is accepting, **or when `Next` is null**.
 
 - The second case exists only for counting. `Enqueue` is not virtual and skips `Accept` on an unhealthy sink, so a drop without a client could not be counted otherwise.
@@ -182,6 +184,8 @@ After a client leaves, the slot calls `Disconnect()` on its stream and waits for
 - **Stop race:** the gate is one state field: closed, accepting or stopping. The slot opens it only with a compare-exchange from closed to accepting; `Stop` writes stopping with an exchange. A slot can therefore never open after `Stop` has reached it. In this document `accepting = true` means that state.
 
 ### Ring lifetime
+
+> As-built: see D4.
 
 A ring is native memory. Freeing it while the producer can still publish is a use-after-free. So:
 
@@ -222,6 +226,8 @@ Any `unmanaged` `T` is accepted. This is an **exception to ADR-4**, which asks f
 - The XML docs recommend a multiple of 64 when the rate is high.
 
 ### Reader thread
+
+> As-built: see D2 and D3.
 
 1. Connect with `connectTimeoutMs`, `PipeDirection.InOut`, asynchronous mode.
 2. Read the 8-byte handshake, also within `connectTimeoutMs`. This limit is needed: on Linux a client can connect while all slots are taken, and then waits in the socket backlog with no data.
@@ -299,3 +305,16 @@ The plan checks these before the first line of code. If one is false, the design
 - **Shown to the owner with approach A, no objection raised:** rules for a full client and `Next`, handshake, any `T` size.
 - **Author's calls, open to correction:** `IsHealthy` true without `Next`; `maxClients` default 4; backoff 500 ms to 5 s; duplex pipe to detect dead clients; one possible stale item; shared version with Relay.
 - **Left to the builder:** internal class split, staging buffer size, test helpers.
+
+## As-built deviations
+
+Merged into `develop` on 2026-12-31. Hosted CI at `e37d0bf`: Linux 401 passed and 25 skipped, Windows 435 passed and 17 skipped, 0 failed. Six pipe tests are Linux only, the abandoned-clients and unusable-path cases among them. The items under "Pending outside the cloud session" stay open in the S28 roadmap row.
+
+| ID | Spec ref | Spec said | As built | Cause | Found by | Commit |
+|---|---|---|---|---|---|---|
+| D1 | § Health | The wrong stop order hands items back "without end" | Since 1.2.1 (S30) a refused item goes to the backend of `Next`; the order now avoids late items and extra drops. Paragraph corrected in place | snapshot-stale | impl, review | `12bde2a` |
+| D2 | § Reader thread | `Stop` cancels the pending connect | The reader connects on its own thread in slices of up to 50 ms and checks the stop between them: `ConnectAsync` holds a pool worker for the whole limit. Cost: each slice without a server throws and catches a `TimeoutException`, about 40 per attempt at the default limit | review-finding | review | `e73f3ac`, `762ee5b` |
+| D3 | § Reader thread | Connect with `connectTimeoutMs`; `Stop` joins for up to 2 s | On Linux, a connect against a full accept queue can pass both limits. `Stop` still returns; the ring is then not freed. Documented in the XML remarks | env-constraint | review | `e73f3ac` |
+| D4 | § Ring lifetime | A batch whose write failed is counted | On Windows a write that is blocked when the client leaves can end as a success (inferred, not observed), and is then not counted. Paragraph extended in place | env-constraint | real-run | `b17d432`, `b506075` |
+
+Outside this leaf, not fixed: the idle loop of the core queue sinks (`idleSpin++` in `src/Relay`) has no upper bound. By reading only, the counter wraps after about 25 days without items at a 1 ms sleep (about a year at the default Windows timer), and the thread then spins until it is positive again.
