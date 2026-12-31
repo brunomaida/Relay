@@ -16,5 +16,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Relay\Relay.csproj" />
+    <ProjectReference Include="..\..\src\Relay.Pipes\Relay.Pipes.csproj" />
   </ItemGroup>
 </Project>
