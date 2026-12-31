@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 38,
+    "progress": 42,
     "docs": [],
     "children": [
       {
@@ -88,6 +88,69 @@
               }
             ],
             "reason": "Shutdown drain to `Prev` never ends when `Prev` is full or a fork: `Stop` times out and `Dispose` frees the ring under a live consumer (uncatchable `AccessViolationException`, shipped in 1.2.0). Same branch: backlog lost into a stopped `Prev`, process exit when the final flush throws, drain and start docs. Found by the 2026-12-30 library review; S29 is held by the Prim adoption branch",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P11",
+        "type": "phase",
+        "name": "Phase 11: Named-Pipe Fan-out",
+        "start": "2026-12-28",
+        "end": "2026-12-31",
+        "status": "wip",
+        "statusLabel": "In Progress",
+        "tags": [
+          "bug",
+          "core"
+        ],
+        "progress": 60,
+        "docs": [],
+        "children": [
+          {
+            "id": "S28",
+            "type": "spec",
+            "name": "Relay.Pipes broadcast sink and reconnecting reader",
+            "start": "2026-12-28",
+            "end": "2026-12-31",
+            "status": "wip",
+            "statusLabel": "In Progress",
+            "tags": [
+              "bug",
+              "core"
+            ],
+            "progress": 60,
+            "docs": [
+              {
+                "name": "2026-12-28-s28-relay-pipes-design.md",
+                "type": "spec",
+                "path": "/docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md",
+                "title": "S28 Relay.Pipes: Design"
+              },
+              {
+                "name": "feature-261230-s28-relay-pipes.md",
+                "type": "report",
+                "path": "/changelog.d/feature-261230-s28-relay-pipes.md",
+                "title": "feature/261230-s28-relay-pipes — 2026-12-31"
+              },
+              {
+                "name": "fix-261231-s28-windows-discard-count.md",
+                "type": "report",
+                "path": "/changelog.d/fix-261231-s28-windows-discard-count.md",
+                "title": "fix/261231-s28-windows-discard-count — 2026-12-31"
+              },
+              {
+                "name": "docs-261228-s28-relay-pipes-design.md",
+                "type": "report",
+                "path": "/changelog.d/archived/1.2.1/docs-261228-s28-relay-pipes-design.md",
+                "title": "docs/261228-s28-relay-pipes-design — 2026-12-29"
+              }
+            ],
+            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Approved for implementation on 2026-12-30, after S29. Pending on the owner's machine: official baselines, tag, feed publish, and Windows validation (buffer size, all slots busy, cancellation, `Disconnect()` and stream reuse, a client that leaves during accept, a name held by another process, a reader under another account); hosted CI runs the pipe tests on Windows but not those cases. New group P11: first named-pipe fan-out",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
@@ -279,9 +342,9 @@
     "version": "1.2.1",
     "released": true,
     "start": "2026-11-25",
-    "end": "2026-12-30",
-    "status": "wip",
-    "statusLabel": "In Progress",
+    "end": "2026-12-27",
+    "status": "done",
+    "statusLabel": "Released",
     "tags": [
       "bdn",
       "core",
@@ -289,7 +352,7 @@
       "testing",
       "tests"
     ],
-    "progress": 90,
+    "progress": 100,
     "docs": [],
     "children": [
       {
@@ -441,61 +504,6 @@
               }
             ],
             "reason": "Second bench reference beside the Windows runs: non-gated `linux-cloud` BDN run pair on a Linux cloud VM, with a noise and exclusion report. New group P10: P6 already shipped in 1.2.0",
-            "is_branch": false,
-            "start_synthetic": false,
-            "end_synthetic": false,
-            "version": "1.2.1",
-            "verBadge": null
-          }
-        ]
-      },
-      {
-        "id": "P11",
-        "type": "phase",
-        "name": "Phase 11: Named-Pipe Fan-out",
-        "start": "2026-12-28",
-        "end": "2026-12-30",
-        "status": "wip",
-        "statusLabel": "In Progress",
-        "tags": [
-          "core"
-        ],
-        "progress": 60,
-        "docs": [],
-        "children": [
-          {
-            "id": "S28",
-            "type": "spec",
-            "name": "Relay.Pipes broadcast sink and reconnecting reader",
-            "start": "2026-12-28",
-            "end": "2026-12-30",
-            "status": "wip",
-            "statusLabel": "In Progress",
-            "tags": [
-              "core"
-            ],
-            "progress": 60,
-            "docs": [
-              {
-                "name": "2026-12-28-s28-relay-pipes-design.md",
-                "type": "spec",
-                "path": "/docs/superpowers/specs/2026-12-28-s28-relay-pipes-design.md",
-                "title": "S28 Relay.Pipes: Design"
-              },
-              {
-                "name": "feature-261230-s28-relay-pipes.md",
-                "type": "report",
-                "path": "/changelog.d/feature-261230-s28-relay-pipes.md",
-                "title": "feature/261230-s28-relay-pipes — 2026-12-31"
-              },
-              {
-                "name": "docs-261228-s28-relay-pipes-design.md",
-                "type": "report",
-                "path": "/changelog.d/archived/1.2.1/docs-261228-s28-relay-pipes-design.md",
-                "title": "docs/261228-s28-relay-pipes-design — 2026-12-29"
-              }
-            ],
-            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Approved for implementation on 2026-12-30, after S29. Pending on the owner's machine: official baselines, tag, feed publish, and Windows validation (buffer size, all slots busy, cancellation, `Disconnect()` and stream reuse, a client that leaves during accept, a name held by another process, a reader under another account); hosted CI runs the pipe tests on Windows but not those cases. New group P11: first named-pipe fan-out",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,

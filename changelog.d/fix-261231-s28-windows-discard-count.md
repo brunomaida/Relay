@@ -1,5 +1,5 @@
 ---
-adr: N/A
+adr: none
 ---
 
 ### fix/261231-s28-windows-discard-count — 2026-12-31
