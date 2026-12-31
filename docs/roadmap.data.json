@@ -132,6 +132,12 @@
                 "title": "S28 Relay.Pipes: Design"
               },
               {
+                "name": "docs-261231-s28-as-built.md",
+                "type": "report",
+                "path": "/changelog.d/docs-261231-s28-as-built.md",
+                "title": "docs/261231-s28-as-built — 2026-12-31"
+              },
+              {
                 "name": "feature-261230-s28-relay-pipes.md",
                 "type": "report",
                 "path": "/changelog.d/feature-261230-s28-relay-pipes.md",

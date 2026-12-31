@@ -2,7 +2,7 @@
 title: "S28 Relay.Pipes: Design"
 type: spec
 solution: Relay
-status: approved
+status: implemented
 created: 2026-12-28
 ---
 
@@ -299,3 +299,16 @@ The plan checks these before the first line of code. If one is false, the design
 - **Shown to the owner with approach A, no objection raised:** rules for a full client and `Next`, handshake, any `T` size.
 - **Author's calls, open to correction:** `IsHealthy` true without `Next`; `maxClients` default 4; backoff 500 ms to 5 s; duplex pipe to detect dead clients; one possible stale item; shared version with Relay.
 - **Left to the builder:** internal class split, staging buffer size, test helpers.
+
+## As-built deviations
+
+Merged into `develop` on 2026-12-31. Hosted CI at `e37d0bf`: Linux 401 passed, Windows 435 passed, 0 failed. The items under "Pending outside the cloud session" stay open in the S28 roadmap row.
+
+| ID | Spec ref | Spec said | As built | Cause | Found by | Commit |
+|---|---|---|---|---|---|---|
+| D1 | § Health | The wrong stop order hands items back "without end" | Since 1.2.1 (S30) a refused item goes to the backend of `Next`; the order now avoids late items and extra drops. Paragraph corrected in place | snapshot-stale | impl, review | `12bde2a` |
+| D2 | § Reader thread | `Stop` cancels the pending connect | The reader connects on its own thread in slices of up to 50 ms and checks the stop between them: `ConnectAsync` holds a pool worker for the whole limit | review-finding | review | `e73f3ac`, `762ee5b` |
+| D3 | § Reader thread | Connect with `connectTimeoutMs`; `Stop` joins for up to 2 s | On Linux, a connect against a full accept queue can pass both limits. `Stop` still returns; the ring is then not freed. Documented in the XML remarks | env-constraint | review | `e73f3ac` |
+| D4 | § Ring lifetime | A batch whose write failed is counted | On Windows a write that is blocked when the client leaves can end as a success, and is then not counted. Paragraph extended in place | env-constraint | real-run | `b17d432`, `b506075` |
+
+Outside this leaf, not fixed: the idle loop of the core queue sinks (`idleSpin++` in `src/Relay`) has no upper bound. By reading only, the counter wraps after some weeks without items, and the thread then spins until it is positive again.
