@@ -483,13 +483,19 @@
                 "title": "S28 Relay.Pipes: Design"
               },
               {
+                "name": "feature-261230-s28-relay-pipes.md",
+                "type": "report",
+                "path": "/changelog.d/feature-261230-s28-relay-pipes.md",
+                "title": "feature/261230-s28-relay-pipes — 2026-12-31"
+              },
+              {
                 "name": "docs-261228-s28-relay-pipes-design.md",
                 "type": "report",
                 "path": "/changelog.d/archived/1.2.1/docs-261228-s28-relay-pipes-design.md",
                 "title": "docs/261228-s28-relay-pipes-design — 2026-12-29"
               }
             ],
-            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Design only for now (owner, 2026-12-28): code waits for Libs S5.1. Pending on the owner's machine: Windows validation, official baselines, tag, feed publish. New group P11: first named-pipe fan-out",
+            "reason": "Libs S3.1 (Libs spec § 5.3.4): new add-on assembly with `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>`; consumer Wave. Approved for implementation on 2026-12-30, after S29. Pending on the owner's machine: official baselines, tag, feed publish, and Windows validation (buffer size, all slots busy, cancellation, `Disconnect()` and stream reuse, a client that leaves during accept, a name held by another process, a reader under another account); hosted CI runs the pipe tests on Windows but not those cases. New group P11: first named-pipe fan-out",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,

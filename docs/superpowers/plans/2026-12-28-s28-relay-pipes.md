@@ -10,7 +10,7 @@ created: 2026-12-28
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **BLOCKED: do not execute before Libs S5.1 (Relay adopts Prim) closes** (owner, 2026-12-28). Task 1 starts with the check.
+> **Unblocked 2026-12-30:** Relay S29 (Prim adoption) is merged and the owner approved the implementation. It was held for Libs S5.1 (owner, 2026-12-28).
 
 **Goal:** Add the `Relay.Pipes` assembly: `PipeBroadcastSink<T>` sends items to up to N named-pipe clients, and `ReconnectingPipeReader<T>` reads them and reconnects by itself.
 

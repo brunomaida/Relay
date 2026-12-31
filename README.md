@@ -60,7 +60,7 @@ Producer
 
 **`Enqueue` is the only public entry point.** It is always synchronous from the producer's perspective. `SpscQueueSink<T>` subclasses buffer items in a lock-free SPSC ring and drain them on a dedicated consumer thread — the producer never blocks waiting for I/O.
 
-**Start and shutdown:** `Start()` starts one sink, never the chain: start every queue sink you wire, fallbacks included, or its ring fills and nothing reads it. At shutdown, stop the producers first, then stop and dispose the sinks from last to first.
+**Start and shutdown:** `Start()` starts one sink, never the chain: start every queue sink you wire, fallbacks included, or its ring fills and nothing reads it. At shutdown, stop the producers first, then stop and dispose the sinks from last to first. Exception: stop a `PipeBroadcastSink<T>` before its `Next`.
 
 **Shutdown drain:** while the pipeline runs, a fallback queue sink writes its items to its own backend, even after the failed sink recovers. During `Stop` it keeps writing; on a flush deadline it offers the items still in its ring to its predecessor, if that one is healthy and running, and goes back to its own backend at the first refusal. Items still in the ring at the `Stop` deadline are lost. `MemorySink` never drains on its own: call `DrainTo`. If the target's ring fills, refused items go back to the memory sink: the typed one loses their order, and either one can drop them when it is full.
 
@@ -75,6 +75,7 @@ Full type hierarchy, ring-buffer internals, builder operators, and recommended t
 | `src/Relay` | Library | Core sinkline: typed + packet sinks, builders, ring buffers, native memory |
 | `src/Relay.Sinks.Http` | Library | `HttpBatchSink` — HTTP POST with circuit breaker, built on `BatchSink` |
 | `src/Relay.Sinks.Observability` | Library | `SeqSink` — CLEF-over-HTTP to Seq, built on `HttpBatchSink` |
+| `src/Relay.Pipes` | Library | `PipeBroadcastSink<T>` — named-pipe broadcast to N clients; `ReconnectingPipeReader<T>` — reader that reconnects by itself |
 | `tests/Relay.Tests` | Tests | xUnit tests per concern (chain, SPSC, MPSC, multi-broadcast, shutdown drain, HTTP batch) |
 | `benchmarks/Relay.Benchmarks` | Benchmarks | BenchmarkDotNet micro-benchmarks; run with `--inProcess` |
 
@@ -139,7 +140,7 @@ dotnet build
 dotnet test tests/Relay.Tests
 ```
 
-**Struct requirements (typed tree):** `T` must be `unmanaged` and a positive multiple of 64 bytes (64, 128, 192, 256, …). In DEBUG builds, `SinkConstraints.AssertCacheLineAligned<T>()` enforces this at construction time.
+**Struct requirements (typed tree):** `T` must be `unmanaged` and a positive multiple of 64 bytes (64, 128, 192, 256, …). In DEBUG builds, `SinkConstraints.AssertCacheLineAligned<T>()` enforces this at construction time. Exception: `Relay.Pipes` takes any `unmanaged` size (ADR-13).
 
 ```csharp
 [StructLayout(LayoutKind.Explicit, Size = 64)]
@@ -356,6 +357,41 @@ var chain = SinkChainBuilder
 
 seq.Start();
 seq.Enqueue(clefLine);                 // ReadOnlySpan<byte>, zero alloc publish
+```
+
+---
+
+### 9 — Named-Pipe Broadcast with a Reconnecting Reader
+
+One producer sends each record to every connected client. A slow or dead client costs only its own slot. Delivery is live only: a client receives what is published while it is connected.
+
+```csharp
+using Relay.Builder;
+using Relay.Pipes;
+
+// Server process
+var ticks = new PipeBroadcastSink<Tick>("ticks", ringCapacity: 4_096, maxClients: 4);
+var head  = RelayBuilder.Start<Tick, PipeBroadcastSink<Tick>>(ticks)
+    .To(fallback)                      // items that no client took
+    .Build();
+
+ticks.Start();
+fallback.Start();                      // each queue sink needs its own Start
+head.Enqueue(in tick);                 // never waits for a client
+
+// Stop order: the producer, then the pipe sink, then its Next
+ticks.Stop();
+fallback.Dispose();
+ticks.Dispose();
+
+// Client process
+using var reader = new ReconnectingPipeReader<Tick>("ticks", ringCapacity: 4_096);
+reader.Start();
+while (running)
+{
+    if (reader.TryRead(out Tick t)) Handle(in t);
+    else Thread.Sleep(1);
+}
 ```
 
 ---
@@ -848,8 +884,8 @@ while (running) { udpRecv.Poll(); shmRecv.Poll(); }
 | **Circuit breaker** | `HttpBatchSink` opens the breaker after `cbFailures` consecutive HTTP failures, dropping batches for `cbOpenDurationMs` before probing again. |
 | **POH buffer** | `GC.AllocateArray<byte>(size, pinned: true)` — allocated once, never moved by the GC, safe for native I/O. |
 | **`HfClock`** | All timestamps use `Stopwatch.GetTimestamp()`. `DateTime.UtcNow` is never used on any hot path. |
-| **Cache-line alignment** | `sizeof(T)` must be a positive multiple of 64B so adjacent ring slots never share a cache line. Enforced in DEBUG by `SinkConstraints.AssertCacheLineAligned<T>()`. |
-| **One production dependency** | `src/Relay` references only `Prim` (pinned exactly, ADR-11). `Relay.Sinks.Http` / `Relay.Sinks.Observability` add only inbox `System.Net.Http`. Tests use xUnit 2.9.2 and FluentAssertions 6.12.1. |
+| **Cache-line alignment** | `sizeof(T)` must be a positive multiple of 64B so adjacent ring slots never share a cache line. Enforced in DEBUG by `SinkConstraints.AssertCacheLineAligned<T>()`. Exception: `Relay.Pipes` takes any `unmanaged` size (ADR-13). |
+| **One production dependency** | `src/Relay` references only `Prim` (pinned exactly, ADR-11). `Relay.Sinks.Http` / `Relay.Sinks.Observability` add only inbox `System.Net.Http`; `Relay.Pipes` adds only inbox `System.IO.Pipes`. Tests use xUnit 2.9.2 and FluentAssertions 6.12.1. |
 
 ---
 

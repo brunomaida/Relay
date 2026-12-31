@@ -1,9 +1,13 @@
 {
   "version": 1,
   "hot": [
-    "src/"
+    "src/Relay/",
+    "src/Relay.Sinks.Http/",
+    "src/Relay.Sinks.Observability/"
   ],
-  "warm": [],
+  "warm": [
+    "src/Relay.Pipes/"
+  ],
   "bannedEverywhere": [
     "DateTime.Now"
   ],

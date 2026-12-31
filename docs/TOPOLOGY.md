@@ -163,8 +163,12 @@ created: 2026-06-11
   └── namespace Relay.Sinks.Observability.Seq     SeqSink
         depends on → Relay.csproj, Relay.Sinks.Http.csproj
 
+  Relay.Pipes.csproj  (src/Relay.Pipes)
+  └── namespace Relay.Pipes     PipeBroadcastSink<T>, ReconnectingPipeReader<T>, PipeReaderState
+        depends on → Relay.csproj, package Prim
+
   Relay.Tests.csproj
-  └── InternalsVisibleTo → Relay, Relay.Sinks.Http, Relay.Sinks.Observability
+  └── InternalsVisibleTo → Relay, Relay.Sinks.Http, Relay.Sinks.Observability, Relay.Pipes
 
   Relay.Benchmarks.csproj
   └── InternalsVisibleTo → Relay
@@ -395,7 +399,7 @@ created: 2026-06-11
     SharedMemorySpscSink        false: no confirmed delivery (p2 writes the item itself)
     other sinks                 healthy and Accept returned true
 
-  Shutdown order: stop the producers, then stop and dispose the sinks from last to first.
+  Shutdown order: stop the producers, then stop and dispose the sinks from last to first. Exception: stop a `PipeBroadcastSink<T>` before its `Next`.
     A producer still calling p1.Enqueue during p2's drain is a second writer on p1's ring.
     If p2.Stop() timed out, disposing p1 can still race with p2's last item.
 
@@ -843,8 +847,9 @@ created: 2026-06-11
 | Assembly | Role | Latency tier | Key types |
 |---|---|---|---|
 | `Relay` | Core dispatch library — composable fallback-sink chains over `T : unmanaged` and byte-payload `PacketSink`; SPSC/MPSC lock-free ring buffers, builder API. One production dependency: `Prim`. | nanosecond (ultra-low-latency, zero-alloc `Enqueue`→`Accept` hot path) | `DispatchSink<T>`, `SpscQueueSink<T>`, `MpscQueueSink<T>`, `PacketSink`, `BatchSink`, `RelayBuilder` |
-| `Relay.Sinks.Http` | Abstract circuit-breaker HTTP batch-POST sink (`PacketSink` → `SpscQueueSink` → `BatchSink` chain) — subclasses supply endpoint, content-type, per-request headers | warm runtime (I/O-bound, background consumer thread — off the producer `Enqueue` path); enforcement tier is still `ultra-low-latency` — `banned-api-enforce` hot scope is `src/` per `.claude/config/path-tiers.json` (CLAUDE.md § Tier) | `HttpBatchSink` |
-| `Relay.Sinks.Observability` | Concrete `HttpBatchSink` for Seq — POSTs CLEF/JSON lines to `/api/events/raw` | warm runtime (I/O-bound, background consumer thread — off the producer `Enqueue` path); enforcement tier is still `ultra-low-latency` — `banned-api-enforce` hot scope is `src/` per `.claude/config/path-tiers.json` (CLAUDE.md § Tier) | `SeqSink` |
+| `Relay.Sinks.Http` | Abstract circuit-breaker HTTP batch-POST sink (`PacketSink` → `SpscQueueSink` → `BatchSink` chain) — subclasses supply endpoint, content-type, per-request headers | warm runtime (I/O-bound, background consumer thread — off the producer `Enqueue` path); enforcement tier is still `ultra-low-latency` — the project is in the `banned-api-enforce` hot scope per `.claude/config/path-tiers.json` (CLAUDE.md § Tier) | `HttpBatchSink` |
+| `Relay.Sinks.Observability` | Concrete `HttpBatchSink` for Seq — POSTs CLEF/JSON lines to `/api/events/raw` | warm runtime (I/O-bound, background consumer thread — off the producer `Enqueue` path); enforcement tier is still `ultra-low-latency` — the project is in the `banned-api-enforce` hot scope per `.claude/config/path-tiers.json` (CLAUDE.md § Tier) | `SeqSink` |
+| `Relay.Pipes` | Named-pipe fan-out of raw `T : unmanaged` records: one ring and one thread per client on the server, a reconnecting reader on the client. Live only: nothing is kept for an absent client | warm (`warm` in `.claude/config/path-tiers.json`); `Enqueue` and `TryRead` allocate nothing | `PipeBroadcastSink<T>`, `ReconnectingPipeReader<T>` |
 
 ## Dependency Direction Graph
 
@@ -852,6 +857,7 @@ created: 2026-06-11
 src/Relay/Relay -> (no project references; package `Prim`)
 src/Relay.Sinks.Http/Relay.Sinks.Http -> Relay
 src/Relay.Sinks.Observability/Relay.Sinks.Observability -> Relay, Relay.Sinks.Http
+src/Relay.Pipes/Relay.Pipes -> Relay (package `Prim`)
 ```
 
 <!-- doc-links:auto -->

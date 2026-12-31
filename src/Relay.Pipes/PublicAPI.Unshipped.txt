@@ -1,0 +1,30 @@
+#nullable enable
+Relay.Pipes.PipeBroadcastSink<T>
+Relay.Pipes.PipeBroadcastSink<T>.ConnectedClients.get -> int
+Relay.Pipes.PipeBroadcastSink<T>.DiscardedOnDisconnect.get -> long
+Relay.Pipes.PipeBroadcastSink<T>.DroppedNoClient.get -> long
+Relay.Pipes.PipeBroadcastSink<T>.DroppedRingFull.get -> long
+Relay.Pipes.PipeBroadcastSink<T>.GetDroppedRingFull(int slot) -> long
+Relay.Pipes.PipeBroadcastSink<T>.LastError.get -> System.Exception?
+Relay.Pipes.PipeBroadcastSink<T>.MaxClients.get -> int
+Relay.Pipes.PipeBroadcastSink<T>.PipeBroadcastSink(string! pipeName, int ringCapacity, int maxClients = 4) -> void
+Relay.Pipes.PipeBroadcastSink<T>.Start() -> void
+Relay.Pipes.PipeBroadcastSink<T>.Stop(int drainTimeoutMs = 5000) -> void
+Relay.Pipes.PipeReaderState
+Relay.Pipes.PipeReaderState.Connected = 2 -> Relay.Pipes.PipeReaderState
+Relay.Pipes.PipeReaderState.Connecting = 1 -> Relay.Pipes.PipeReaderState
+Relay.Pipes.PipeReaderState.Idle = 0 -> Relay.Pipes.PipeReaderState
+Relay.Pipes.PipeReaderState.Stopped = 3 -> Relay.Pipes.PipeReaderState
+Relay.Pipes.ReconnectingPipeReader<T>
+Relay.Pipes.ReconnectingPipeReader<T>.ConsecutiveFailures.get -> int
+Relay.Pipes.ReconnectingPipeReader<T>.Dispose() -> void
+Relay.Pipes.ReconnectingPipeReader<T>.HandshakeRejects.get -> long
+Relay.Pipes.ReconnectingPipeReader<T>.LastError.get -> System.Exception?
+Relay.Pipes.ReconnectingPipeReader<T>.ReconnectingPipeReader(string! pipeName, int ringCapacity, Prim.Time.IClock? clock = null, int initialBackoffMs = 500, int maxBackoffMs = 5000, int connectTimeoutMs = 2000) -> void
+Relay.Pipes.ReconnectingPipeReader<T>.Start() -> void
+Relay.Pipes.ReconnectingPipeReader<T>.State.get -> Relay.Pipes.PipeReaderState
+Relay.Pipes.ReconnectingPipeReader<T>.Stop() -> void
+Relay.Pipes.ReconnectingPipeReader<T>.TryRead(out T item) -> bool
+override Relay.Pipes.PipeBroadcastSink<T>.Dispose() -> void
+override Relay.Pipes.PipeBroadcastSink<T>.Flush() -> void
+override Relay.Pipes.PipeBroadcastSink<T>.IsHealthy.get -> bool

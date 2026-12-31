@@ -258,6 +258,13 @@
           "Prim": "[0.2.2, 0.2.2]"
         }
       },
+      "relay.pipes": {
+        "type": "Project",
+        "dependencies": {
+          "Prim": "[0.2.2, 0.2.2]",
+          "Relay": "[1.2.1, )"
+        }
+      },
       "Prim": {
         "type": "CentralTransitive",
         "requested": "[0.2.2, 0.2.2]",
