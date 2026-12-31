@@ -157,7 +157,7 @@ Single producer, as in every SPSC sink of Relay.
 - The second case exists only for counting. `Enqueue` is not virtual and skips `Accept` on an unhealthy sink, so a drop without a client could not be counted otherwise.
 - Consequence: a sink without `Next` used as a branch of a `MultiSink` reports healthy with no client, so the fallback of the `MultiSink` does not run for it. Give that branch its own `Next`.
 
-**Stop order: producer, then this sink, then `Next`.** The core requires it. `SpscQueueSink.TryDrainToPrev` hands items back to its predecessor while that one is healthy. If `Next` stops first while every client here is stalled and full, each item is refused, falls back into `Next` and is handed back again, without end. Stopping this sink first makes it unhealthy, which ends that loop. The XML docs and a test cover this order.
+**Stop order: producer, then this sink, then `Next`.** When a queue sink stops, `TryDrainToPrev` offers its backlog to its predecessor while that one is healthy. If `Next` stops first, clients can get those items late, and a refused one counts in `DroppedRingFull`. Stopping this sink first makes it unhealthy, so it takes nothing back. The XML docs state this order and a test follows it. Before 1.2.1 (S30) the wrong order could also loop until the join limit; since then a refused item goes to the own backend of `Next`.
 
 ### Slot thread
 

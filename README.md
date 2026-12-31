@@ -75,6 +75,7 @@ Full type hierarchy, ring-buffer internals, builder operators, and recommended t
 | `src/Relay` | Library | Core sinkline: typed + packet sinks, builders, ring buffers, native memory |
 | `src/Relay.Sinks.Http` | Library | `HttpBatchSink` — HTTP POST with circuit breaker, built on `BatchSink` |
 | `src/Relay.Sinks.Observability` | Library | `SeqSink` — CLEF-over-HTTP to Seq, built on `HttpBatchSink` |
+| `src/Relay.Pipes` | Library | `PipeBroadcastSink<T>` — named-pipe broadcast to N clients; `ReconnectingPipeReader<T>` — reader that reconnects by itself |
 | `tests/Relay.Tests` | Tests | xUnit tests per concern (chain, SPSC, MPSC, multi-broadcast, shutdown drain, HTTP batch) |
 | `benchmarks/Relay.Benchmarks` | Benchmarks | BenchmarkDotNet micro-benchmarks; run with `--inProcess` |
 
@@ -356,6 +357,40 @@ var chain = SinkChainBuilder
 
 seq.Start();
 seq.Enqueue(clefLine);                 // ReadOnlySpan<byte>, zero alloc publish
+```
+
+---
+
+### 9 — Named-Pipe Broadcast with a Reconnecting Reader
+
+One producer sends each record to every connected client. A slow or dead client costs only its own slot. Delivery is live only: a client receives what is published while it is connected.
+
+```csharp
+using Relay.Builder;
+using Relay.Pipes;
+
+// Server process
+var ticks = new PipeBroadcastSink<Tick>("ticks", ringCapacity: 4_096, maxClients: 4);
+var head  = RelayBuilder.Start<Tick, PipeBroadcastSink<Tick>>(ticks)
+    .To(fallback)                      // items that no client took
+    .Build();
+
+ticks.Start();
+head.Enqueue(in tick);                 // never waits for a client
+
+// Stop order: the producer, then the pipe sink, then its Next
+ticks.Stop();
+fallback.Dispose();
+ticks.Dispose();
+
+// Client process
+using var reader = new ReconnectingPipeReader<Tick>("ticks", ringCapacity: 4_096);
+reader.Start();
+while (running)
+{
+    if (reader.TryRead(out Tick t)) Handle(in t);
+    else Thread.Sleep(1);
+}
 ```
 
 ---
@@ -849,7 +884,7 @@ while (running) { udpRecv.Poll(); shmRecv.Poll(); }
 | **POH buffer** | `GC.AllocateArray<byte>(size, pinned: true)` — allocated once, never moved by the GC, safe for native I/O. |
 | **`HfClock`** | All timestamps use `Stopwatch.GetTimestamp()`. `DateTime.UtcNow` is never used on any hot path. |
 | **Cache-line alignment** | `sizeof(T)` must be a positive multiple of 64B so adjacent ring slots never share a cache line. Enforced in DEBUG by `SinkConstraints.AssertCacheLineAligned<T>()`. |
-| **One production dependency** | `src/Relay` references only `Prim` (pinned exactly, ADR-11). `Relay.Sinks.Http` / `Relay.Sinks.Observability` add only inbox `System.Net.Http`. Tests use xUnit 2.9.2 and FluentAssertions 6.12.1. |
+| **One production dependency** | `src/Relay` references only `Prim` (pinned exactly, ADR-11). `Relay.Sinks.Http` / `Relay.Sinks.Observability` add only inbox `System.Net.Http`; `Relay.Pipes` adds only inbox `System.IO.Pipes`. Tests use xUnit 2.9.2 and FluentAssertions 6.12.1. |
 
 ---
 

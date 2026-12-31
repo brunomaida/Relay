@@ -25,7 +25,7 @@ Chronological log of decisions with lasting consequences on Relay's public API o
 
 ## ADR-4: Hot-path structs must be a positive multiple of 64 bytes
 
-#2026-04-24 ADR-4: W: unaligned struct sizes let adjacent ring slots share a cache line, causing false sharing between a producer write to one slot and a consumer read of the next D: any struct used as `T` in `DispatchSink<T>`/ring buffers must be a positive multiple of 64 bytes, enforced in DEBUG builds by `SinkConstraints.AssertCacheLineAligned<T>()` I: closes the same class of false-sharing bug at the payload level that the padded ring-buffer counters (ADR-2) close at the counter level, checked at DEBUG time so it costs nothing in Release
+#2026-04-24 ADR-4: W: unaligned struct sizes let adjacent ring slots share a cache line, causing false sharing between a producer write to one slot and a consumer read of the next D: any struct used as `T` in `DispatchSink<T>`/ring buffers must be a positive multiple of 64 bytes, enforced in DEBUG builds by `SinkConstraints.AssertCacheLineAligned<T>()` I: closes the same class of false-sharing bug at the payload level that the padded ring-buffer counters (ADR-2) close at the counter level, checked at DEBUG time so it costs nothing in Release; exception for `Relay.Pipes`: ADR-13
 
 ## ADR-5: `MemorySink`'s native-memory ring is the explicit last resort, not a default, with a safety-net finalizer
 
@@ -58,3 +58,7 @@ Chronological log of decisions with lasting consequences on Relay's public API o
 ## ADR-12: Framework packages come from GitHub Packages only
 
 #2026-12-30 ADR-12: W: a feed folder on one machine cannot serve cloud sessions or hosted CI D: Libs ADR D3: `NuGet.config` maps own ids only to `github-brunomaida`; credential `%GITHUB_PACKAGES_TOKEN%` (`read:packages`), which the workflows fill with the workflow token; lock files are committed and CI restores with `--locked-mode`; this replaces the global `libs/*.dll` rule for these packages X: a second source for own ids (an unreachable one can fail the restore); a CI-only config file R: the feed moves I: a cold restore needs GitHub online and a token, which GitHub asks even for public packages; Prim is public, so a token of any account works
+
+## ADR-13: `Relay.Pipes` accepts payloads that are not a multiple of 64 bytes
+
+#2026-12-31 ADR-13: W: Wave's `QuoteSnapshot` has 40 bytes; padding it to 64 adds 60% to every pipe write, to avoid some false sharing on a warm path D: `PipeBroadcastSink<T>` and `ReconnectingPipeReader<T>` take any `unmanaged` `T`, an exception to ADR-4 for this assembly only; the XML docs recommend a multiple of 64 at high rates X: pad the payload; a wire struct apart from the ring struct (one more copy per item) R: a measured cost of false sharing on this path I: a `T` of another size cannot use a typed queue sink as `Next`, whose constructor rejects it

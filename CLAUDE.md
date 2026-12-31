@@ -5,7 +5,7 @@ Single responsibility: receive `T`, deliver to the configured backend, and if de
 > Global tenets (HFT, code format, response format, base git workflow) defined in `~/.claude/CLAUDE.md`.
 
 ## Tier
-`tier: ultra-low-latency` — hot scope is `src/`, declared in `.claude/config/path-tiers.json`; lines there that trip a tier check outside the `Enqueue → Accept` path carry `// [cold-path]`. Enforced globally by `banned-api-enforce`.
+`tier: ultra-low-latency` — hot scope is `src/Relay/`, `src/Relay.Sinks.Http/` and `src/Relay.Sinks.Observability/`, warm scope is `src/Relay.Pipes/`, both declared in `.claude/config/path-tiers.json`; hot lines that trip a tier check outside the `Enqueue → Accept` path carry `// [cold-path]`. Enforced globally by `banned-api-enforce`.
 
 doc-scopes:
   docs/architecture-decisions.md: *.sln, **/*.csproj, Directory.Build.props, Directory.Packages.props
@@ -205,6 +205,7 @@ cleaner and costs nothing at runtime.
 | `TcpSink<T>` | `TcpClient` + `NetworkStream`, POH send buffer | `Exception` in `FlushBuffer` | Reconnect, backoff 1s → 30s |
 | `MmfSink<T>` | `MemoryMappedViewAccessor` | Capacity exhaustion (`_position + sizeof(T) > maxBytes`) | None — capacity only |
 | `MemorySink<T>` | `NativeMemory.AllocZeroed`, unsafe circular ring | Ring full | None — `DrainTo(target)` on recovery. **Must free in `Dispose`.** |
+| `PipeBroadcastSink<T>` (`Relay.Pipes`) | Named-pipe server, one ring and thread per client | No connected client, or every client ring full | The slot takes the next client; retry 1s after a create or accept error |
 
 # Testing
 - Commit gate: `dotnet test Relay.sln -c Release --filter "Category!=Endurance&Category!=Stress&Category!=Perf"` must pass (0 failures).
