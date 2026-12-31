@@ -1,6 +1,6 @@
 ---
 adr: updated
-budget: CLAUDE.md +385 Relay.Pipes warm scope, sink row and size-rule exception; docs/TOPOLOGY.md +639 Relay.Pipes assembly, tier and dependency rows
+budget: CLAUDE.md +385 Relay.Pipes warm scope, sink row and size-rule exception; docs/TOPOLOGY.md +699 Relay.Pipes assembly, tier and dependency rows, stop-order exception
 ---
 
 ### feature/261230-s28-relay-pipes — 2026-12-31

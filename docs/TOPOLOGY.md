@@ -399,7 +399,7 @@ created: 2026-06-11
     SharedMemorySpscSink        false: no confirmed delivery (p2 writes the item itself)
     other sinks                 healthy and Accept returned true
 
-  Shutdown order: stop the producers, then stop and dispose the sinks from last to first.
+  Shutdown order: stop the producers, then stop and dispose the sinks from last to first. Exception: stop a `PipeBroadcastSink<T>` before its `Next`.
     A producer still calling p1.Enqueue during p2's drain is a second writer on p1's ring.
     If p2.Stop() timed out, disposing p1 can still race with p2's last item.
 
