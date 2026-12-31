@@ -3,7 +3,6 @@ using System.IO.Pipes;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
-using System.Threading.Tasks;
 using Prim.Buffers;
 using Prim.Time;
 
@@ -18,23 +17,23 @@ namespace Relay.Pipes;
 /// </remarks>
 internal sealed class PipeSlot<T> where T : unmanaged
 {
-    private const int SpinIter        = 10;
-    private const int YieldIter       = 5;
-    private const int SleepMs         = 1;
-    private const int BatchSize       = 256;
-    private const int OutputBufferLen = 65_536;
+    private const int SpinIter  = 10;
+    private const int YieldIter = 5;
+    private const int SleepMs   = 1;
+    private const int BatchSize = 256;
+    private const int RetryMs   = 1_000;
 
     private const int StateClosed    = 0;
     private const int StateAccepting = 1;
     private const int StateStopping  = 2;
 
-    private readonly string                  _pipeName;
-    private readonly int                     _index;
-    private readonly int                     _maxClients;
+    private readonly string                  _threadName;
     private readonly byte[]                  _handshake = new byte[PipeHandshake.Size];
     private readonly byte[]                  _staging;
     private readonly SpscRing<T>             _ring;
-    private readonly CancellationTokenSource _cts = new();
+    private readonly CancellationTokenSource _cts = new(); // never disposed: a late Cancel must stay harmless
+    private readonly WaitHandle              _stopSignal;
+    private readonly PipeListener            _listener;
 
     private Thread?             _thread;
     private int                 _state;
@@ -44,9 +43,9 @@ internal sealed class PipeSlot<T> where T : unmanaged
 
     public PipeSlot(string pipeName, int index, int ringCapacity, int maxClients)
     {
-        _pipeName   = pipeName;
-        _index      = index;
-        _maxClients = maxClients;
+        _threadName = $"relay-pipe-{pipeName}-{index}";
+        _listener   = new PipeListener(pipeName, maxClients, Record, _cts.Token);
+        _stopSignal = _cts.Token.WaitHandle; // created here: a failure on the slot thread would end the process
         PipeHandshake.Write(_handshake, Unsafe.SizeOf<T>());
         _staging = GC.AllocateUninitializedArray<byte>(checked(BatchSize * Unsafe.SizeOf<T>()), pinned: true);
         _ring    = new SpscRing<T>(ringCapacity); // last: native memory without a finalizer
@@ -65,10 +64,7 @@ internal sealed class PipeSlot<T> where T : unmanaged
     /// <summary>Items taken from the producer and then lost with their client.</summary>
     public long Discarded => Volatile.Read(ref _discarded);
 
-    /// <summary>The most recent failure, or null.</summary>
-    public Exception? LastError => _error?.Exception;
-
-    /// <summary><see cref="LastError"/> with the time it happened, to compare slots.</summary>
+    /// <summary>The most recent failure, or null. It carries the time, so that the sink can compare slots.</summary>
     public PipeError? Error => _error;
 
     private bool Stopping => Volatile.Read(ref _state) == StateStopping;
@@ -87,7 +83,7 @@ internal sealed class PipeSlot<T> where T : unmanaged
     {
         var thread = new Thread(Run)
         {
-            Name         = $"relay-pipe-{_pipeName}-{_index}",
+            Name         = _threadName,
             IsBackground = true,
             Priority     = ThreadPriority.BelowNormal
         };
@@ -102,10 +98,15 @@ internal sealed class PipeSlot<T> where T : unmanaged
         return Interlocked.CompareExchange(ref _state, StateAccepting, StateClosed) == StateClosed;
     }
 
-    /// <summary>Closes the gate for good.</summary>
-    public void BeginStop() => Interlocked.Exchange(ref _state, StateStopping);
+    /// <summary>
+    /// Closes the gate for good. A slot with a client goes on until its ring is empty; any other slot is cancelled at once.
+    /// </summary>
+    public void BeginStop()
+    {
+        if (Interlocked.Exchange(ref _state, StateStopping) == StateClosed) _cts.Cancel();
+    }
 
-    /// <summary>Cancels the pending create, accept or write.</summary>
+    /// <summary>Cancels whatever the slot thread waits for. Items still in the ring are discarded.</summary>
     public void Cancel() => _cts.Cancel();
 
     /// <summary>Waits for the slot thread to end. True when it ended or never started.</summary>
@@ -114,80 +115,105 @@ internal sealed class PipeSlot<T> where T : unmanaged
     /// <summary>Frees the ring. Only after <see cref="Join"/> returned true and the producer stopped.</summary>
     public void FreeRing() => _ring.Dispose();
 
+    // Every step catches its own exceptions: one that leaves this thread ends the process.
     private void Run()
     {
-        NamedPipeServerStream? stream = null;
         while (!Stopping)
         {
-            try
+            if (!_listener.TryAccept(out var client))
             {
-                stream ??= CreateStream();
-                stream.WaitForConnectionAsync(_cts.Token).GetAwaiter().GetResult();
-                Wait(stream.WriteAsync(_handshake, _cts.Token));
-                if (TryOpen()) Drain(stream);
-            }
-            catch (Exception ex)
-            {
-                Record(ex);
+                _stopSignal.WaitOne(RetryMs); // without it, a lasting failure would spin
+                continue;
             }
 
-            if (Interlocked.CompareExchange(ref _state, StateClosed, StateAccepting) == StateStopping) break;
-            if (!TryDisconnect(stream)) stream = null;
+            Serve(client);
+            if (Stopping) break; // no Disconnect: the client may still have items to read
+            _listener.Disconnect();
+            DiscardRing();
         }
-        stream?.Dispose();
+        _listener.Dispose();
+        DiscardRing();
     }
 
-    private NamedPipeServerStream CreateStream() => new(
-        _pipeName, PipeDirection.InOut, _maxClients, PipeTransmissionMode.Byte, PipeOptions.Asynchronous,
-        inBufferSize: 0, outBufferSize: OutputBufferLen);
-
-    private void Drain(NamedPipeServerStream stream)
+    private void Serve(NamedPipeServerStream stream)
     {
-        int idle = 0;
-        while (!Stopping)
-        {
-            int count = _ring.TryConsumeBatch(MemoryMarshal.Cast<byte, T>(_staging.AsSpan()));
-            if (count > 0)
-            {
-                Wait(stream.WriteAsync(_staging.AsMemory(0, count * Unsafe.SizeOf<T>()), _cts.Token));
-                idle = 0;
-            }
-            else
-            {
-                Idle(idle++);
-            }
-        }
-    }
-
-    private static void Idle(int iteration)
-    {
-        if (iteration < SpinIter) Thread.SpinWait(20);
-        else if (iteration < SpinIter + YieldIter) Thread.Yield();
-        else Thread.Sleep(SleepMs);
-    }
-
-    private bool TryDisconnect(NamedPipeServerStream? stream)
-    {
-        if (stream is null) return false;
         try
         {
-            stream.Disconnect();
-            return true;
+            using var connection = new PipeConnection(stream, _cts.Token);
+            try
+            {
+                connection.Write(_handshake);
+                if (TryOpen()) Drain(connection);
+            }
+            finally
+            {
+                Interlocked.CompareExchange(ref _state, StateClosed, StateAccepting); // before the wait for the pending read
+            }
         }
         catch (Exception ex)
         {
             Record(ex);
-            stream.Dispose();
-            return false;
         }
     }
+
+    private void Drain(PipeConnection connection)
+    {
+        int idle = 0;
+        while (!connection.ClientGone)
+        {
+            bool stopping = Stopping; // read before the ring, or an item published before the stop could be missed
+            int  count    = TakeBatch();
+            if (count > 0)
+            {
+                WriteBatch(connection, count);
+                idle = 0;
+            }
+            else if (stopping)
+            {
+                return;
+            }
+            else
+            {
+                Idle(ref idle);
+            }
+        }
+    }
+
+    private void WriteBatch(PipeConnection connection, int count)
+    {
+        try
+        {
+            connection.Write(_staging.AsMemory(0, count * Unsafe.SizeOf<T>()));
+        }
+        catch
+        {
+            CountDiscarded(count);
+            throw;
+        }
+    }
+
+    // Stops counting at the sleep stage, so an idle pipe never wraps back to spinning.
+    private static void Idle(ref int iteration)
+    {
+        if (iteration >= SpinIter + YieldIter)
+        {
+            Thread.Sleep(SleepMs);
+            return;
+        }
+        if (iteration < SpinIter) Thread.SpinWait(20);
+        else Thread.Yield();
+        iteration++;
+    }
+
+    private int TakeBatch() => _ring.TryConsumeBatch(MemoryMarshal.Cast<byte, T>(_staging.AsSpan()));
 
     private void DiscardRing()
     {
         int count;
-        while ((count = _ring.TryConsumeBatch(MemoryMarshal.Cast<byte, T>(_staging.AsSpan()))) > 0)
-            Volatile.Write(ref _discarded, _discarded + count);
+        while ((count = TakeBatch()) > 0) CountDiscarded(count);
     }
+
+    private void CountDiscarded(int count) => Volatile.Write(ref _discarded, _discarded + count);
 
     // A cancellation caused by the stop is not an error.
     private void Record(Exception ex)
@@ -195,13 +221,4 @@ internal sealed class PipeSlot<T> where T : unmanaged
         if (ex is OperationCanceledException && _cts.IsCancellationRequested) return;
         _error = new PipeError(ex, HfClock.NowTicks);
     }
-
-    private static void Wait(ValueTask pending)
-    {
-        if (pending.IsCompleted) pending.GetAwaiter().GetResult();
-        else pending.AsTask().GetAwaiter().GetResult();
-    }
 }
-
-/// <summary>A failure and the <see cref="HfClock"/> tick at which it was caught.</summary>
-internal sealed record PipeError(Exception Exception, long Ticks);

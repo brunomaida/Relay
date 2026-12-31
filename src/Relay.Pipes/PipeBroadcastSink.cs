@@ -134,16 +134,17 @@ public sealed class PipeBroadcastSink<T> : DispatchSink<T> where T : unmanaged
         foreach (var slot in _slots) slot.Start();
     }
 
-    /// <summary>Closes every connection and waits for the slot threads. A second call does nothing.</summary>
-    /// <param name="drainTimeoutMs">Not used yet.</param>
+    /// <summary>
+    /// Refuses new items, writes what connected clients still have in their rings, and closes every connection.
+    /// Returns after <paramref name="drainTimeoutMs"/> plus at most 1 s, even if a thread is stuck. A second call does nothing.
+    /// </summary>
+    /// <param name="drainTimeoutMs">Time shared by all clients to read their items. What is left then is discarded.</param>
     public void Stop(int drainTimeoutMs = 5_000)
     {
         if (Interlocked.Exchange(ref _phase, PhaseStopped) == PhaseStopped) return;
-        foreach (var slot in _slots)
-        {
-            slot.BeginStop();
-            slot.Cancel();
-        }
+        foreach (var slot in _slots) slot.BeginStop();
+        JoinAll(drainTimeoutMs);
+        foreach (var slot in _slots) slot.Cancel();
         JoinAll(JoinLimitMs);
     }
 
