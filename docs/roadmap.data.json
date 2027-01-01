@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2027-01-04",
+    "end": "2027-01-03",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -268,7 +268,7 @@
         "type": "phase",
         "name": "Phase 14: Ecosystem Wiring",
         "start": "2026-12-31",
-        "end": "2027-01-04",
+        "end": "2027-01-03",
         "status": "wip",
         "statusLabel": "In Progress",
         "tags": [
@@ -349,8 +349,8 @@
             "id": "S34",
             "type": "spec",
             "name": "Flow tests for the eight shutdown-drain routes",
-            "start": "2027-01-02",
-            "end": "2027-01-04",
+            "start": "2027-01-01",
+            "end": "2027-01-03",
             "status": "wip",
             "statusLabel": "In Progress",
             "tags": [
@@ -359,11 +359,18 @@
               "tests"
             ],
             "progress": 60,
-            "docs": [],
+            "docs": [
+              {
+                "name": "test-270101-0-s34-drain-route-tests.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/test-270101-0-s34-drain-route-tests.md)",
+                "title": "test-270101-0-s34-drain-route-tests.md)"
+              }
+            ],
             "reason": "SWAN S10.17 Part B: S30 drains a stopping fallback through `Prev.TryDrainIn`, and eight hot routes of that path have no test (`d72ad005`, `f91df968`, `66972ff1`, `c1b2b8eb`, `9853a82e`, `4b709028`, `efcd117b`, `5c8643c0`). The owner approved the tests on 2027-01-01. One gated flow test per route, links in `.swan/swan.links.json` and a rescan; no change in `src/`",
             "is_branch": false,
-            "start_synthetic": true,
-            "end_synthetic": true,
+            "start_synthetic": false,
+            "end_synthetic": false,
             "version": "Unreleased",
             "verBadge": null
           }
@@ -374,7 +381,7 @@
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2027-01-04",
+        "end": "2027-01-03",
         "statusLabel": "Reference",
         "tags": [
           "bug",
