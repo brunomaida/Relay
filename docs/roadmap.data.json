@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 50,
+    "progress": 52,
     "docs": [],
     "children": [
       {
@@ -269,14 +269,14 @@
         "name": "Phase 14: Ecosystem Wiring",
         "start": "2026-12-31",
         "end": "2027-01-03",
-        "status": "wip",
-        "statusLabel": "In Progress",
+        "status": "done",
+        "statusLabel": "Completed",
         "tags": [
           "core",
           "testing",
           "tests"
         ],
-        "progress": 87,
+        "progress": 100,
         "docs": [],
         "children": [
           {
@@ -351,20 +351,26 @@
             "name": "Flow tests for the eight shutdown-drain routes",
             "start": "2027-01-01",
             "end": "2027-01-03",
-            "status": "wip",
-            "statusLabel": "In Progress",
+            "status": "done",
+            "statusLabel": "Completed",
             "tags": [
               "core",
               "testing",
               "tests"
             ],
-            "progress": 60,
+            "progress": 100,
             "docs": [
               {
                 "name": "test-270101-0-s34-drain-route-tests.md)",
                 "type": "report",
                 "path": "/[](../changelog.d/test-270101-0-s34-drain-route-tests.md)",
                 "title": "test-270101-0-s34-drain-route-tests.md)"
+              },
+              {
+                "name": "2027-01-01-s34-drain-route-tests.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2027-01-01-s34-drain-route-tests.md",
+                "title": "Implementation Report — s34-drain-route-tests"
               }
             ],
             "reason": "SWAN S10.17 Part B: S30 drains a stopping fallback through `Prev.TryDrainIn`, and eight hot routes of that path have no test (`d72ad005`, `f91df968`, `66972ff1`, `c1b2b8eb`, `9853a82e`, `4b709028`, `efcd117b`, `5c8643c0`). The owner approved the tests on 2027-01-01. One gated flow test per route, links in `.swan/swan.links.json` and a rescan; no change in `src/`",
