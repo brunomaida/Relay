@@ -297,7 +297,7 @@
                 "title": "chore/261231-s32-wiring-refresh — 2026-12-31"
               }
             ],
-            "reason": "Accepted `.swan/` scan of the current `develop` by the SWAN S10.17 recipe and gate (GA), option B: seeded from the scan of `65284f9` with the owner-confirmed relinks (SWAN ADR D24); `metron.exclusions.json` and a first `metron inventory` count",
+            "reason": "Accepted `.swan/` scan of the current `develop` by the SWAN S10.17 recipe and gate (GA), option B: seeded from the scan of `65284f9` with the owner-confirmed relinks (SWAN S10.17 spec; amendment of SWAN ADR D24 pending); `metron.exclusions.json` and a first `metron inventory` count",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,
