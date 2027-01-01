@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "accepted": {
+    "swanTree": "56a656cee85235e14cccd173e72cc851bd53735b",
+    "swan": "07916fb594db71af34b232a842f9f24f211b4ed7",
+    "date": "2027-01-01",
+    "os": "linux",
+    "siblings": {},
+    "ga": {
+      "restore": "pass",
+      "steadyRound": 3,
+      "gap": 2469,
+      "warn": 10,
+      "firstRound": {
+        "active": 644,
+        "ambiguous": 10,
+        "new": 0,
+        "retired": 0,
+        "unresolved": 12,
+        "total": 656
+      }
+    },
+    "exceptions": []
+  },
+  "approved": [
+    {
+      "route": "scan.in.app.out.relay.packetcallback.invoke.8006079c",
+      "old": "active",
+      "new": "ambiguous",
+      "from": null,
+      "date": "2026-12-31",
+      "reason": "proof by reading the code; the linked test is Windows only and did not run"
+    },
+    {
+      "route": "scan.in.app.out.system.io.pipes.namedpipeclientstream.connect.cc2fb93e",
+      "old": "active",
+      "new": "ambiguous",
+      "from": null,
+      "date": "2026-12-31",
+      "reason": "the linked test passes on Linux and covers each hop of the direct path"
+    }
+  ],
+  "waivers": [],
+  "coverage": [],
+  "validations": [
+    {
+      "moment": "first acceptance",
+      "judged": false,
+      "swanTree": "56a656cee85235e14cccd173e72cc851bd53735b",
+      "date": "2027-01-01",
+      "os": "linux"
+    }
+  ]
+}
