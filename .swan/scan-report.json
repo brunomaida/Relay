@@ -2,9 +2,9 @@
   "repo": "relay",
   "counts": {
     "deps.json": 10,
-    "edges.jsonl": 2731,
-    "nodes.jsonl": 3028,
-    "ports.found.json": 658
+    "edges.jsonl": 2834,
+    "nodes.jsonl": 3089,
+    "ports.found.json": 669
   },
   "areas": [
     {
@@ -54,13 +54,23 @@
     },
     {
       "code": "handoff-undecidable",
+      "message": "Handoff undecidable (L4): 'BackendGate._written' has no consumer in this compilation; left to a human.",
+      "src": "tests/Relay.Tests/SwanRoutes/HeldBacklog.cs#L94"
+    },
+    {
+      "code": "handoff-undecidable",
       "message": "Handoff undecidable (L4): queue object of 'System.Collections.Concurrent.ConcurrentQueue.Enqueue' is not a field or property; left to a human.",
       "src": "tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueHttpBatchRouteTests.cs#L89"
     },
     {
       "code": "handoff-undecidable",
       "message": "Handoff undecidable (L4): queue object of 'System.Collections.Concurrent.ConcurrentQueue.Enqueue' is not a field or property; left to a human.",
-      "src": "tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs#L47"
+      "src": "tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs#L46"
+    },
+    {
+      "code": "handoff-undecidable",
+      "message": "Handoff undecidable (L4): queue object of 'System.Collections.Concurrent.ConcurrentQueue.Enqueue' is not a field or property; left to a human.",
+      "src": "tests/Relay.Tests/SwanRoutes/ShutdownDrainToPrevRouteTests.cs#L132"
     }
   ],
   "changedNodes": [],
@@ -84,7 +94,7 @@
     },
     {
       "id": "relay.fluentassertions.fluentassertions.assertionextensions.should-322594",
-      "calls": 139
+      "calls": 145
     },
     {
       "id": "relay.fluentassertions.fluentassertions.assertionextensions.should-323d96",
@@ -112,7 +122,7 @@
     },
     {
       "id": "relay.fluentassertions.fluentassertions.assertionextensions.should-cd0e65",
-      "calls": 128
+      "calls": 136
     },
     {
       "id": "relay.fluentassertions.fluentassertions.assertionextensions.should-d51138",
@@ -128,11 +138,11 @@
     },
     {
       "id": "relay.fluentassertions.fluentassertions.assertionextensions.should-fc4775",
-      "calls": 92
+      "calls": 94
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.beempty",
-      "calls": 12
+      "calls": 17
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.beequivalentto-3e0310",
@@ -144,7 +154,7 @@
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.containsingle-27f994",
-      "calls": 4
+      "calls": 5
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.containsingle-77b15f",
@@ -152,11 +162,11 @@
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.equal-323729",
-      "calls": 12
+      "calls": 18
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.equal-de6aee",
-      "calls": 81
+      "calls": 89
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.havecount-274eef",
@@ -164,7 +174,7 @@
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.havecountgreaterthan",
-      "calls": 2
+      "calls": 3
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.havecountgreaterthanorequalto",
@@ -172,7 +182,7 @@
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.notbeempty",
-      "calls": 8
+      "calls": 15
     },
     {
       "id": "relay.fluentassertions.fluentassertions.collections.genericcollectionassertions.notintersectwith",
@@ -200,7 +210,7 @@
     },
     {
       "id": "relay.fluentassertions.fluentassertions.numeric.numericassertions.be-96399d",
-      "calls": 127
+      "calls": 129
     },
     {
       "id": "relay.fluentassertions.fluentassertions.numeric.numericassertions.begreaterthan",
@@ -232,7 +242,7 @@
     },
     {
       "id": "relay.fluentassertions.fluentassertions.primitives.booleanassertions.betrue",
-      "calls": 108
+      "calls": 114
     },
     {
       "id": "relay.fluentassertions.fluentassertions.primitives.enumassertions.be-16a919",
@@ -288,15 +298,15 @@
     },
     {
       "id": "relay.microsoft.aspnetcore.hosting.microsoft.aspnetcore.hosting.webhostbuilderextensions.configure-f83253",
-      "calls": 4
+      "calls": 5
     },
     {
       "id": "relay.microsoft.aspnetcore.hosting.microsoft.extensions.hosting.generichostwebhostbuilderextensions.configurewebhost-771a6d",
-      "calls": 4
+      "calls": 5
     },
     {
       "id": "relay.microsoft.aspnetcore.http.abstractions.microsoft.aspnetcore.builder.runextensions.run",
-      "calls": 4
+      "calls": 5
     },
     {
       "id": "relay.microsoft.aspnetcore.http.abstractions.microsoft.aspnetcore.http.httpresponsewritingextensions.writeasync-ff407f",
@@ -304,19 +314,19 @@
     },
     {
       "id": "relay.microsoft.aspnetcore.testhost.microsoft.aspnetcore.testhost.hostbuildertestserverextensions.gettestserver",
-      "calls": 5
+      "calls": 6
     },
     {
       "id": "relay.microsoft.aspnetcore.testhost.microsoft.aspnetcore.testhost.testserver.createclient",
-      "calls": 9
+      "calls": 10
     },
     {
       "id": "relay.microsoft.aspnetcore.testhost.microsoft.aspnetcore.testhost.webhostbuilderextensions.usetestserver-e3efbf",
-      "calls": 4
+      "calls": 5
     },
     {
       "id": "relay.microsoft.extensions.hosting.abstractions.microsoft.extensions.hosting.hostingabstractionshostbuilderextensions.start",
-      "calls": 4
+      "calls": 5
     },
     {
       "id": "relay.microsoft.extensions.primitives.microsoft.extensions.primitives.stringvalues.tostring",
@@ -1133,6 +1143,17 @@
     "found-undeclared in.relay.tests.swanroutes.receiverroutetests.poll_udpdatagramintorotatingfilesink_shutdownwritesfile",
     "found-undeclared in.relay.tests.swanroutes.receiversharedmemoryroutetests.poll_namedpipeintosharedmemorysink_sharedmemoryreceivercallbackgetsframe",
     "found-undeclared in.relay.tests.swanroutes.receivertcproutetests.poll_namedpipesinkserverrestored_recoveryconnectdeliversframe",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndraincascaderoutetests.dispose",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_mpscbacklogdrainsthroughfiltertoseqsinkthatdrainstopipeprev_closeflushwritesdrainedframes",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_mpscbacklogdrainstobatchsinkthatdrainstotcpsinkprev_closeflushsendsdrainedframes",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_mpscbacklogdrainstoseqsinkthatdrainstofilesinkprev_writetobackendwritesdrainedframes",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_spscbacklogdrainstompscthatdrainstofilterprev_predicateseesdrainedframes",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndraintoprevroutetests.dispose",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndraintoprevroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtofilesink_closeflushwritesdrainedframes",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndraintoprevroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtoseqsink_closeflushpostsdrainedframes",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndraintoprevroutetests.enqueue_mpscbacklogdrainstorotatingfilesinkprev_closeflushwritesdrainedframes",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndrainunixsocketroutetests.dispose",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndrainunixsocketroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtounixsocketsink_closeflushsendsdrainedframes",
     "found-undeclared in.relay.tests.tcpsinkpackettests.dispose",
     "found-undeclared in.relay.tests.tcpsinkpackettests.dispose_isidempotent",
     "found-undeclared in.relay.tests.tcpsinkpackettests.enqueue_multiplepayloads_alldeliveredinorder",
@@ -1313,10 +1334,10 @@
     "the working tree is not checked for uncommitted changes"
   ],
   "coverage": {
-    "entries": 639,
+    "entries": 650,
     "exits": 25,
-    "reachable": 1060,
-    "covered": 1052,
+    "reachable": 1103,
+    "covered": 1095,
     "coveredByEndpointsOnly": 10,
     "uncovered": [
       "relay.relay.relay.dispatchsink.enqueue -> relay.relay.relay.filtersink.accept-0633de",
@@ -1352,13 +1373,13 @@
     ]
   },
   "routeCounts": {
-    "active": 612,
+    "active": 644,
     "ambiguous": 10,
     "new": 0,
     "retired": 0,
     "rewritten": 0,
-    "total": 624,
-    "unchanged": 583,
+    "total": 656,
+    "unchanged": 615,
     "unresolved": 12
   },
   "retireGuardTripped": false,
@@ -1456,7 +1477,7 @@
   ],
   "matcherRules": {
     "LT": 14,
-    "M": 435,
+    "M": 443,
     "Po": 5
   }
 }

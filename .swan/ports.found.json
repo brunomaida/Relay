@@ -3597,19 +3597,19 @@
     "id": "in.relay.tests.swanroutes.packetsinktryenqueuedrainroutetests.tryenqueue_mpscfallbackbacklogdrainstofilesinkprev_writesdrainedframestoprimaryfile",
     "name": "PacketSinkTryEnqueueDrainRouteTests.TryEnqueue_MpscFallbackBacklogDrainsToFileSinkPrev_WritesDrainedFramesToPrimaryFile",
     "io": "in",
-    "ev": "tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs#L71"
+    "ev": "tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs#L69"
   },
   {
     "id": "in.relay.tests.swanroutes.packetsinktryenqueuedrainroutetests.tryenqueue_mpscfallbackconsumerdrainsbacklogtofilesinkprev_writesdrainedframestoprimaryfile",
     "name": "PacketSinkTryEnqueueDrainRouteTests.TryEnqueue_MpscFallbackConsumerDrainsBacklogToFileSinkPrev_WritesDrainedFramesToPrimaryFile",
     "io": "in",
-    "ev": "tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs#L99"
+    "ev": "tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs#L97"
   },
   {
     "id": "in.relay.tests.swanroutes.packetsinktryenqueuedrainroutetests.tryenqueue_spscfallbackbacklogdrainstofilterprev_predicatediscardsdrainedframes",
     "name": "PacketSinkTryEnqueueDrainRouteTests.TryEnqueue_SpscFallbackBacklogDrainsToFilterPrev_PredicateDiscardsDrainedFrames",
     "io": "in",
-    "ev": "tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs#L42"
+    "ev": "tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs#L41"
   },
   {
     "id": "in.relay.tests.swanroutes.packetsinktryenqueueroutetests.dispose",
@@ -3670,6 +3670,72 @@
     "name": "ReceiverTcpRouteTests.Poll_NamedPipeSinkServerRestored_RecoveryConnectDeliversFrame",
     "io": "in",
     "ev": "tests/Relay.Tests/SwanRoutes/ReceiverTcpRouteTests.cs#L35"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndraincascaderoutetests.dispose",
+    "name": "ShutdownDrainCascadeRouteTests.Dispose",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainCascadeRouteTests.cs#L31"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_mpscbacklogdrainsthroughfiltertoseqsinkthatdrainstopipeprev_closeflushwritesdrainedframes",
+    "name": "ShutdownDrainCascadeRouteTests.Enqueue_MpscBacklogDrainsThroughFilterToSeqSinkThatDrainsToPipePrev_CloseFlushWritesDrainedFrames",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainCascadeRouteTests.cs#L109"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_mpscbacklogdrainstobatchsinkthatdrainstotcpsinkprev_closeflushsendsdrainedframes",
+    "name": "ShutdownDrainCascadeRouteTests.Enqueue_MpscBacklogDrainsToBatchSinkThatDrainsToTcpSinkPrev_CloseFlushSendsDrainedFrames",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainCascadeRouteTests.cs#L152"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_mpscbacklogdrainstoseqsinkthatdrainstofilesinkprev_writetobackendwritesdrainedframes",
+    "name": "ShutdownDrainCascadeRouteTests.Enqueue_MpscBacklogDrainsToSeqSinkThatDrainsToFileSinkPrev_WriteToBackendWritesDrainedFrames",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainCascadeRouteTests.cs#L73"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_spscbacklogdrainstompscthatdrainstofilterprev_predicateseesdrainedframes",
+    "name": "ShutdownDrainCascadeRouteTests.Enqueue_SpscBacklogDrainsToMpscThatDrainsToFilterPrev_PredicateSeesDrainedFrames",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainCascadeRouteTests.cs#L42"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndraintoprevroutetests.dispose",
+    "name": "ShutdownDrainToPrevRouteTests.Dispose",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainToPrevRouteTests.cs#L32"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndraintoprevroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtofilesink_closeflushwritesdrainedframes",
+    "name": "ShutdownDrainToPrevRouteTests.Enqueue_MpscBacklogDrainsThroughFilterPrevToFileSink_CloseFlushWritesDrainedFrames",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainToPrevRouteTests.cs#L70"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndraintoprevroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtoseqsink_closeflushpostsdrainedframes",
+    "name": "ShutdownDrainToPrevRouteTests.Enqueue_MpscBacklogDrainsThroughFilterPrevToSeqSink_CloseFlushPostsDrainedFrames",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainToPrevRouteTests.cs#L99"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndraintoprevroutetests.enqueue_mpscbacklogdrainstorotatingfilesinkprev_closeflushwritesdrainedframes",
+    "name": "ShutdownDrainToPrevRouteTests.Enqueue_MpscBacklogDrainsToRotatingFileSinkPrev_CloseFlushWritesDrainedFrames",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainToPrevRouteTests.cs#L43"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndrainunixsocketroutetests.dispose",
+    "name": "ShutdownDrainUnixSocketRouteTests.Dispose",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainUnixSocketRouteTests.cs#L28"
+  },
+  {
+    "id": "in.relay.tests.swanroutes.shutdowndrainunixsocketroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtounixsocketsink_closeflushsendsdrainedframes",
+    "name": "ShutdownDrainUnixSocketRouteTests.Enqueue_MpscBacklogDrainsThroughFilterPrevToUnixSocketSink_CloseFlushSendsDrainedFrames",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SwanRoutes/ShutdownDrainUnixSocketRouteTests.cs#L39"
   },
   {
     "id": "in.relay.tests.tcpsinkpackettests.dispose",
