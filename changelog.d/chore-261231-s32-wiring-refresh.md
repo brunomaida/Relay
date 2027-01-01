@@ -20,7 +20,7 @@ adr: none
 Owner lines of row 4 (owner, 2026-12-31), all `active` to `ambiguous`, ids by their last 8 digits:
 - `8006079c`: proof by reading the code; the linked test is Windows only and did not run.
 - `cc2fb93e`: the linked test passes on Linux and covers each hop of the direct path.
-- `1ca71dc5`, `648cbaf0`, `9dd18763`: excluded, S30 removed a step of each route. Their rows stay in `swan.links.json` until the SWAN refreeze.
+- `1ca71dc5`, `648cbaf0`, `9dd18763`: excluded, S30 removed a step of each route. Their rows are still in `swan.links.json`. SWAN S10.17 Part B removes them in a Relay commit, with a rescan, before the refreeze pins that commit.
 
 #### Perf
 Perf: none — analysis data and docs only, no source file changed.
