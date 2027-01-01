@@ -150,11 +150,6 @@
     "level": "flow"
   },
   {
-    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs::TryEnqueue_SpscFallbackBacklogDrainsToFilterPrev_PredicateDiscardsDrainedFrames",
-    "route": "scan.in.relay.packetsink.tryenqueue.system.readonlyspan-system.byte-.out.relay.packetpredicate.invoke.1ca71dc5",
-    "level": "flow"
-  },
-  {
     "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueRouteTests.cs::TryEnqueue_MultiSinkIntoFileSink_WritesPayloadToFile",
     "route": "scan.in.relay.packetsink.tryenqueue.system.readonlyspan-system.byte-.out.system.io.filestream.write.1ef02571",
     "level": "flow"
@@ -165,18 +160,8 @@
     "level": "flow"
   },
   {
-    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs::TryEnqueue_MpscFallbackBacklogDrainsToFileSinkPrev_WritesDrainedFramesToPrimaryFile",
-    "route": "scan.in.relay.packetsink.tryenqueue.system.readonlyspan-system.byte-.out.system.io.filestream.write.648cbaf0",
-    "level": "flow"
-  },
-  {
     "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueRouteTests.cs::TryEnqueue_Multi2PacketSinkIntoFileSinks_WritesPayloadToBothFiles",
     "route": "scan.in.relay.packetsink.tryenqueue.system.readonlyspan-system.byte-.out.system.io.filestream.write.64a355c8",
-    "level": "flow"
-  },
-  {
-    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs::TryEnqueue_MpscFallbackConsumerDrainsBacklogToFileSinkPrev_WritesDrainedFramesToPrimaryFile",
-    "route": "scan.in.relay.packetsink.tryenqueue.system.readonlyspan-system.byte-.out.system.io.filestream.write.9dd18763",
     "level": "flow"
   },
   {
