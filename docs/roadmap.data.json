@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2027-01-02",
+    "end": "2027-01-03",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -268,7 +268,7 @@
         "type": "phase",
         "name": "Phase 14: Ecosystem Wiring",
         "start": "2026-12-31",
-        "end": "2027-01-02",
+        "end": "2027-01-03",
         "status": "done",
         "statusLabel": "Completed",
         "tags": [
@@ -309,6 +309,39 @@
             "end_synthetic": false,
             "version": "Unreleased",
             "verBadge": null
+          },
+          {
+            "id": "S33",
+            "type": "spec",
+            "name": "SWAN hot-route links without the three excluded routes",
+            "start": "2027-01-01",
+            "end": "2027-01-03",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "chore-270101-0-s33-hot-route-links.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/chore-270101-0-s33-hot-route-links.md)",
+                "title": "chore-270101-0-s33-hot-route-links.md)"
+              },
+              {
+                "name": "2027-01-01-s33-hot-route-links.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2027-01-01-s33-hot-route-links.md",
+                "title": "Implementation Report — s33-hot-route-links"
+              }
+            ],
+            "reason": "SWAN S10.17 Part B: S30 removed the step `TryDrainToPrev → PacketSink.Enqueue` of routes `1ca71dc5`, `648cbaf0` and `9dd18763`, and the owner approved their exclusion as `unprovable` (2026-12-31). Their rows leave `.swan/swan.links.json`, with a rescan; SWAN pins the commit of that scan in its frozen hot-route list",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
           }
         ]
       },
@@ -317,7 +350,7 @@
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2027-01-02",
+        "end": "2027-01-03",
         "statusLabel": "Reference",
         "tags": [
           "bug",
