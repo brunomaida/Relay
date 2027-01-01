@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2027-01-03",
+    "end": "2027-01-02",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -267,8 +267,8 @@
         "id": "P14",
         "type": "phase",
         "name": "Phase 14: Ecosystem Wiring",
-        "start": "2027-01-01",
-        "end": "2027-01-03",
+        "start": "2026-12-31",
+        "end": "2027-01-02",
         "status": "wip",
         "statusLabel": "In Progress",
         "tags": [
@@ -281,19 +281,26 @@
             "id": "S32",
             "type": "spec",
             "name": "Wiring refresh: SWAN scan and Metron registration",
-            "start": "2027-01-01",
-            "end": "2027-01-03",
+            "start": "2026-12-31",
+            "end": "2027-01-02",
             "status": "wip",
             "statusLabel": "In Progress",
             "tags": [
               "core"
             ],
             "progress": 60,
-            "docs": [],
+            "docs": [
+              {
+                "name": "chore-261231-s32-wiring-refresh.md",
+                "type": "report",
+                "path": "/changelog.d/chore-261231-s32-wiring-refresh.md",
+                "title": "chore/261231-s32-wiring-refresh — 2026-12-31"
+              }
+            ],
             "reason": "Accepted `.swan/` scan of the current `develop` by the SWAN S10.17 recipe and gate (GA), option B: seeded from the scan of `65284f9` with the owner-confirmed relinks (SWAN ADR D24); `metron.exclusions.json` and a first `metron inventory` count",
             "is_branch": false,
-            "start_synthetic": true,
-            "end_synthetic": true,
+            "start_synthetic": false,
+            "end_synthetic": false,
             "version": "Unreleased",
             "verBadge": null
           }
@@ -304,7 +311,7 @@
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2027-01-03",
+        "end": "2027-01-02",
         "statusLabel": "Reference",
         "tags": [
           "bug",
