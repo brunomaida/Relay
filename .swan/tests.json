@@ -793,6 +793,230 @@
     }
   },
   {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ShutdownDrainCascadeRouteTests.cs::Enqueue_MpscBacklogDrainsThroughFilterToSeqSinkThatDrainsToPipePrev_CloseFlushWritesDrainedFrames",
+    "resultKey": "Relay.Tests.SwanRoutes.ShutdownDrainCascadeRouteTests.Enqueue_MpscBacklogDrainsThroughFilterToSeqSinkThatDrainsToPipePrev_CloseFlushWritesDrainedFrames",
+    "node": "relay.relay.tests.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_mpscbacklogdrainsthroughfiltertoseqsinkthatdrainstopipeprev_closeflushwritesdrainedframes",
+    "assertions": 6,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal",
+      "fluentassertions:NotBeEmpty"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.batchsink.trydrainin",
+        "relay.relay.relay.filtersink.trydrainin-7d9050",
+        "relay.relay.relay.mpscqueuesink.accept-4f96bc",
+        "relay.relay.relay.mpscqueuesink.trydraintoprev-e8b515",
+        "relay.relay.relay.packetsink.trydrainin",
+        "relay.relay.relay.sinks.namedpipesink.flushbackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "relay.relay.relay.spscqueuesink.closebackend-d1bf21",
+        "relay.relay.relay.spscqueuesink.trydrainin-b93738",
+        "relay.relay.sinks.http.relay.sinks.http.httpbatchsink.trydrainin",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ShutdownDrainCascadeRouteTests.cs::Enqueue_MpscBacklogDrainsToBatchSinkThatDrainsToTcpSinkPrev_CloseFlushSendsDrainedFrames",
+    "resultKey": "Relay.Tests.SwanRoutes.ShutdownDrainCascadeRouteTests.Enqueue_MpscBacklogDrainsToBatchSinkThatDrainsToTcpSinkPrev_CloseFlushSendsDrainedFrames",
+    "node": "relay.relay.tests.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_mpscbacklogdrainstobatchsinkthatdrainstotcpsinkprev_closeflushsendsdrainedframes",
+    "assertions": 6,
+    "assertionKinds": [
+      "fluentassertions:Be",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal",
+      "fluentassertions:NotBeEmpty"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.batchsink.trydrainin",
+        "relay.relay.relay.mpscqueuesink.accept-4f96bc",
+        "relay.relay.relay.mpscqueuesink.trydraintoprev-e8b515",
+        "relay.relay.relay.packetsink.trydrainin",
+        "relay.relay.relay.sinks.tcpsink.flushbackend-4aad1d",
+        "relay.relay.relay.sinks.tcpsink.sendall-06ce28",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "relay.relay.relay.spscqueuesink.closebackend-d1bf21",
+        "relay.relay.relay.spscqueuesink.trydrainin-b93738",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ShutdownDrainCascadeRouteTests.cs::Enqueue_MpscBacklogDrainsToSeqSinkThatDrainsToFileSinkPrev_WriteToBackendWritesDrainedFrames",
+    "resultKey": "Relay.Tests.SwanRoutes.ShutdownDrainCascadeRouteTests.Enqueue_MpscBacklogDrainsToSeqSinkThatDrainsToFileSinkPrev_WriteToBackendWritesDrainedFrames",
+    "node": "relay.relay.tests.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_mpscbacklogdrainstoseqsinkthatdrainstofilesinkprev_writetobackendwritesdrainedframes",
+    "assertions": 6,
+    "assertionKinds": [
+      "fluentassertions:BeEmpty",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal",
+      "fluentassertions:NotBeEmpty"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.batchsink.trydrainin",
+        "relay.relay.relay.mpscqueuesink.accept-4f96bc",
+        "relay.relay.relay.mpscqueuesink.trydraintoprev-e8b515",
+        "relay.relay.relay.packetsink.trydrainin",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "relay.relay.relay.spscqueuesink.trydrainin-b93738",
+        "relay.relay.sinks.http.relay.sinks.http.httpbatchsink.trydrainin",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ShutdownDrainCascadeRouteTests.cs::Enqueue_SpscBacklogDrainsToMpscThatDrainsToFilterPrev_PredicateSeesDrainedFrames",
+    "resultKey": "Relay.Tests.SwanRoutes.ShutdownDrainCascadeRouteTests.Enqueue_SpscBacklogDrainsToMpscThatDrainsToFilterPrev_PredicateSeesDrainedFrames",
+    "node": "relay.relay.tests.relay.tests.swanroutes.shutdowndraincascaderoutetests.enqueue_spscbacklogdrainstompscthatdrainstofilterprev_predicateseesdrainedframes",
+    "assertions": 5,
+    "assertionKinds": [
+      "fluentassertions:BeEmpty",
+      "fluentassertions:Equal",
+      "fluentassertions:HaveCountGreaterThan",
+      "fluentassertions:NotBeEmpty"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.filtersink.trydrainin-7d9050",
+        "relay.relay.relay.mpscqueuesink.accept-4f96bc",
+        "relay.relay.relay.mpscqueuesink.trydraintoprev-e8b515",
+        "relay.relay.relay.packetsink.trydrainin",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.prev"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ShutdownDrainToPrevRouteTests.cs::Enqueue_MpscBacklogDrainsThroughFilterPrevToFileSink_CloseFlushWritesDrainedFrames",
+    "resultKey": "Relay.Tests.SwanRoutes.ShutdownDrainToPrevRouteTests.Enqueue_MpscBacklogDrainsThroughFilterPrevToFileSink_CloseFlushWritesDrainedFrames",
+    "node": "relay.relay.tests.relay.tests.swanroutes.shutdowndraintoprevroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtofilesink_closeflushwritesdrainedframes",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:BeEmpty",
+      "fluentassertions:Equal",
+      "fluentassertions:NotBeEmpty"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.filtersink.trydrainin-7d9050",
+        "relay.relay.relay.mpscqueuesink.accept-4f96bc",
+        "relay.relay.relay.mpscqueuesink.trydraintoprev-e8b515",
+        "relay.relay.relay.packetsink.trydrainin",
+        "relay.relay.relay.sinks.filesink.flushbackend",
+        "relay.relay.relay.sinks.filesink.flushtostream",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "relay.relay.relay.spscqueuesink.closebackend-d1bf21",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ShutdownDrainToPrevRouteTests.cs::Enqueue_MpscBacklogDrainsThroughFilterPrevToSeqSink_CloseFlushPostsDrainedFrames",
+    "resultKey": "Relay.Tests.SwanRoutes.ShutdownDrainToPrevRouteTests.Enqueue_MpscBacklogDrainsThroughFilterPrevToSeqSink_CloseFlushPostsDrainedFrames",
+    "node": "relay.relay.tests.relay.tests.swanroutes.shutdowndraintoprevroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtoseqsink_closeflushpostsdrainedframes",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:BeEmpty",
+      "fluentassertions:ContainSingle",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.batchsink.flushbackend",
+        "relay.relay.relay.batchsink.flushscratch",
+        "relay.relay.relay.batchsink.trydrainin",
+        "relay.relay.relay.filtersink.trydrainin-7d9050",
+        "relay.relay.relay.mpscqueuesink.accept-4f96bc",
+        "relay.relay.relay.mpscqueuesink.trydraintoprev-e8b515",
+        "relay.relay.relay.packetsink.trydrainin",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "relay.relay.relay.spscqueuesink.closebackend-d1bf21",
+        "relay.relay.relay.spscqueuesink.trydrainin-b93738",
+        "seq.flush",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ShutdownDrainToPrevRouteTests.cs::Enqueue_MpscBacklogDrainsToRotatingFileSinkPrev_CloseFlushWritesDrainedFrames",
+    "resultKey": "Relay.Tests.SwanRoutes.ShutdownDrainToPrevRouteTests.Enqueue_MpscBacklogDrainsToRotatingFileSinkPrev_CloseFlushWritesDrainedFrames",
+    "node": "relay.relay.tests.relay.tests.swanroutes.shutdowndraintoprevroutetests.enqueue_mpscbacklogdrainstorotatingfilesinkprev_closeflushwritesdrainedframes",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeEmpty",
+      "fluentassertions:Equal",
+      "fluentassertions:NotBeEmpty"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.mpscqueuesink.accept-4f96bc",
+        "relay.relay.relay.mpscqueuesink.trydraintoprev-e8b515",
+        "relay.relay.relay.packetsink.trydrainin",
+        "relay.relay.relay.sinks.rotatingfilesink.flushbackend",
+        "relay.relay.relay.sinks.rotatingfilesink.flushtostream",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "relay.relay.relay.spscqueuesink.closebackend-d1bf21",
+        "relay.relay.relay.spscqueuesink.trydrainin-b93738",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ShutdownDrainUnixSocketRouteTests.cs::Enqueue_MpscBacklogDrainsThroughFilterPrevToUnixSocketSink_CloseFlushSendsDrainedFrames",
+    "resultKey": "Relay.Tests.SwanRoutes.ShutdownDrainUnixSocketRouteTests.Enqueue_MpscBacklogDrainsThroughFilterPrevToUnixSocketSink_CloseFlushSendsDrainedFrames",
+    "node": "relay.relay.tests.relay.tests.swanroutes.shutdowndrainunixsocketroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtounixsocketsink_closeflushsendsdrainedframes",
+    "assertions": 7,
+    "assertionKinds": [
+      "fluentassertions:Be",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal",
+      "fluentassertions:NotBeEmpty"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.filtersink.trydrainin-7d9050",
+        "relay.relay.relay.mpscqueuesink.accept-4f96bc",
+        "relay.relay.relay.mpscqueuesink.trydraintoprev-e8b515",
+        "relay.relay.relay.packetsink.trydrainin",
+        "relay.relay.relay.sinks.unixsocketsink.flushbackend",
+        "relay.relay.relay.sinks.unixsocketsink.sendall",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "relay.relay.relay.spscqueuesink.closebackend-d1bf21",
+        "relay.relay.relay.spscqueuesink.trydrainin-b93738",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
     "test": "Libs/Relay/tests/Relay.Tests/UdpSinkTests.cs::Enqueue_PayloadDeliveredAsDatagram_NoLengthPrefix",
     "resultKey": "Relay.Tests.UdpSinkTests.Enqueue_PayloadDeliveredAsDatagram_NoLengthPrefix",
     "node": "relay.relay.tests.relay.tests.udpsinktests.enqueue_payloaddeliveredasdatagram_nolengthprefix",

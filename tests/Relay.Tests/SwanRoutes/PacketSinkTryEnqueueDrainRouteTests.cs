@@ -13,10 +13,11 @@ using Xunit;
 namespace Relay.Tests.SwanRoutes;
 
 /// <summary>
-/// Flow tests for the SWAN hot routes of Relay whose first code hop is <see cref="PacketSink.TryEnqueue"/> on a queue fallback
-/// and whose gated hop is <c>TryDrainToPrev</c> (SWAN S5.5d): the backlog is published into the fallback's ring before its
-/// <c>Start</c>; its <c>Stop</c> flips <c>_running</c> while the one-record-per-write backend still holds the backlog, so the
-/// next flush-deadline hit (<c>flushIntervalMs: 0</c>) drains the rest to <c>Prev</c>. Each test asserts in its body an effect only <c>Prev.TryDrainIn</c> can produce.
+/// Drain behaviour of a queue fallback filled through <see cref="PacketSink.TryEnqueue"/>; these tests prove no SWAN route
+/// (<see cref="ShutdownDrainToPrevRouteTests"/>, <see cref="ShutdownDrainCascadeRouteTests"/> and <see cref="ShutdownDrainUnixSocketRouteTests"/>
+/// hold the route tests). The backlog is in the fallback's ring before its <c>Start</c>; its <c>Stop</c> flips <c>_running</c> while the
+/// one-record-per-write backend still holds the backlog, so the next flush-deadline hit (<c>flushIntervalMs: 0</c>) drains the rest to
+/// <c>Prev</c>. Each test asserts in its body an effect only <c>Prev.TryDrainIn</c> can produce.
 /// </summary>
 [Trait("Category", "Integration")]
 public sealed class PacketSinkTryEnqueueDrainRouteTests : IDisposable
@@ -34,9 +35,8 @@ public sealed class PacketSinkTryEnqueueDrainRouteTests : IDisposable
     }
 
     /// <summary>
-    /// Route <c>scan.in.relay.packetsink.tryenqueue.system.readonlyspan-system.byte-.out.relay.packetpredicate.invoke.1ca71dc5</c>:
-    /// <c>PacketSink.TryEnqueue &gt; SpscQueueSink.Accept &gt; ConsumeLoop &gt; TryDrainToPrev &gt; FilterSink.TryDrainIn</c>.
-    /// The predicate discards every frame, so the route ends at its exit: the filter's decision.
+    /// Drain behaviour, no SWAN route: an SPSC fallback offers its backlog to a filter <c>Prev</c>
+    /// (<c>TryDrainToPrev &gt; FilterSink.TryDrainIn</c>), and the predicate discards every drained frame.
     /// </summary>
     [Fact]
     public void TryEnqueue_SpscFallbackBacklogDrainsToFilterPrev_PredicateDiscardsDrainedFrames()
@@ -63,9 +63,8 @@ public sealed class PacketSinkTryEnqueueDrainRouteTests : IDisposable
     }
 
     /// <summary>
-    /// Route <c>scan.in.relay.packetsink.tryenqueue.system.readonlyspan-system.byte-.out.system.io.filestream.write.648cbaf0</c>:
-    /// <c>PacketSink.TryEnqueue &gt; MpscQueueSink.Accept &gt; TryDrainToPrev &gt; SpscQueueSink.TryDrainIn &gt; SpscQueueSink.Accept &gt; ConsumeLoop &gt; FileSink.WriteToBackend</c>.
-    /// <c>TryDrainToPrev</c> is private and its only caller is <c>MpscQueueSink.ConsumeLoop</c> (<c>MpscQueueSink.Packet.cs:222</c>).
+    /// Drain behaviour, no SWAN route: an MPSC fallback offers its backlog to a <c>FileSink</c> <c>Prev</c>
+    /// (<c>TryDrainToPrev &gt; SpscQueueSink.TryDrainIn</c>), which writes the drained frames to the primary file.
     /// </summary>
     [Fact]
     public void TryEnqueue_MpscFallbackBacklogDrainsToFileSinkPrev_WritesDrainedFramesToPrimaryFile()
@@ -92,8 +91,8 @@ public sealed class PacketSinkTryEnqueueDrainRouteTests : IDisposable
     }
 
     /// <summary>
-    /// Route <c>scan.in.relay.packetsink.tryenqueue.system.readonlyspan-system.byte-.out.system.io.filestream.write.9dd18763</c>:
-    /// <c>PacketSink.TryEnqueue &gt; MpscQueueSink.Accept &gt; ConsumeLoop &gt; TryDrainToPrev &gt; SpscQueueSink.TryDrainIn &gt; SpscQueueSink.Accept &gt; ConsumeLoop &gt; FileSink.WriteToBackend</c>.
+    /// Drain behaviour, no SWAN route: the same MPSC drain, seen from the fallback's consumer
+    /// (<c>ConsumeLoop &gt; TryDrainToPrev</c>).
     /// </summary>
     [Fact]
     public void TryEnqueue_MpscFallbackConsumerDrainsBacklogToFileSinkPrev_WritesDrainedFramesToPrimaryFile()
