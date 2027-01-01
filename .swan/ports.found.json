@@ -24,6 +24,24 @@
     "ev": "benchmarks/Relay.Benchmarks/Baselines/TypedSinkBaselineBenchmark.cs#L73"
   },
   {
+    "id": "in.relay.benchmarks.batchconsumebenchmarks.globalcleanup",
+    "name": "BatchConsumeBenchmarks.GlobalCleanup",
+    "io": "in",
+    "ev": "benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs#L33"
+  },
+  {
+    "id": "in.relay.benchmarks.batchconsumebenchmarks.globalsetup",
+    "name": "BatchConsumeBenchmarks.GlobalSetup",
+    "io": "in",
+    "ev": "benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs#L24"
+  },
+  {
+    "id": "in.relay.benchmarks.batchconsumebenchmarks.roundtrip",
+    "name": "BatchConsumeBenchmarks.RoundTrip",
+    "io": "in",
+    "ev": "benchmarks/Relay.Benchmarks/BatchConsumeBenchmarks.cs#L37"
+  },
+  {
     "id": "in.relay.benchmarks.byteenqueuebenchmarks.depth1_byte_drop_nextnull_reject",
     "name": "ByteEnqueueBenchmarks.Depth1_Byte_Drop_NextNull_Reject",
     "io": "in",
@@ -750,6 +768,30 @@
     "ev": "benchmarks/Relay.Benchmarks/Sinks/NamedPipeSinkBenchmarks.cs#L34"
   },
   {
+    "id": "in.relay.benchmarks.sinks.pipebroadcastsinkbenchmarks.cleanup",
+    "name": "PipeBroadcastSinkBenchmarks.Cleanup",
+    "io": "in",
+    "ev": "benchmarks/Relay.Benchmarks/Sinks/PipeBroadcastSinkBenchmarks.cs#L56"
+  },
+  {
+    "id": "in.relay.benchmarks.sinks.pipebroadcastsinkbenchmarks.enqueue",
+    "name": "PipeBroadcastSinkBenchmarks.Enqueue",
+    "io": "in",
+    "ev": "benchmarks/Relay.Benchmarks/Sinks/PipeBroadcastSinkBenchmarks.cs#L66"
+  },
+  {
+    "id": "in.relay.benchmarks.sinks.pipebroadcastsinkbenchmarks.setup",
+    "name": "PipeBroadcastSinkBenchmarks.Setup",
+    "io": "in",
+    "ev": "benchmarks/Relay.Benchmarks/Sinks/PipeBroadcastSinkBenchmarks.cs#L37"
+  },
+  {
+    "id": "in.relay.benchmarks.sinks.pipebroadcastsinkbenchmarks.waitforclients",
+    "name": "PipeBroadcastSinkBenchmarks.WaitForClients",
+    "io": "in",
+    "ev": "benchmarks/Relay.Benchmarks/Sinks/PipeBroadcastSinkBenchmarks.cs#L49"
+  },
+  {
     "id": "in.relay.benchmarks.sinks.rampacketsinkbenchmarks.accept_single",
     "name": "RamPacketSinkBenchmarks.Accept_Single",
     "io": "in",
@@ -1011,7 +1053,7 @@
     "id": "in.relay.dispatchsink-1.dispose",
     "name": "DispatchSink.Dispose",
     "io": "in",
-    "ev": "src/Relay/DispatchSink.cs#L67"
+    "ev": "src/Relay/DispatchSink.cs#L73"
   },
   {
     "id": "in.relay.dispatchsink-1.enqueue.-0-",
@@ -1023,31 +1065,31 @@
     "id": "in.relay.dispatchsink-1.flush",
     "name": "DispatchSink.Flush",
     "io": "in",
-    "ev": "src/Relay/DispatchSink.cs#L64"
+    "ev": "src/Relay/DispatchSink.cs#L70"
   },
   {
     "id": "in.relay.mpscqueuesink-1.start",
     "name": "MpscQueueSink.Start",
     "io": "in",
-    "ev": "src/Relay/MpscQueueSink.cs#L106"
+    "ev": "src/Relay/MpscQueueSink.cs#L107"
   },
   {
     "id": "in.relay.mpscqueuesink-1.stop.system.int32",
     "name": "MpscQueueSink.Stop",
     "io": "in",
-    "ev": "src/Relay/MpscQueueSink.cs#L121"
+    "ev": "src/Relay/MpscQueueSink.cs#L122"
   },
   {
     "id": "in.relay.mpscqueuesink.start",
     "name": "MpscQueueSink.Start",
     "io": "in",
-    "ev": "src/Relay/MpscQueueSink.Packet.cs#L101"
+    "ev": "src/Relay/MpscQueueSink.Packet.cs#L102"
   },
   {
     "id": "in.relay.mpscqueuesink.stop.system.int32",
     "name": "MpscQueueSink.Stop",
     "io": "in",
-    "ev": "src/Relay/MpscQueueSink.Packet.cs#L116"
+    "ev": "src/Relay/MpscQueueSink.Packet.cs#L117"
   },
   {
     "id": "in.relay.packetreceiver.dispose",
@@ -1065,7 +1107,7 @@
     "id": "in.relay.packetsink.dispose",
     "name": "PacketSink.Dispose",
     "io": "in",
-    "ev": "src/Relay/PacketSink.cs#L103"
+    "ev": "src/Relay/PacketSink.cs#L109"
   },
   {
     "id": "in.relay.packetsink.enqueue.system.readonlyspan-system.byte-",
@@ -1077,13 +1119,55 @@
     "id": "in.relay.packetsink.flush",
     "name": "PacketSink.Flush",
     "io": "in",
-    "ev": "src/Relay/PacketSink.cs#L100"
+    "ev": "src/Relay/PacketSink.cs#L106"
   },
   {
     "id": "in.relay.packetsink.tryenqueue.system.readonlyspan-system.byte-",
     "name": "PacketSink.TryEnqueue",
     "io": "in",
     "ev": "src/Relay/PacketSink.cs#L65"
+  },
+  {
+    "id": "in.relay.pipes.pipebroadcastsink-1.getdroppedringfull.system.int32",
+    "name": "PipeBroadcastSink.GetDroppedRingFull",
+    "io": "in",
+    "ev": "src/Relay.Pipes/PipeBroadcastSink.cs#L127"
+  },
+  {
+    "id": "in.relay.pipes.pipebroadcastsink-1.start",
+    "name": "PipeBroadcastSink.Start",
+    "io": "in",
+    "ev": "src/Relay.Pipes/PipeBroadcastSink.cs#L131"
+  },
+  {
+    "id": "in.relay.pipes.pipebroadcastsink-1.stop.system.int32",
+    "name": "PipeBroadcastSink.Stop",
+    "io": "in",
+    "ev": "src/Relay.Pipes/PipeBroadcastSink.cs#L146"
+  },
+  {
+    "id": "in.relay.pipes.reconnectingpipereader-1.dispose",
+    "name": "ReconnectingPipeReader.Dispose",
+    "io": "in",
+    "ev": "src/Relay.Pipes/ReconnectingPipeReader.cs#L141"
+  },
+  {
+    "id": "in.relay.pipes.reconnectingpipereader-1.start",
+    "name": "ReconnectingPipeReader.Start",
+    "io": "in",
+    "ev": "src/Relay.Pipes/ReconnectingPipeReader.cs#L106"
+  },
+  {
+    "id": "in.relay.pipes.reconnectingpipereader-1.stop",
+    "name": "ReconnectingPipeReader.Stop",
+    "io": "in",
+    "ev": "src/Relay.Pipes/ReconnectingPipeReader.cs#L130"
+  },
+  {
+    "id": "in.relay.pipes.reconnectingpipereader-1.tryread.-0-",
+    "name": "ReconnectingPipeReader.TryRead",
+    "io": "in",
+    "ev": "src/Relay.Pipes/ReconnectingPipeReader.cs#L124"
   },
   {
     "id": "in.relay.receivers.namedpipereceiver-1.waitforconnection",
@@ -1113,31 +1197,43 @@
     "id": "in.relay.spscqueuesink-1.enqueuebatch.system.readonlyspan--0-",
     "name": "SpscQueueSink.EnqueueBatch",
     "io": "in",
-    "ev": "src/Relay/SpscQueueSink.cs#L139"
+    "ev": "src/Relay/SpscQueueSink.cs#L144"
   },
   {
     "id": "in.relay.spscqueuesink-1.start",
     "name": "SpscQueueSink.Start",
     "io": "in",
-    "ev": "src/Relay/SpscQueueSink.cs#L104"
+    "ev": "src/Relay/SpscQueueSink.cs#L106"
   },
   {
     "id": "in.relay.spscqueuesink-1.stop.system.int32",
     "name": "SpscQueueSink.Stop",
     "io": "in",
-    "ev": "src/Relay/SpscQueueSink.cs#L119"
+    "ev": "src/Relay/SpscQueueSink.cs#L121"
   },
   {
     "id": "in.relay.spscqueuesink.start",
     "name": "SpscQueueSink.Start",
     "io": "in",
-    "ev": "src/Relay/SpscQueueSink.Packet.cs#L90"
+    "ev": "src/Relay/SpscQueueSink.Packet.cs#L91"
   },
   {
     "id": "in.relay.spscqueuesink.stop.system.int32",
     "name": "SpscQueueSink.Stop",
     "io": "in",
-    "ev": "src/Relay/SpscQueueSink.Packet.cs#L105"
+    "ev": "src/Relay/SpscQueueSink.Packet.cs#L106"
+  },
+  {
+    "id": "in.relay.tests.architecturetests.relay_definesnotypethatprimships",
+    "name": "ArchitectureTests.Relay_DefinesNoTypeThatPrimShips",
+    "io": "in",
+    "ev": "tests/Relay.Tests/ArchitectureTests.cs#L18"
+  },
+  {
+    "id": "in.relay.tests.architecturetests.relay_referencesonlythebclandprim",
+    "name": "ArchitectureTests.Relay_ReferencesOnlyTheBclAndPrim",
+    "io": "in",
+    "ev": "tests/Relay.Tests/ArchitectureTests.cs#L22"
   },
   {
     "id": "in.relay.tests.bytesinkchaintests.dispose_idempotent",
@@ -1542,18 +1638,6 @@
     "ev": "tests/Relay.Tests/ForkSinkTests.cs#L38"
   },
   {
-    "id": "in.relay.tests.internal.threadaffinitytests.pin_toinvalidcpu_returnsfalse_nothrow",
-    "name": "ThreadAffinityTests.Pin_ToInvalidCpu_ReturnsFalse_NoThrow",
-    "io": "in",
-    "ev": "tests/Relay.Tests/Internal/ThreadAffinityTests.cs#L54"
-  },
-  {
-    "id": "in.relay.tests.internal.threadaffinitytests.pin_tovalidcpu_returnstrue_andsubsequentworkrunsonsamecpu",
-    "name": "ThreadAffinityTests.Pin_ToValidCpu_ReturnsTrue_AndSubsequentWorkRunsOnSameCpu",
-    "io": "in",
-    "ev": "tests/Relay.Tests/Internal/ThreadAffinityTests.cs#L18"
-  },
-  {
     "id": "in.relay.tests.memory.allocationaccountingtests.memorysinktyped_dispose_returnsalloutstandingunalignedbytes",
     "name": "AllocationAccountingTests.MemorySinkTyped_Dispose_ReturnsAllOutstandingUnalignedBytes",
     "io": "in",
@@ -1596,8 +1680,8 @@
     "ev": "tests/Relay.Tests/Memory/NativeAllocationGateTests.cs#L172"
   },
   {
-    "id": "in.relay.tests.memory.nativeallocationgatetests.nativememory_isnotcalledoutsidenativebuffer",
-    "name": "NativeAllocationGateTests.NativeMemory_IsNotCalledOutsideNativeBuffer",
+    "id": "in.relay.tests.memory.nativeallocationgatetests.nativememory_isnotcalledoutsidelazynativebuffer",
+    "name": "NativeAllocationGateTests.NativeMemory_IsNotCalledOutsideLazyNativeBuffer",
     "io": "in",
     "ev": "tests/Relay.Tests/Memory/NativeAllocationGateTests.cs#L98"
   },
@@ -1611,139 +1695,145 @@
     "id": "in.relay.tests.memory.nativeallocationsizetests.memorysinkpacket_blocksizematchescapacitybytes.system.int32",
     "name": "NativeAllocationSizeTests.MemorySinkPacket_BlockSizeMatchesCapacityBytes",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L163"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L162"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.memorysinktyped_payload1_blocksizematchescapacitytimessizeoft.system.int32",
     "name": "NativeAllocationSizeTests.MemorySinkTyped_Payload1_BlockSizeMatchesCapacityTimesSizeOfT",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L133"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L132"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.memorysinktyped_payload256_blocksizematchescapacitytimessizeoft.system.int32",
     "name": "NativeAllocationSizeTests.MemorySinkTyped_Payload256_BlockSizeMatchesCapacityTimesSizeOfT",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L154"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L153"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.memorysinktyped_payload64_blocksizematchescapacitytimessizeoft.system.int32",
     "name": "NativeAllocationSizeTests.MemorySinkTyped_Payload64_BlockSizeMatchesCapacityTimesSizeOfT",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L147"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L146"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.memorysinktyped_payload8_blocksizematchescapacitytimessizeoft.system.int32",
     "name": "NativeAllocationSizeTests.MemorySinkTyped_Payload8_BlockSizeMatchesCapacityTimesSizeOfT",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L140"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L139"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.mpscringbuffer_payload1_blocksizematchescapacitytimesstride.system.int32",
     "name": "NativeAllocationSizeTests.MpscRingBuffer_Payload1_BlockSizeMatchesCapacityTimesStride",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L103"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L102"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.mpscringbuffer_payload256_blocksizematchescapacitytimesstride.system.int32",
     "name": "NativeAllocationSizeTests.MpscRingBuffer_Payload256_BlockSizeMatchesCapacityTimesStride",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L124"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L123"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.mpscringbuffer_payload64_blocksizematchescapacitytimesstride.system.int32",
     "name": "NativeAllocationSizeTests.MpscRingBuffer_Payload64_BlockSizeMatchesCapacityTimesStride",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L117"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L116"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.mpscringbuffer_payload8_blocksizematchescapacitytimesstride.system.int32",
     "name": "NativeAllocationSizeTests.MpscRingBuffer_Payload8_BlockSizeMatchesCapacityTimesStride",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L110"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L109"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.nativebuffer_alloczeroedaligned_rejectsnonpoweroftwoalignment",
     "name": "NativeAllocationSizeTests.NativeBuffer_AllocZeroedAligned_RejectsNonPowerOfTwoAlignment",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L184"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L183"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.nativebuffer_alloczeroedaligned_swappedarguments_throws",
     "name": "NativeAllocationSizeTests.NativeBuffer_AllocZeroedAligned_SwappedArguments_Throws",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L173"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L172"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.probe_calibration_reportssanesizeforknownallocation",
     "name": "NativeAllocationSizeTests.Probe_Calibration_ReportsSaneSizeForKnownAllocation",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L21"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L20"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.spscringbuffer_payload1_blocksizematchescapacitytimessizeoft.system.int32",
     "name": "NativeAllocationSizeTests.SpscRingBuffer_Payload1_BlockSizeMatchesCapacityTimesSizeOfT",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L73"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L72"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.spscringbuffer_payload256_blocksizematchescapacitytimessizeoft.system.int32",
     "name": "NativeAllocationSizeTests.SpscRingBuffer_Payload256_BlockSizeMatchesCapacityTimesSizeOfT",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L94"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L93"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.spscringbuffer_payload64_blocksizematchescapacitytimessizeoft.system.int32",
     "name": "NativeAllocationSizeTests.SpscRingBuffer_Payload64_BlockSizeMatchesCapacityTimesSizeOfT",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L87"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L86"
   },
   {
     "id": "in.relay.tests.memory.nativeallocationsizetests.spscringbuffer_payload8_blocksizematchescapacitytimessizeoft.system.int32",
     "name": "NativeAllocationSizeTests.SpscRingBuffer_Payload8_BlockSizeMatchesCapacityTimesSizeOfT",
     "io": "in",
-    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L80"
+    "ev": "tests/Relay.Tests/Memory/NativeAllocationSizeTests.cs#L79"
   },
   {
     "id": "in.relay.tests.memorysinktests.accept_partialdrain_doesnotfreecapacity",
     "name": "MemorySinkTests.Accept_PartialDrain_DoesNotFreeCapacity",
     "io": "in",
-    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L79"
+    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L82"
   },
   {
     "id": "in.relay.tests.memorysinktests.accept_payloadsbuffered_draintodeliversinorder",
     "name": "MemorySinkTests.Accept_PayloadsBuffered_DrainToDeliversInOrder",
     "io": "in",
-    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L14"
+    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L17"
   },
   {
     "id": "in.relay.tests.memorysinktests.accept_returnsfalse_whenbufferfull",
     "name": "MemorySinkTests.Accept_ReturnsFalse_WhenBufferFull",
     "io": "in",
-    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L33"
+    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L36"
   },
   {
     "id": "in.relay.tests.memorysinktests.dispose_calledtwice_isidempotent",
     "name": "MemorySinkTests.Dispose_CalledTwice_IsIdempotent",
     "io": "in",
-    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L128"
+    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L131"
   },
   {
     "id": "in.relay.tests.memorysinktests.dispose_releasesnativememory_noexception",
     "name": "MemorySinkTests.Dispose_ReleasesNativeMemory_NoException",
     "io": "in",
-    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L119"
+    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L122"
   },
   {
     "id": "in.relay.tests.memorysinktests.drainto_completelydrained_ishealthybecomestrue",
     "name": "MemorySinkTests.DrainTo_CompletelyDrained_IsHealthyBecomesTrue",
     "io": "in",
-    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L65"
+    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L68"
   },
   {
     "id": "in.relay.tests.memorysinktests.drainto_unhealthytarget_stopsdrain",
     "name": "MemorySinkTests.DrainTo_UnhealthyTarget_StopsDrain",
     "io": "in",
-    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L50"
+    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L53"
+  },
+  {
+    "id": "in.relay.tests.memorysinktests.largetypedsink_staysnonresidentuntilwritten",
+    "name": "MemorySinkTests.LargeTypedSink_StaysNonResidentUntilWritten",
+    "io": "in",
+    "ev": "tests/Relay.Tests/MemorySinkTests.cs#L140"
   },
   {
     "id": "in.relay.tests.mmfsinktests.mmfsink_capacityexhausted_ishealthyfalse",
@@ -1983,13 +2073,13 @@
     "id": "in.relay.tests.mpscthroughputharness.byte_mpscringbuffer_throughput_sweep_1_2_4_8_producers",
     "name": "MpscThroughputHarness.Byte_MpscRingBuffer_Throughput_Sweep_1_2_4_8_Producers",
     "io": "in",
-    "ev": "tests/Relay.Tests/MpscThroughputHarness.cs#L54"
+    "ev": "tests/Relay.Tests/MpscThroughputHarness.cs#L55"
   },
   {
     "id": "in.relay.tests.mpscthroughputharness.typed_mpscringbuffer_throughput_sweep_1_2_4_8_producers",
     "name": "MpscThroughputHarness.Typed_MpscRingBuffer_Throughput_Sweep_1_2_4_8_Producers",
     "io": "in",
-    "ev": "tests/Relay.Tests/MpscThroughputHarness.cs#L33"
+    "ev": "tests/Relay.Tests/MpscThroughputHarness.cs#L34"
   },
   {
     "id": "in.relay.tests.multisinkpackettests.builder_multi_tc1_tc2_wireschain",
@@ -2166,6 +2256,366 @@
     "ev": "tests/Relay.Tests/PacketSinkDropCountTests.cs#L28"
   },
   {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.abandonedclients_donotdelayliveclient",
+    "name": "PipeBroadcastSinkLifecycleTests.AbandonedClients_DoNotDelayLiveClient",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L62"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.connect_clientbeyondmax_servedafterslotfrees",
+    "name": "PipeBroadcastSinkLifecycleTests.Connect_ClientBeyondMax_ServedAfterSlotFrees",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L31"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.connectdisconnect_whilepublishing_survives",
+    "name": "PipeBroadcastSinkLifecycleTests.ConnectDisconnect_WhilePublishing_Survives",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L243"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.disconnect_leftoveritems_countedandnotsenttonextclient",
+    "name": "PipeBroadcastSinkLifecycleTests.Disconnect_LeftoverItems_CountedAndNotSentToNextClient",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L82"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.enqueue_afterstop_goestonext",
+    "name": "PipeBroadcastSinkLifecycleTests.Enqueue_AfterStop_GoesToNext",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L180"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.idleclient_closes_slotisfreed",
+    "name": "PipeBroadcastSinkLifecycleTests.IdleClient_Closes_SlotIsFreed",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L19"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.nameheldbyotherserver_servesafterrelease",
+    "name": "PipeBroadcastSinkLifecycleTests.NameHeldByOtherServer_ServesAfterRelease",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L216"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.queuedclient_survivesonlyslotfreed",
+    "name": "PipeBroadcastSinkLifecycleTests.QueuedClient_SurvivesOnlySlotFreed",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L48"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.slot_tryopenafterbeginstop_returnsfalse",
+    "name": "PipeBroadcastSinkLifecycleTests.Slot_TryOpenAfterBeginStop_ReturnsFalse",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L142"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.stop_blockedwrite_returnswithinlimit",
+    "name": "PipeBroadcastSinkLifecycleTests.Stop_BlockedWrite_ReturnsWithinLimit",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L100"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.stop_readingclient_receivesremainingitems",
+    "name": "PipeBroadcastSinkLifecycleTests.Stop_ReadingClient_ReceivesRemainingItems",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L126"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.stop_thennextstops_withstalledclient_ends",
+    "name": "PipeBroadcastSinkLifecycleTests.Stop_ThenNextStops_WithStalledClient_Ends",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L160"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.stop_waitingforclient_returnsatonce",
+    "name": "PipeBroadcastSinkLifecycleTests.Stop_WaitingForClient_ReturnsAtOnce",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L115"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.stopanddispose_repeated_donotthrow",
+    "name": "PipeBroadcastSinkLifecycleTests.StopAndDispose_Repeated_DoNotThrow",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L229"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.unusablepath_processsurvives",
+    "name": "PipeBroadcastSinkLifecycleTests.UnusablePath_ProcessSurvives",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L193"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinklifecycletests.unusablepath_waitsbeforeretry",
+    "name": "PipeBroadcastSinkLifecycleTests.UnusablePath_WaitsBeforeRetry",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkLifecycleTests.cs#L204"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinktests.connect_firstbytes_arehandshake",
+    "name": "PipeBroadcastSinkTests.Connect_FirstBytes_AreHandshake",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs#L16"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinktests.ctor_invalidarguments_throw.system.string.system.int32.system.int32",
+    "name": "PipeBroadcastSinkTests.Ctor_InvalidArguments_Throw",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs#L152"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinktests.enqueue_40bytepayload_roundtrips",
+    "name": "PipeBroadcastSinkTests.Enqueue_40BytePayload_RoundTrips",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs#L44"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinktests.enqueue_allclientsfull_goestonext",
+    "name": "PipeBroadcastSinkTests.Enqueue_AllClientsFull_GoesToNext",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs#L114"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinktests.enqueue_noclientnonext_countsdrop",
+    "name": "PipeBroadcastSinkTests.Enqueue_NoClientNoNext_CountsDrop",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs#L59"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinktests.enqueue_noclientwithnext_goestonext",
+    "name": "PipeBroadcastSinkTests.Enqueue_NoClientWithNext_GoesToNext",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs#L70"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinktests.enqueue_onestalledclient_otherreceivesall",
+    "name": "PipeBroadcastSinkTests.Enqueue_OneStalledClient_OtherReceivesAll",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs#L84"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinktests.enqueue_twoclients_bothreceivesamesequence",
+    "name": "PipeBroadcastSinkTests.Enqueue_TwoClients_BothReceiveSameSequence",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs#L28"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinktests.ishealthy_beforestart_isfalse",
+    "name": "PipeBroadcastSinkTests.IsHealthy_BeforeStart_IsFalse",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs#L128"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipebroadcastsinktests.start_afterstop_throws",
+    "name": "PipeBroadcastSinkTests.Start_AfterStop_Throws",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeBroadcastSinkTests.cs#L138"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipeendtoendtests.enqueue_withtwoclients_allocateszero",
+    "name": "PipeEndToEndTests.Enqueue_WithTwoClients_AllocatesZero",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeEndToEndTests.cs#L56"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipeendtoendtests.sinkrestart_readersreconnect",
+    "name": "PipeEndToEndTests.SinkRestart_ReadersReconnect",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeEndToEndTests.cs#L34"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipeendtoendtests.tryread_allocateszero",
+    "name": "PipeEndToEndTests.TryRead_AllocatesZero",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeEndToEndTests.cs#L76"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipeendtoendtests.tworeaders_receivesamesequence",
+    "name": "PipeEndToEndTests.TwoReaders_ReceiveSameSequence",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeEndToEndTests.cs#L18"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipehandshaketests.isvalid_onebytechanged_returnsfalse.system.int32.system.byte",
+    "name": "PipeHandshakeTests.IsValid_OneByteChanged_ReturnsFalse",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeHandshakeTests.cs#L23"
+  },
+  {
+    "id": "in.relay.tests.pipes.pipehandshaketests.write_layout_matchesspec",
+    "name": "PipeHandshakeTests.Write_Layout_MatchesSpec",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/PipeHandshakeTests.cs#L12"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectdelaytests.nextms_doublesuptomax_andresets",
+    "name": "ReconnectDelayTests.NextMs_DoublesUpToMax_AndResets",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectDelayTests.cs#L12"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectdelaytests.nextms_largestmax_doesnotoverflow",
+    "name": "ReconnectDelayTests.NextMs_LargestMax_DoesNotOverflow",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectDelayTests.cs#L22"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.ctor_invalidarguments_throw.system.string.system.int32.system.int32.system.int32.system.int32",
+    "name": "ReconnectingPipeReaderLifecycleTests.Ctor_InvalidArguments_Throw",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L185"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.dispose_withoutstart_doesnotthrow",
+    "name": "ReconnectingPipeReaderLifecycleTests.Dispose_WithoutStart_DoesNotThrow",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L132"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.start_afterstop_throws",
+    "name": "ReconnectingPipeReaderLifecycleTests.Start_AfterStop_Throws",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L26"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.state_beforestart_isidle",
+    "name": "ReconnectingPipeReaderLifecycleTests.State_BeforeStart_IsIdle",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L17"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.stop_duringbackoffwithfrozenclock_returns",
+    "name": "ReconnectingPipeReaderLifecycleTests.Stop_DuringBackoffWithFrozenClock_Returns",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L39"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.stop_duringhandshake_leavesnoerror",
+    "name": "ReconnectingPipeReaderLifecycleTests.Stop_DuringHandshake_LeavesNoError",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L82"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.stop_duringlastconnectslice_leavesnoerror",
+    "name": "ReconnectingPipeReaderLifecycleTests.Stop_DuringLastConnectSlice_LeavesNoError",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L65"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.stop_whileconnected_leavesnoerror",
+    "name": "ReconnectingPipeReaderLifecycleTests.Stop_WhileConnected_LeavesNoError",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L96"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.stop_whileconnecting_leavesnoerror",
+    "name": "ReconnectingPipeReaderLifecycleTests.Stop_WhileConnecting_LeavesNoError",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L51"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.stopanddispose_withfullring_donotthrow",
+    "name": "ReconnectingPipeReaderLifecycleTests.StopAndDispose_WithFullRing_DoNotThrow",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L111"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.throwingclock_readerstillreconnects",
+    "name": "ReconnectingPipeReaderLifecycleTests.ThrowingClock_ReaderStillReconnects",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L165"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.unsupportedname_processsurvives",
+    "name": "ReconnectingPipeReaderLifecycleTests.UnsupportedName_ProcessSurvives",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L153"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderlifecycletests.unusablepath_processsurvives",
+    "name": "ReconnectingPipeReaderLifecycleTests.UnusablePath_ProcessSurvives",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderLifecycleTests.cs#L142"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereaderpooltests.connect_manyabsentservers_leavesthepoolfree",
+    "name": "ReconnectingPipeReaderPoolTests.Connect_ManyAbsentServers_LeavesThePoolFree",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderPoolTests.cs#L23"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.backoff_resetbyhandshake",
+    "name": "ReconnectingPipeReaderTests.Backoff_ResetByHandshake",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L187"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.backoff_waitsforclock",
+    "name": "ReconnectingPipeReaderTests.Backoff_WaitsForClock",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L171"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.badhandshake_isrejectedcountedandretried",
+    "name": "ReconnectingPipeReaderTests.BadHandshake_IsRejectedCountedAndRetried",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L118"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.partialrecord_atdisconnect_isdiscarded",
+    "name": "ReconnectingPipeReaderTests.PartialRecord_AtDisconnect_IsDiscarded",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L85"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.rawstructserver_withouthandshake_deliversnothing",
+    "name": "ReconnectingPipeReaderTests.RawStructServer_WithoutHandshake_DeliversNothing",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L142"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.recordsplitacrosswrites_isreassembled",
+    "name": "ReconnectingPipeReaderTests.RecordSplitAcrossWrites_IsReassembled",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L100"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.ringfull_appliesbackpressure_noloss",
+    "name": "ReconnectingPipeReaderTests.RingFull_AppliesBackPressure_NoLoss",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L214"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.serverrestart_reconnectsandcontinues",
+    "name": "ReconnectingPipeReaderTests.ServerRestart_ReconnectsAndContinues",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L66"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.silentserver_handshaketimesout",
+    "name": "ReconnectingPipeReaderTests.SilentServer_HandshakeTimesOut",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L157"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.start_beforeserver_connectslater",
+    "name": "ReconnectingPipeReaderTests.Start_BeforeServer_ConnectsLater",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L51"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.tryread_40bytepayload_roundtrips",
+    "name": "ReconnectingPipeReaderTests.TryRead_40BytePayload_RoundTrips",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L32"
+  },
+  {
+    "id": "in.relay.tests.pipes.reconnectingpipereadertests.tryread_afterhandshake_returnsitemsinorder",
+    "name": "ReconnectingPipeReaderTests.TryRead_AfterHandshake_ReturnsItemsInOrder",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Pipes/ReconnectingPipeReaderTests.cs#L18"
+  },
+  {
     "id": "in.relay.tests.propagateafteraccepttests.acceptreturnsfalse_propagate_fallsthroughtonext",
     "name": "PropagateAfterAcceptTests.AcceptReturnsFalse_Propagate_FallsThroughToNext",
     "io": "in",
@@ -2200,6 +2650,78 @@
     "name": "PropagateAfterAcceptTests.Propagate_ThreeHopChain_StopsAtFirstNonPropagate",
     "io": "in",
     "ev": "tests/Relay.Tests/PropagateAfterAcceptTests.cs#L75"
+  },
+  {
+    "id": "in.relay.tests.queuesinkafterdisposetests.mpsc_enqueueafterdispose_throws",
+    "name": "QueueSinkAfterDisposeTests.Mpsc_EnqueueAfterDispose_Throws",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkAfterDisposeTests.cs#L23"
+  },
+  {
+    "id": "in.relay.tests.queuesinkafterdisposetests.spsc_enqueueafterdispose_throws",
+    "name": "QueueSinkAfterDisposeTests.Spsc_EnqueueAfterDispose_Throws",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkAfterDisposeTests.cs#L12"
+  },
+  {
+    "id": "in.relay.tests.queuesinkshutdowntests.dispose_consumerstillrunning_keepsringuntilthreadends.relay.tests.queuesinkshutdowntests.kind",
+    "name": "QueueSinkShutdownTests.Dispose_ConsumerStillRunning_KeepsRingUntilThreadEnds",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkShutdownTests.cs#L131"
+  },
+  {
+    "id": "in.relay.tests.queuesinkshutdowntests.stop_backendclosethrows_keepsfirstexceptionandclosesbackend.relay.tests.queuesinkshutdowntests.kind",
+    "name": "QueueSinkShutdownTests.Stop_BackendCloseThrows_KeepsFirstExceptionAndClosesBackend",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkShutdownTests.cs#L114"
+  },
+  {
+    "id": "in.relay.tests.queuesinkshutdowntests.stop_filterprevwithrunningdownstream_dropsfilteredanddrainstherest",
+    "name": "QueueSinkShutdownTests.Stop_FilterPrevWithRunningDownstream_DropsFilteredAndDrainsTheRest",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkShutdownTests.cs#L200"
+  },
+  {
+    "id": "in.relay.tests.queuesinkshutdowntests.stop_packetprevcannotconfirmdelivery_keepsbackloginownbackend.system.string",
+    "name": "QueueSinkShutdownTests.Stop_PacketPrevCannotConfirmDelivery_KeepsBacklogInOwnBackend",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkShutdownTests.cs#L184"
+  },
+  {
+    "id": "in.relay.tests.queuesinkshutdowntests.stop_prevalreadystopped_keepsbackloginownbackend.relay.tests.queuesinkshutdowntests.kind",
+    "name": "QueueSinkShutdownTests.Stop_PrevAlreadyStopped_KeepsBacklogInOwnBackend",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkShutdownTests.cs#L94"
+  },
+  {
+    "id": "in.relay.tests.queuesinkshutdowntests.stop_previsfork_deliverseachitemonceperbranch.relay.tests.queuesinkshutdowntests.kind",
+    "name": "QueueSinkShutdownTests.Stop_PrevIsFork_DeliversEachItemOncePerBranch",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkShutdownTests.cs#L73"
+  },
+  {
+    "id": "in.relay.tests.queuesinkshutdowntests.stop_prevringfull_endsanddeliverseachitemonce.relay.tests.queuesinkshutdowntests.kind",
+    "name": "QueueSinkShutdownTests.Stop_PrevRingFull_EndsAndDeliversEachItemOnce",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkShutdownTests.cs#L30"
+  },
+  {
+    "id": "in.relay.tests.queuesinkshutdowntests.stop_prevrunningwithroom_drainsbacklogtoprev.relay.tests.queuesinkshutdowntests.kind",
+    "name": "QueueSinkShutdownTests.Stop_PrevRunningWithRoom_DrainsBacklogToPrev",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkShutdownTests.cs#L52"
+  },
+  {
+    "id": "in.relay.tests.queuesinkshutdowntests.stop_prevsendsitemsback_endsatdraindeadline",
+    "name": "QueueSinkShutdownTests.Stop_PrevSendsItemsBack_EndsAtDrainDeadline",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkShutdownTests.cs#L149"
+  },
+  {
+    "id": "in.relay.tests.queuesinkshutdowntests.stop_typedprevcannotconfirmdelivery_keepsbackloginownbackend.system.string",
+    "name": "QueueSinkShutdownTests.Stop_TypedPrevCannotConfirmDelivery_KeepsBacklogInOwnBackend",
+    "io": "in",
+    "ev": "tests/Relay.Tests/QueueSinkShutdownTests.cs#L165"
   },
   {
     "id": "in.relay.tests.ramsinkobsoletetests.ramsink_defaultctor_ishealthy",
@@ -2571,7 +3093,7 @@
     "id": "in.relay.tests.sinks.http.httpbatchsinktests.closes_breaker_after_open_duration_when_probe_succeeds",
     "name": "HttpBatchSinkTests.Closes_breaker_after_open_duration_when_probe_succeeds",
     "io": "in",
-    "ev": "tests/Relay.Tests/Sinks/Http/HttpBatchSinkTests.cs#L113"
+    "ev": "tests/Relay.Tests/Sinks/Http/HttpBatchSinkTests.cs#L140"
   },
   {
     "id": "in.relay.tests.sinks.http.httpbatchsinktests.opens_breaker_after_consecutive_5xx_failures",
@@ -2584,6 +3106,18 @@
     "name": "HttpBatchSinkTests.Posts_accumulated_batch_to_endpoint",
     "io": "in",
     "ev": "tests/Relay.Tests/Sinks/Http/HttpBatchSinkTests.cs#L67"
+  },
+  {
+    "id": "in.relay.tests.sinks.http.httpbatchsinktests.trydrainin_endpointfailing_leavespayloadwithcaller.system.int32",
+    "name": "HttpBatchSinkTests.TryDrainIn_EndpointFailing_LeavesPayloadWithCaller",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Sinks/Http/HttpBatchSinkTests.cs#L115"
+  },
+  {
+    "id": "in.relay.tests.sinks.http.httpbatchsinktests.trydrainin_payloadlargerthanscratch_leavespayloadwithcaller",
+    "name": "HttpBatchSinkTests.TryDrainIn_PayloadLargerThanScratch_LeavesPayloadWithCaller",
+    "io": "in",
+    "ev": "tests/Relay.Tests/Sinks/Http/HttpBatchSinkTests.cs#L129"
   },
   {
     "id": "in.relay.tests.sinks.namedpipesinktests.accept_payloadlargerthanbuffer_bypassesbuffer",
@@ -2619,49 +3153,49 @@
     "id": "in.relay.tests.sinks.rotatingfilesinktests.accept_payloadlargerthanbuffer_bypassesbuffer",
     "name": "RotatingFileSinkTests.Accept_PayloadLargerThanBuffer_BypassesBuffer",
     "io": "in",
-    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L104"
+    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L105"
   },
   {
     "id": "in.relay.tests.sinks.rotatingfilesinktests.cleanup_retainsatmostmaxfiles",
     "name": "RotatingFileSinkTests.Cleanup_RetainsAtMostMaxFiles",
     "io": "in",
-    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L49"
+    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L50"
   },
   {
     "id": "in.relay.tests.sinks.rotatingfilesinktests.dispose",
     "name": "RotatingFileSinkTests.Dispose",
     "io": "in",
-    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L16"
+    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L17"
   },
   {
     "id": "in.relay.tests.sinks.rotatingfilesinktests.dispose_isidempotent",
     "name": "RotatingFileSinkTests.Dispose_IsIdempotent",
     "io": "in",
-    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L125"
+    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L126"
   },
   {
     "id": "in.relay.tests.sinks.rotatingfilesinktests.enqueue_belowmaxbytes_norotation",
     "name": "RotatingFileSinkTests.Enqueue_BelowMaxBytes_NoRotation",
     "io": "in",
-    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L22"
+    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L23"
   },
   {
     "id": "in.relay.tests.sinks.rotatingfilesinktests.enqueue_dayboundarycrossed_rotatestonextfile",
     "name": "RotatingFileSinkTests.Enqueue_DayBoundaryCrossed_RotatesToNextFile",
     "io": "in",
-    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L83"
+    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L84"
   },
   {
     "id": "in.relay.tests.sinks.rotatingfilesinktests.enqueue_exceedsmaxbytes_rotatestonextfile",
     "name": "RotatingFileSinkTests.Enqueue_ExceedsMaxBytes_RotatesToNextFile",
     "io": "in",
-    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L36"
+    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L37"
   },
   {
     "id": "in.relay.tests.sinks.rotatingfilesinktests.header_writtenoncepernewfile",
     "name": "RotatingFileSinkTests.Header_WrittenOncePerNewFile",
     "io": "in",
-    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L63"
+    "ev": "tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs#L64"
   },
   {
     "id": "in.relay.tests.sinks.sharedmemorysinktests.accept_bufferfull_dropcounted",
@@ -2818,6 +3352,18 @@
     "name": "SpscQueueSinkFlushTests.Flush_FromExternalThread_FlushBackendRunsOnConsumerThread_NotCaller",
     "io": "in",
     "ev": "tests/Relay.Tests/SpscQueueSinkFlushTests.cs#L11"
+  },
+  {
+    "id": "in.relay.tests.spscqueuesinktests.affinitycpu_pinstheconsumerthread",
+    "name": "SpscQueueSinkTests.AffinityCpu_PinsTheConsumerThread",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SpscQueueSinkTests.cs#L68"
+  },
+  {
+    "id": "in.relay.tests.spscqueuesinktests.affinitycpuoutofrange_consumerstillruns.system.int32",
+    "name": "SpscQueueSinkTests.AffinityCpuOutOfRange_ConsumerStillRuns",
+    "io": "in",
+    "ev": "tests/Relay.Tests/SpscQueueSinkTests.cs#L84"
   },
   {
     "id": "in.relay.tests.spscqueuesinktests.consumerexception_exposedaftercrash",
@@ -3249,7 +3795,7 @@
     "id": "in.system.io.pipes.pipestream.read",
     "name": "PipeStream.Read",
     "io": "in",
-    "ev": "src/Relay/Receivers/NamedPipeReceiver.cs#L96"
+    "ev": "benchmarks/Relay.Benchmarks/Sinks/PipeBroadcastSinkBenchmarks.cs#L112"
   },
   {
     "id": "in.system.io.pipes.pipestream.readasync",
@@ -3353,7 +3899,7 @@
     "id": "out.system.io.pipes.namedpipeclientstream.connect",
     "name": "NamedPipeClientStream.Connect",
     "io": "out",
-    "ev": "src/Relay/Sinks/NamedPipeSink.cs#L119"
+    "ev": "benchmarks/Relay.Benchmarks/Sinks/PipeBroadcastSinkBenchmarks.cs#L94"
   },
   {
     "id": "out.system.io.pipes.pipestream.write",
@@ -3365,7 +3911,7 @@
     "id": "out.system.net.http.httpclient.sendasync",
     "name": "HttpClient.SendAsync",
     "io": "out",
-    "ev": "src/Relay.Sinks.Http/HttpBatchSink.cs#L104"
+    "ev": "src/Relay.Sinks.Http/HttpBatchSink.cs#L108"
   },
   {
     "id": "out.system.net.sockets.networkstream.write",

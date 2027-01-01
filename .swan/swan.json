@@ -12,6 +12,27 @@
           "name": "Relay",
           "projects": [
             "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    },
+    {
+      "path": "src/Relay.Pipes/Relay.Pipes.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
             "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
             "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
             "src/Relay/Relay.csproj",
@@ -31,6 +52,7 @@
           "name": "Relay",
           "projects": [
             "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
             "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
             "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
             "src/Relay/Relay.csproj",
@@ -50,6 +72,7 @@
           "name": "Relay",
           "projects": [
             "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
             "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
             "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
             "src/Relay/Relay.csproj",
@@ -69,6 +92,7 @@
           "name": "Relay",
           "projects": [
             "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
             "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
             "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
             "src/Relay/Relay.csproj",
@@ -88,6 +112,7 @@
           "name": "Relay",
           "projects": [
             "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
             "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
             "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
             "src/Relay/Relay.csproj",
@@ -100,7 +125,7 @@
     }
   ],
   "lastSync": {
-    "commit": "adbaee2bc08fad9af70a971c7994c3112f3f67d2",
-    "date": "2026-12-31T20:59:47Z"
+    "commit": "467c2b5547c62414ef9bd5afa93610e7d6524c50",
+    "date": "2026-12-31T21:00:56Z"
   }
 }
