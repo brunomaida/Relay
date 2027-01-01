@@ -14,9 +14,10 @@ namespace Relay.Tests.SwanRoutes;
 
 /// <summary>
 /// Drain behaviour of a queue fallback filled through <see cref="PacketSink.TryEnqueue"/>; these tests prove no SWAN route
-/// (<see cref="ShutdownDrainToPrevRouteTests"/> holds the route tests): the backlog is published into the fallback's ring before its
-/// <c>Start</c>; its <c>Stop</c> flips <c>_running</c> while the one-record-per-write backend still holds the backlog, so the
-/// next flush-deadline hit (<c>flushIntervalMs: 0</c>) drains the rest to <c>Prev</c>. Each test asserts in its body an effect only <c>Prev.TryDrainIn</c> can produce.
+/// (<see cref="ShutdownDrainToPrevRouteTests"/>, <see cref="ShutdownDrainCascadeRouteTests"/> and <see cref="ShutdownDrainUnixSocketRouteTests"/>
+/// hold the route tests). The backlog is in the fallback's ring before its <c>Start</c>; its <c>Stop</c> flips <c>_running</c> while the
+/// one-record-per-write backend still holds the backlog, so the next flush-deadline hit (<c>flushIntervalMs: 0</c>) drains the rest to
+/// <c>Prev</c>. Each test asserts in its body an effect only <c>Prev.TryDrainIn</c> can produce.
 /// </summary>
 [Trait("Category", "Integration")]
 public sealed class PacketSinkTryEnqueueDrainRouteTests : IDisposable

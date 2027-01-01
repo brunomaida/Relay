@@ -7,8 +7,6 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Relay.Sinks;
-using Xunit;
 
 namespace Relay.Tests.SwanRoutes;
 
@@ -133,14 +131,5 @@ internal sealed class GatedHttpHandler : HttpMessageHandler
         request.Content!.CopyTo(body, context: null, cancellationToken);
         Gate.Write(body.ToArray());
         return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
-    }
-}
-
-/// <summary>A <see cref="FactAttribute"/> skipped off Linux and macOS (<see cref="UnixSocketSink"/>).</summary>
-internal sealed class UnixFactAttribute : FactAttribute
-{
-    public UnixFactAttribute()
-    {
-        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) Skip = "Linux and macOS only: UnixSocketSink.";
     }
 }
