@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 45,
+    "progress": 52,
     "docs": [],
     "children": [
       {
@@ -269,12 +269,12 @@
         "name": "Phase 14: Ecosystem Wiring",
         "start": "2026-12-31",
         "end": "2027-01-02",
-        "status": "wip",
-        "statusLabel": "In Progress",
+        "status": "done",
+        "statusLabel": "Completed",
         "tags": [
           "core"
         ],
-        "progress": 60,
+        "progress": 100,
         "docs": [],
         "children": [
           {
@@ -283,18 +283,24 @@
             "name": "Wiring refresh: SWAN scan and Metron registration",
             "start": "2026-12-31",
             "end": "2027-01-02",
-            "status": "wip",
-            "statusLabel": "In Progress",
+            "status": "done",
+            "statusLabel": "Completed",
             "tags": [
               "core"
             ],
-            "progress": 60,
+            "progress": 100,
             "docs": [
               {
-                "name": "chore-261231-s32-wiring-refresh.md",
+                "name": "chore-261231-s32-wiring-refresh.md)",
                 "type": "report",
-                "path": "/changelog.d/chore-261231-s32-wiring-refresh.md",
-                "title": "chore/261231-s32-wiring-refresh — 2026-12-31"
+                "path": "/[](../changelog.d/chore-261231-s32-wiring-refresh.md)",
+                "title": "chore-261231-s32-wiring-refresh.md)"
+              },
+              {
+                "name": "2027-01-01-s32-wiring-refresh.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2027-01-01-s32-wiring-refresh.md",
+                "title": "Implementation Report — s32-wiring-refresh"
               }
             ],
             "reason": "Accepted `.swan/` scan of the current `develop` by the SWAN S10.17 recipe and gate (GA), option B: seeded from the scan of `65284f9` with the owner-confirmed relinks (SWAN S10.17 spec; amendment of SWAN ADR D24 pending); `metron.exclusions.json` and a first `metron inventory` count",
