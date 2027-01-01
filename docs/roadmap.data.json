@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2027-01-02",
+    "end": "2027-01-04",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 52,
+    "progress": 48,
     "docs": [],
     "children": [
       {
@@ -268,13 +268,13 @@
         "type": "phase",
         "name": "Phase 14: Ecosystem Wiring",
         "start": "2026-12-31",
-        "end": "2027-01-02",
-        "status": "done",
-        "statusLabel": "Completed",
+        "end": "2027-01-04",
+        "status": "wip",
+        "statusLabel": "In Progress",
         "tags": [
           "core"
         ],
-        "progress": 100,
+        "progress": 80,
         "docs": [],
         "children": [
           {
@@ -309,6 +309,26 @@
             "end_synthetic": false,
             "version": "Unreleased",
             "verBadge": null
+          },
+          {
+            "id": "S33",
+            "type": "spec",
+            "name": "SWAN hot-route links without the three excluded routes",
+            "start": "2027-01-02",
+            "end": "2027-01-04",
+            "status": "wip",
+            "statusLabel": "In Progress",
+            "tags": [
+              "core"
+            ],
+            "progress": 60,
+            "docs": [],
+            "reason": "SWAN S10.17 Part B: S30 removed the step `TryDrainToPrev → PacketSink.Enqueue` of routes `1ca71dc5`, `648cbaf0` and `9dd18763`, and the owner approved their exclusion as `unprovable` (2026-12-31). Their rows leave `.swan/swan.links.json`, with a rescan; SWAN pins the commit of that scan in its frozen hot-route list",
+            "is_branch": false,
+            "start_synthetic": true,
+            "end_synthetic": true,
+            "version": "Unreleased",
+            "verBadge": null
           }
         ]
       },
@@ -317,7 +337,7 @@
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2027-01-02",
+        "end": "2027-01-04",
         "statusLabel": "Reference",
         "tags": [
           "bug",
