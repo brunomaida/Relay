@@ -991,7 +991,7 @@
     "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ShutdownDrainUnixSocketRouteTests.cs::Enqueue_MpscBacklogDrainsThroughFilterPrevToUnixSocketSink_CloseFlushSendsDrainedFrames",
     "resultKey": "Relay.Tests.SwanRoutes.ShutdownDrainUnixSocketRouteTests.Enqueue_MpscBacklogDrainsThroughFilterPrevToUnixSocketSink_CloseFlushSendsDrainedFrames",
     "node": "relay.relay.tests.relay.tests.swanroutes.shutdowndrainunixsocketroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtounixsocketsink_closeflushsendsdrainedframes",
-    "assertions": 6,
+    "assertions": 7,
     "assertionKinds": [
       "fluentassertions:Be",
       "fluentassertions:BeTrue",

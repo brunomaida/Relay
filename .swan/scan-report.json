@@ -3,8 +3,8 @@
   "counts": {
     "deps.json": 10,
     "edges.jsonl": 2834,
-    "nodes.jsonl": 3089,
-    "ports.found.json": 669
+    "nodes.jsonl": 3090,
+    "ports.found.json": 670
   },
   "areas": [
     {
@@ -55,7 +55,7 @@
     {
       "code": "handoff-undecidable",
       "message": "Handoff undecidable (L4): 'BackendGate._written' has no consumer in this compilation; left to a human.",
-      "src": "tests/Relay.Tests/SwanRoutes/HeldBacklog.cs#L94"
+      "src": "tests/Relay.Tests/SwanRoutes/HeldBacklog.cs#L92"
     },
     {
       "code": "handoff-undecidable",
@@ -65,7 +65,7 @@
     {
       "code": "handoff-undecidable",
       "message": "Handoff undecidable (L4): queue object of 'System.Collections.Concurrent.ConcurrentQueue.Enqueue' is not a field or property; left to a human.",
-      "src": "tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs#L46"
+      "src": "tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs#L47"
     },
     {
       "code": "handoff-undecidable",
@@ -1154,6 +1154,7 @@
     "found-undeclared in.relay.tests.swanroutes.shutdowndraintoprevroutetests.enqueue_mpscbacklogdrainstorotatingfilesinkprev_closeflushwritesdrainedframes",
     "found-undeclared in.relay.tests.swanroutes.shutdowndrainunixsocketroutetests.dispose",
     "found-undeclared in.relay.tests.swanroutes.shutdowndrainunixsocketroutetests.enqueue_mpscbacklogdrainsthroughfilterprevtounixsocketsink_closeflushsendsdrainedframes",
+    "found-undeclared in.relay.tests.swanroutes.shutdowndrainunixsocketroutetests.receive.system.net.sockets.socket.system.int32",
     "found-undeclared in.relay.tests.tcpsinkpackettests.dispose",
     "found-undeclared in.relay.tests.tcpsinkpackettests.dispose_isidempotent",
     "found-undeclared in.relay.tests.tcpsinkpackettests.enqueue_multiplepayloads_alldeliveredinorder",
@@ -1299,7 +1300,9 @@
     "relay.relay.tests.relay.tests.internal.threadaffinitytests.sched_getcpu",
     "relay.relay.tests.relay.tests.memory.nativeallocationgatetests.nativememory_isnotcalledoutsidenativebuffer",
     "relay.relay.tests.relay.tests.sinks.http.httpbatchsinktests.testhttpbatchsink.ctor",
-    "relay.relay.tests.relay.tests.spscqueuesinktests.inmemorypipe.ctor"
+    "relay.relay.tests.relay.tests.spscqueuesinktests.inmemorypipe.ctor",
+    "relay.relay.tests.relay.tests.swanroutes.unixfactattribute",
+    "relay.relay.tests.relay.tests.swanroutes.unixfactattribute.ctor"
   ],
   "unmapped": [
     "a.relay",
@@ -1334,7 +1337,7 @@
     "the working tree is not checked for uncommitted changes"
   ],
   "coverage": {
-    "entries": 650,
+    "entries": 651,
     "exits": 25,
     "reachable": 1103,
     "covered": 1095,
