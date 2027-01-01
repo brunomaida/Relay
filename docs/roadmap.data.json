@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 42,
+    "progress": 52,
     "docs": [],
     "children": [
       {
@@ -255,6 +255,55 @@
               }
             ],
             "reason": "Postponed from S29 by the owner on 2026-12-30; needs the owner's machine. Prim S4.2 (ring parity) on 0.2.2, then the A/B of Relay on Prim against v1.2.1, `BatchConsumeBenchmarks` included; commands in the S29 plan. A FAIL needs a fix in a new version. Also pending there: official baselines, then the Relay release (tag, feed publish) on the owner's go. New group P13: future phase",
+            "is_branch": false,
+            "start_synthetic": false,
+            "end_synthetic": false,
+            "version": "Unreleased",
+            "verBadge": null
+          }
+        ]
+      },
+      {
+        "id": "P14",
+        "type": "phase",
+        "name": "Phase 14: Ecosystem Wiring",
+        "start": "2026-12-31",
+        "end": "2027-01-02",
+        "status": "done",
+        "statusLabel": "Completed",
+        "tags": [
+          "core"
+        ],
+        "progress": 100,
+        "docs": [],
+        "children": [
+          {
+            "id": "S32",
+            "type": "spec",
+            "name": "Wiring refresh: SWAN scan and Metron registration",
+            "start": "2026-12-31",
+            "end": "2027-01-02",
+            "status": "done",
+            "statusLabel": "Completed",
+            "tags": [
+              "core"
+            ],
+            "progress": 100,
+            "docs": [
+              {
+                "name": "chore-261231-s32-wiring-refresh.md)",
+                "type": "report",
+                "path": "/[](../changelog.d/chore-261231-s32-wiring-refresh.md)",
+                "title": "chore-261231-s32-wiring-refresh.md)"
+              },
+              {
+                "name": "2027-01-01-s32-wiring-refresh.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2027-01-01-s32-wiring-refresh.md",
+                "title": "Implementation Report — s32-wiring-refresh"
+              }
+            ],
+            "reason": "Accepted `.swan/` scan of the current `develop` by the SWAN S10.17 recipe and gate (GA), option B: seeded from the scan of `65284f9` with the owner-confirmed relinks (SWAN S10.17 spec; amendment of SWAN ADR D24 pending); `metron.exclusions.json` and a first `metron inventory` count",
             "is_branch": false,
             "start_synthetic": false,
             "end_synthetic": false,

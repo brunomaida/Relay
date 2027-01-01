@@ -1,234 +1,234 @@
 {
-  "out.seq": {
-    "nodeId": "out.seq",
-    "symbol": null
-  },
-  "relay": {
-    "nodeId": "relay",
-    "symbol": null
-  },
   "a.relay": {
     "nodeId": "a.relay",
-    "symbol": null
-  },
-  "n.r": {
-    "nodeId": "n.r",
-    "symbol": null
-  },
-  "ps": {
-    "nodeId": "ps",
-    "symbol": null
-  },
-  "ps.enq": {
-    "nodeId": "ps.enq",
-    "symbol": null
-  },
-  "spscq": {
-    "nodeId": "spscq",
-    "symbol": null
-  },
-  "spscq.loop": {
-    "nodeId": "spscq.loop",
-    "symbol": null
-  },
-  "spscq.prev": {
-    "nodeId": "spscq.prev",
-    "symbol": null
-  },
-  "batch": {
-    "nodeId": "batch",
-    "symbol": null
-  },
-  "batch.wtb": {
-    "nodeId": "batch.wtb",
-    "symbol": null
-  },
-  "fork": {
-    "nodeId": "fork",
-    "symbol": null
-  },
-  "multi": {
-    "nodeId": "multi",
-    "symbol": null
-  },
-  "n.rb": {
-    "nodeId": "n.rb",
-    "symbol": null
-  },
-  "sbr": {
-    "nodeId": "sbr",
-    "symbol": null
-  },
-  "sbr.pub": {
-    "nodeId": "sbr.pub",
-    "symbol": null
-  },
-  "sbr.con": {
-    "nodeId": "sbr.con",
-    "symbol": null
-  },
-  "n.rs": {
-    "nodeId": "n.rs",
-    "symbol": null
-  },
-  "rtcp": {
-    "nodeId": "rtcp",
-    "symbol": null
-  },
-  "rtcp.wtb": {
-    "nodeId": "rtcp.wtb",
-    "symbol": null
-  },
-  "rudp": {
-    "nodeId": "rudp",
-    "symbol": null
-  },
-  "rudp.wtb": {
-    "nodeId": "rudp.wtb",
-    "symbol": null
-  },
-  "rrot": {
-    "nodeId": "rrot",
-    "symbol": null
-  },
-  "rrot.wtb": {
-    "nodeId": "rrot.wtb",
-    "symbol": null
-  },
-  "rshm": {
-    "nodeId": "rshm",
-    "symbol": null
-  },
-  "rshm.acc": {
-    "nodeId": "rshm.acc",
-    "symbol": null
-  },
-  "rmem": {
-    "nodeId": "rmem",
-    "symbol": null
-  },
-  "rmem.drain": {
-    "nodeId": "rmem.drain",
-    "symbol": null
-  },
-  "n.rr": {
-    "nodeId": "n.rr",
-    "symbol": null
-  },
-  "udpr": {
-    "nodeId": "udpr",
-    "symbol": null
-  },
-  "udpr.poll": {
-    "nodeId": "udpr.poll",
-    "symbol": null
-  },
-  "tcpr": {
-    "nodeId": "tcpr",
-    "symbol": null
-  },
-  "tcpr.poll": {
-    "nodeId": "tcpr.poll",
-    "symbol": null
-  },
-  "n.rbl": {
-    "nodeId": "n.rbl",
-    "symbol": null
-  },
-  "scb": {
-    "nodeId": "scb",
-    "symbol": null
-  },
-  "scb.to": {
-    "nodeId": "scb.to",
-    "symbol": null
-  },
-  "scb.fork": {
-    "nodeId": "scb.fork",
     "symbol": null
   },
   "a.rhttp": {
     "nodeId": "a.rhttp",
     "symbol": null
   },
-  "n.rhttp": {
-    "nodeId": "n.rhttp",
-    "symbol": null
-  },
-  "hbs": {
-    "nodeId": "hbs",
-    "symbol": null
-  },
   "a.robs": {
     "nodeId": "a.robs",
     "symbol": null
   },
-  "n.seq": {
-    "nodeId": "n.seq",
-    "symbol": null
+  "batch": {
+    "nodeId": "batch",
+    "symbol": "T:Relay.BatchSink"
   },
-  "seq": {
-    "nodeId": "seq",
-    "symbol": null
+  "batch.wtb": {
+    "nodeId": "batch.wtb",
+    "symbol": "M:Relay.BatchSink.WriteToBackend(System.ReadOnlySpan{System.Byte})"
   },
-  "seq.flush": {
-    "nodeId": "seq.flush",
-    "symbol": null
+  "fork": {
+    "nodeId": "fork",
+    "symbol": "T:Relay.ForkSink"
   },
-  "rpipe": {
-    "nodeId": "rpipe",
-    "symbol": null
+  "hbs": {
+    "nodeId": "hbs",
+    "symbol": "T:Relay.Sinks.Http.HttpBatchSink"
   },
-  "rpipe.wtb": {
-    "nodeId": "rpipe.wtb",
-    "symbol": null
-  },
-  "runix": {
-    "nodeId": "runix",
-    "symbol": null
-  },
-  "runix.wtb": {
-    "nodeId": "runix.wtb",
-    "symbol": null
-  },
-  "pipr": {
-    "nodeId": "pipr",
-    "symbol": null
-  },
-  "pipr.poll": {
-    "nodeId": "pipr.poll",
-    "symbol": null
-  },
-  "shmr": {
-    "nodeId": "shmr",
-    "symbol": null
-  },
-  "shmr.poll": {
-    "nodeId": "shmr.poll",
-    "symbol": null
-  },
-  "pcb": {
-    "nodeId": "pcb",
-    "symbol": null
-  },
-  "ppred": {
-    "nodeId": "ppred",
+  "in.mmf": {
+    "nodeId": "in.mmf",
     "symbol": null
   },
   "in.udp": {
     "nodeId": "in.udp",
     "symbol": null
   },
-  "in.mmf": {
-    "nodeId": "in.mmf",
+  "multi": {
+    "nodeId": "multi",
+    "symbol": "T:Relay.MultiSink"
+  },
+  "n.r": {
+    "nodeId": "n.r",
+    "symbol": null
+  },
+  "n.rb": {
+    "nodeId": "n.rb",
+    "symbol": null
+  },
+  "n.rbl": {
+    "nodeId": "n.rbl",
+    "symbol": null
+  },
+  "n.rhttp": {
+    "nodeId": "n.rhttp",
+    "symbol": null
+  },
+  "n.rr": {
+    "nodeId": "n.rr",
+    "symbol": null
+  },
+  "n.rs": {
+    "nodeId": "n.rs",
+    "symbol": null
+  },
+  "n.seq": {
+    "nodeId": "n.seq",
+    "symbol": null
+  },
+  "out.ipc": {
+    "nodeId": "out.ipc",
+    "symbol": null
+  },
+  "out.seq": {
+    "nodeId": "out.seq",
     "symbol": null
   },
   "out.tcp": {
     "nodeId": "out.tcp",
     "symbol": null
   },
-  "out.ipc": {
-    "nodeId": "out.ipc",
+  "pcb": {
+    "nodeId": "pcb",
+    "symbol": "T:Relay.PacketCallback`1"
+  },
+  "pipr": {
+    "nodeId": "pipr",
+    "symbol": "T:Relay.Receivers.NamedPipeReceiver`1"
+  },
+  "pipr.poll": {
+    "nodeId": "pipr.poll",
+    "symbol": "M:Relay.Receivers.NamedPipeReceiver`1.Poll"
+  },
+  "ppred": {
+    "nodeId": "ppred",
+    "symbol": "T:Relay.PacketPredicate"
+  },
+  "ps": {
+    "nodeId": "ps",
+    "symbol": "T:Relay.PacketSink"
+  },
+  "ps.enq": {
+    "nodeId": "ps.enq",
+    "symbol": "M:Relay.PacketSink.Enqueue(System.ReadOnlySpan{System.Byte})"
+  },
+  "relay": {
+    "nodeId": "relay",
     "symbol": null
+  },
+  "rmem": {
+    "nodeId": "rmem",
+    "symbol": "T:Relay.Sinks.MemorySink"
+  },
+  "rmem.drain": {
+    "nodeId": "rmem.drain",
+    "symbol": "M:Relay.Sinks.MemorySink.DrainTo(Relay.PacketSink)"
+  },
+  "rpipe": {
+    "nodeId": "rpipe",
+    "symbol": "T:Relay.Sinks.NamedPipeSink"
+  },
+  "rpipe.wtb": {
+    "nodeId": "rpipe.wtb",
+    "symbol": "M:Relay.Sinks.NamedPipeSink.WriteToBackend(System.ReadOnlySpan{System.Byte})"
+  },
+  "rrot": {
+    "nodeId": "rrot",
+    "symbol": "T:Relay.Sinks.RotatingFileSink"
+  },
+  "rrot.wtb": {
+    "nodeId": "rrot.wtb",
+    "symbol": "M:Relay.Sinks.RotatingFileSink.WriteToBackend(System.ReadOnlySpan{System.Byte})"
+  },
+  "rshm": {
+    "nodeId": "rshm",
+    "symbol": "T:Relay.Sinks.SharedMemorySpscSink"
+  },
+  "rshm.acc": {
+    "nodeId": "rshm.acc",
+    "symbol": "M:Relay.Sinks.SharedMemorySpscSink.Accept(System.ReadOnlySpan{System.Byte})"
+  },
+  "rtcp": {
+    "nodeId": "rtcp",
+    "symbol": "T:Relay.Sinks.TcpSink"
+  },
+  "rtcp.wtb": {
+    "nodeId": "rtcp.wtb",
+    "symbol": "M:Relay.Sinks.TcpSink.WriteToBackend(System.ReadOnlySpan{System.Byte})"
+  },
+  "rudp": {
+    "nodeId": "rudp",
+    "symbol": "T:Relay.Sinks.UdpSink"
+  },
+  "rudp.wtb": {
+    "nodeId": "rudp.wtb",
+    "symbol": "M:Relay.Sinks.UdpSink.WriteToBackend(System.ReadOnlySpan{System.Byte})"
+  },
+  "runix": {
+    "nodeId": "runix",
+    "symbol": "T:Relay.Sinks.UnixSocketSink"
+  },
+  "runix.wtb": {
+    "nodeId": "runix.wtb",
+    "symbol": "M:Relay.Sinks.UnixSocketSink.WriteToBackend(System.ReadOnlySpan{System.Byte})"
+  },
+  "sbr": {
+    "nodeId": "sbr",
+    "symbol": "T:Relay.Buffers.SpscByteRingBuffer"
+  },
+  "sbr.con": {
+    "nodeId": "sbr.con",
+    "symbol": "M:Relay.Buffers.SpscByteRingBuffer.TryPeek(System.ReadOnlySpan{System.Byte}@,System.Int32@)"
+  },
+  "sbr.pub": {
+    "nodeId": "sbr.pub",
+    "symbol": "M:Relay.Buffers.SpscByteRingBuffer.TryPublish(System.ReadOnlySpan{System.Byte})"
+  },
+  "scb": {
+    "nodeId": "scb",
+    "symbol": "T:Relay.Builder.SinkChainBuilder"
+  },
+  "scb.fork": {
+    "nodeId": "scb.fork",
+    "symbol": null
+  },
+  "scb.to": {
+    "nodeId": "scb.to",
+    "symbol": null
+  },
+  "seq": {
+    "nodeId": "seq",
+    "symbol": "T:Relay.Sinks.Observability.Seq.SeqSink"
+  },
+  "seq.flush": {
+    "nodeId": "seq.flush",
+    "symbol": "M:Relay.Sinks.Http.HttpBatchSink.OnFlush(System.ReadOnlySpan{System.Byte})"
+  },
+  "shmr": {
+    "nodeId": "shmr",
+    "symbol": "T:Relay.Receivers.SharedMemorySpscReceiver`1"
+  },
+  "shmr.poll": {
+    "nodeId": "shmr.poll",
+    "symbol": "M:Relay.Receivers.SharedMemorySpscReceiver`1.Poll"
+  },
+  "spscq": {
+    "nodeId": "spscq",
+    "symbol": "T:Relay.SpscQueueSink"
+  },
+  "spscq.loop": {
+    "nodeId": "spscq.loop",
+    "symbol": "M:Relay.SpscQueueSink.ConsumeLoop"
+  },
+  "spscq.prev": {
+    "nodeId": "spscq.prev",
+    "symbol": "M:Relay.SpscQueueSink.TryDrainToPrev"
+  },
+  "tcpr": {
+    "nodeId": "tcpr",
+    "symbol": "T:Relay.Receivers.TcpReceiver`1"
+  },
+  "tcpr.poll": {
+    "nodeId": "tcpr.poll",
+    "symbol": "M:Relay.Receivers.TcpReceiver`1.Poll"
+  },
+  "udpr": {
+    "nodeId": "udpr",
+    "symbol": "T:Relay.Receivers.UdpReceiver`1"
+  },
+  "udpr.poll": {
+    "nodeId": "udpr.poll",
+    "symbol": "M:Relay.Receivers.UdpReceiver`1.Poll"
   }
 }

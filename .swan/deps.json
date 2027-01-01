@@ -13,5 +13,40 @@
     "from": "a.robs",
     "to": "a.rhttp",
     "kind": "project"
+  },
+  {
+    "from": "relay.relay.benchmarks",
+    "to": "a.relay",
+    "kind": "project"
+  },
+  {
+    "from": "relay.relay.benchmarks",
+    "to": "relay.relay.pipes",
+    "kind": "project"
+  },
+  {
+    "from": "relay.relay.pipes",
+    "to": "a.relay",
+    "kind": "project"
+  },
+  {
+    "from": "relay.relay.tests",
+    "to": "a.relay",
+    "kind": "project"
+  },
+  {
+    "from": "relay.relay.tests",
+    "to": "a.rhttp",
+    "kind": "project"
+  },
+  {
+    "from": "relay.relay.tests",
+    "to": "a.robs",
+    "kind": "project"
+  },
+  {
+    "from": "relay.relay.tests",
+    "to": "relay.relay.pipes",
+    "kind": "project"
   }
 ]

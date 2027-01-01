@@ -1,0 +1,892 @@
+[
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/FileSinkTests.cs::Accept_PayloadLargerThanBuffer_BypassesBuffer",
+    "resultKey": "Relay.Tests.FileSinkTests.Accept_PayloadLargerThanBuffer_BypassesBuffer",
+    "node": "relay.relay.tests.relay.tests.filesinktests.accept_payloadlargerthanbuffer_bypassesbuffer",
+    "assertions": 2,
+    "assertionKinds": [
+      "fluentassertions:BeNull",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/FileSinkTests.cs::Enqueue_PayloadWrittenToFile",
+    "resultKey": "Relay.Tests.FileSinkTests.Enqueue_PayloadWrittenToFile",
+    "node": "relay.relay.tests.relay.tests.filesinktests.enqueue_payloadwrittentofile",
+    "assertions": 1,
+    "assertionKinds": [
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.filesink.flushbackend",
+        "relay.relay.relay.sinks.filesink.flushtostream",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/FileSinkTests.cs::Start_WithHeader_HeaderWrittenBeforePayloads",
+    "resultKey": "Relay.Tests.FileSinkTests.Start_WithHeader_HeaderWrittenBeforePayloads",
+    "node": "relay.relay.tests.relay.tests.filesinktests.start_withheader_headerwrittenbeforepayloads",
+    "assertions": 2,
+    "assertionKinds": [
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.filesink.tryopenstream",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/FilterSinkPacketTests.cs::Accept_MatchingPayload_RoutesToDownstream",
+    "resultKey": "Relay.Tests.FilterSinkPacketTests.Accept_MatchingPayload_RoutesToDownstream",
+    "node": "relay.relay.tests.relay.tests.filtersinkpackettests.accept_matchingpayload_routestodownstream",
+    "assertions": 1,
+    "assertionKinds": [
+      "fluentassertions:HaveCount"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.filtersink.accept-89cdb0"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs::Accept_PayloadLargerThanBuffer_BypassesBuffer",
+    "resultKey": "Relay.Tests.Sinks.RotatingFileSinkTests.Accept_PayloadLargerThanBuffer_BypassesBuffer",
+    "node": "relay.relay.tests.relay.tests.sinks.rotatingfilesinktests.accept_payloadlargerthanbuffer_bypassesbuffer",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeNull",
+      "fluentassertions:Equal",
+      "fluentassertions:HaveCount"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "rrot.wtb",
+        "sbr.con",
+        "sbr.pub",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/Sinks/RotatingFileSinkTests.cs::Enqueue_BelowMaxBytes_NoRotation",
+    "resultKey": "Relay.Tests.Sinks.RotatingFileSinkTests.Enqueue_BelowMaxBytes_NoRotation",
+    "node": "relay.relay.tests.relay.tests.sinks.rotatingfilesinktests.enqueue_belowmaxbytes_norotation",
+    "assertions": 2,
+    "assertionKinds": [
+      "fluentassertions:Be",
+      "fluentassertions:HaveCount"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.rotatingfilesink.flushbackend",
+        "relay.relay.relay.sinks.rotatingfilesink.flushtostream",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/DrainCleanupRouteTests.cs::Enqueue_RotatingFileSinkSizeRotationWithOlderFilesListed_CleanupDeletesListedOlderFiles",
+    "resultKey": "Relay.Tests.SwanRoutes.DrainCleanupRouteTests.Enqueue_RotatingFileSinkSizeRotationWithOlderFilesListed_CleanupDeletesListedOlderFiles",
+    "node": "relay.relay.tests.relay.tests.swanroutes.draincleanuproutetests.enqueue_rotatingfilesinksizerotationwitholderfileslisted_cleanupdeleteslistedolderfiles",
+    "assertions": 5,
+    "assertionKinds": [
+      "fluentassertions:BeFalse",
+      "fluentassertions:BeTrue"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "relay.relay.relay.sinks.rotatingfilesink.cleanup"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/DrainRouteTests.cs::DrainTo_PacketMemorySinkIntoFileSink_WriteToBackendWritesPayloads",
+    "resultKey": "Relay.Tests.SwanRoutes.DrainRouteTests.DrainTo_PacketMemorySinkIntoFileSink_WriteToBackendWritesPayloads",
+    "node": "relay.relay.tests.relay.tests.swanroutes.drainroutetests.drainto_packetmemorysinkintofilesink_writetobackendwritespayloads",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "rmem.drain",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/DrainRouteTests.cs::DrainTo_TypedMemorySinkIntoSerializeSink_WriteToBackendWritesRecords",
+    "resultKey": "Relay.Tests.SwanRoutes.DrainRouteTests.DrainTo_TypedMemorySinkIntoSerializeSink_WriteToBackendWritesRecords",
+    "node": "relay.relay.tests.relay.tests.swanroutes.drainroutetests.drainto_typedmemorysinkintoserializesink_writetobackendwritesrecords",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.dispatchsink.enqueue",
+        "relay.relay.relay.serializesink.accept",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.sinks.memorysink.drainto-6f4c7d",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/DrainRouteTests.cs::EnqueueBatch_UnhealthyHeadFallsBackToSerializeSink_WriteToBackendWritesRecords",
+    "resultKey": "Relay.Tests.SwanRoutes.DrainRouteTests.EnqueueBatch_UnhealthyHeadFallsBackToSerializeSink_WriteToBackendWritesRecords",
+    "node": "relay.relay.tests.relay.tests.swanroutes.drainroutetests.enqueuebatch_unhealthyheadfallsbacktoserializesink_writetobackendwritesrecords",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:BeFalse",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.dispatchsink.enqueue",
+        "relay.relay.relay.serializesink.accept",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "relay.relay.relay.spscqueuesink.enqueuebatch-1dbc54",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/DrainRouteTests.cs::Enqueue_SerializeSinkIntoFileSink_WriteToBackendWritesRecord",
+    "resultKey": "Relay.Tests.SwanRoutes.DrainRouteTests.Enqueue_SerializeSinkIntoFileSink_WriteToBackendWritesRecord",
+    "node": "relay.relay.tests.relay.tests.swanroutes.drainroutetests.enqueue_serializesinkintofilesink_writetobackendwritesrecord",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.dispatchsink.enqueue",
+        "relay.relay.relay.serializesink.accept",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueHttpBatchRouteTests.cs::Enqueue_SeqSinkEventFitsBatch_ConsumerFlushPostsBatch",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueHttpBatchRouteTests.Enqueue_SeqSinkEventFitsBatch_ConsumerFlushPostsBatch",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuehttpbatchroutetests.enqueue_seqsinkeventfitsbatch_consumerflushpostsbatch",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:Be",
+      "fluentassertions:BeTrue",
+      "fluentassertions:ContainSingle",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.batchsink.flushbackend",
+        "relay.relay.relay.batchsink.flushscratch",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "seq.flush",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueHttpBatchRouteTests.cs::Enqueue_SeqSinkEventOverflowsBatch_WriteToBackendPostsFirstBatch",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueHttpBatchRouteTests.Enqueue_SeqSinkEventOverflowsBatch_WriteToBackendPostsFirstBatch",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuehttpbatchroutetests.enqueue_seqsinkeventoverflowsbatch_writetobackendpostsfirstbatch",
+    "assertions": 7,
+    "assertionKinds": [
+      "fluentassertions:Be",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal",
+      "fluentassertions:HaveCount"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "batch.wtb",
+        "ps.enq",
+        "sbr.con",
+        "sbr.pub",
+        "seq.flush",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueuePipeRouteTests.cs::Enqueue_NamedPipeSinkFrameExceedsSendBuffer_WriteToBackendWritesFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueuePipeRouteTests.Enqueue_NamedPipeSinkFrameExceedsSendBuffer_WriteToBackendWritesFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuepiperoutetests.enqueue_namedpipesinkframeexceedssendbuffer_writetobackendwritesframe",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "rpipe.wtb",
+        "sbr.con",
+        "sbr.pub",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueuePipeRouteTests.cs::Enqueue_NamedPipeSinkFrameFitsSendBuffer_ConsumerFlushWritesFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueuePipeRouteTests.Enqueue_NamedPipeSinkFrameFitsSendBuffer_ConsumerFlushWritesFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuepiperoutetests.enqueue_namedpipesinkframefitssendbuffer_consumerflushwritesframe",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.namedpipesink.flushbackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueuePipeRouteTests.cs::Enqueue_NamedPipeSinkFrameOverflowsSendBuffer_WriteToBackendFlushesFirstFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueuePipeRouteTests.Enqueue_NamedPipeSinkFrameOverflowsSendBuffer_WriteToBackendFlushesFirstFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuepiperoutetests.enqueue_namedpipesinkframeoverflowssendbuffer_writetobackendflushesfirstframe",
+    "assertions": 5,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.namedpipesink.flushbackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "rpipe.wtb",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueRotatingFileRouteTests.cs::Enqueue_RotatingFileSinkFirstWrite_TryOpenStreamWritesHeader",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueRotatingFileRouteTests.Enqueue_RotatingFileSinkFirstWrite_TryOpenStreamWritesHeader",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuerotatingfileroutetests.enqueue_rotatingfilesinkfirstwrite_tryopenstreamwritesheader",
+    "assertions": 2,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.rotatingfilesink.tryopenstream",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "rrot.wtb",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueRotatingFileRouteTests.cs::Enqueue_RotatingFileSinkPayloadOverflowsWriteBuffer_WriteToBackendFlushesFirstPayload",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueRotatingFileRouteTests.Enqueue_RotatingFileSinkPayloadOverflowsWriteBuffer_WriteToBackendFlushesFirstPayload",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuerotatingfileroutetests.enqueue_rotatingfilesinkpayloadoverflowswritebuffer_writetobackendflushesfirstpayload",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.rotatingfilesink.flushtostream",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "rrot.wtb",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueRotatingFileRouteTests.cs::Enqueue_RotatingFileSinkRetentionOfOne_CleanupDeletesRotatedFile",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueRotatingFileRouteTests.Enqueue_RotatingFileSinkRetentionOfOne_CleanupDeletesRotatedFile",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuerotatingfileroutetests.enqueue_rotatingfilesinkretentionofone_cleanupdeletesrotatedfile",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeFalse",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.rotatingfilesink.cleanup",
+        "relay.relay.relay.sinks.rotatingfilesink.rotatenow",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "rrot.wtb",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueRotatingFileRouteTests.cs::Enqueue_RotatingFileSinkSizeRotation_RotateNowFlushesBufferedPayloadToOldFile",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueRotatingFileRouteTests.Enqueue_RotatingFileSinkSizeRotation_RotateNowFlushesBufferedPayloadToOldFile",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuerotatingfileroutetests.enqueue_rotatingfilesinksizerotation_rotatenowflushesbufferedpayloadtooldfile",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.rotatingfilesink.flushtostream",
+        "relay.relay.relay.sinks.rotatingfilesink.rotatenow",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "rrot.wtb",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueRotatingFileRouteTests.cs::Enqueue_RotatingFileSinkSizeRotation_RotateNowOpensNextFileWithHeader",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueRotatingFileRouteTests.Enqueue_RotatingFileSinkSizeRotation_RotateNowOpensNextFileWithHeader",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuerotatingfileroutetests.enqueue_rotatingfilesinksizerotation_rotatenowopensnextfilewithheader",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.rotatingfilesink.rotatenow",
+        "relay.relay.relay.sinks.rotatingfilesink.tryopenstream",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "rrot.wtb",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueRouteTests.cs::Enqueue_FileSinkPayloadOverflowsWriteBuffer_WriteToBackendFlushesFirstPayload",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueRouteTests.Enqueue_FileSinkPayloadOverflowsWriteBuffer_WriteToBackendFlushesFirstPayload",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueueroutetests.enqueue_filesinkpayloadoverflowswritebuffer_writetobackendflushesfirstpayload",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.filesink.flushtostream",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueRouteTests.cs::Enqueue_RotatingFileSinkBackendRestored_RecoveryReopensFileWithHeader",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueRouteTests.Enqueue_RotatingFileSinkBackendRestored_RecoveryReopensFileWithHeader",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueueroutetests.enqueue_rotatingfilesinkbackendrestored_recoveryreopensfilewithheader",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.rotatingfilesink.tryopenstream",
+        "relay.relay.relay.sinks.rotatingfilesink.tryrecoverbackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueTcpRouteTests.cs::Enqueue_TcpSinkFrameFitsSendBuffer_ConsumerFlushSendsFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueTcpRouteTests.Enqueue_TcpSinkFrameFitsSendBuffer_ConsumerFlushSendsFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuetcproutetests.enqueue_tcpsinkframefitssendbuffer_consumerflushsendsframe",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.tcpsink.flushbackend-4aad1d",
+        "relay.relay.relay.sinks.tcpsink.sendall-06ce28",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueTcpRouteTests.cs::Enqueue_TcpSinkFrameOverflowsSendBuffer_WriteToBackendSendsFirstFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueTcpRouteTests.Enqueue_TcpSinkFrameOverflowsSendBuffer_WriteToBackendSendsFirstFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuetcproutetests.enqueue_tcpsinkframeoverflowssendbuffer_writetobackendsendsfirstframe",
+    "assertions": 5,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "rtcp.wtb",
+        "sbr.con",
+        "sbr.pub",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueTcpRouteTests.cs::Enqueue_TcpSinkListenerRestored_RecoveryConnectDeliversFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueTcpRouteTests.Enqueue_TcpSinkListenerRestored_RecoveryConnectDeliversFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueuetcproutetests.enqueue_tcpsinklistenerrestored_recoveryconnectdeliversframe",
+    "assertions": 5,
+    "assertionKinds": [
+      "fluentassertions:BeFalse",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.tcpsink.connectsocket-9da271",
+        "relay.relay.relay.sinks.tcpsink.tryrecoverbackend-d94776",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueUdpRouteTests.cs::Enqueue_UdpSinkOversizedPayload_RecoveryCreatesSocketAndDeliversNextDatagram",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueUdpRouteTests.Enqueue_UdpSinkOversizedPayload_RecoveryCreatesSocketAndDeliversNextDatagram",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueueudproutetests.enqueue_udpsinkoversizedpayload_recoverycreatessocketanddeliversnextdatagram",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.udpsink.createsocket",
+        "relay.relay.relay.sinks.udpsink.tryrecoverbackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueUnixSocketRouteTests.cs::Enqueue_UnixSocketSinkConsumer_PeerReceivesFramedPayload",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueUnixSocketRouteTests.Enqueue_UnixSocketSinkConsumer_PeerReceivesFramedPayload",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueueunixsocketroutetests.enqueue_unixsocketsinkconsumer_peerreceivesframedpayload",
+    "assertions": 5,
+    "assertionKinds": [
+      "fluentassertions:Be",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "runix.wtb",
+        "sbr.con",
+        "sbr.pub",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueUnixSocketRouteTests.cs::Enqueue_UnixSocketSinkFrameFitsSendBuffer_ConsumerFlushSendsFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueUnixSocketRouteTests.Enqueue_UnixSocketSinkFrameFitsSendBuffer_ConsumerFlushSendsFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueueunixsocketroutetests.enqueue_unixsocketsinkframefitssendbuffer_consumerflushsendsframe",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.unixsocketsink.flushbackend",
+        "relay.relay.relay.sinks.unixsocketsink.sendall",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueUnixSocketRouteTests.cs::Enqueue_UnixSocketSinkFrameOverflowsSendBuffer_WriteToBackendSendsFirstFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueUnixSocketRouteTests.Enqueue_UnixSocketSinkFrameOverflowsSendBuffer_WriteToBackendSendsFirstFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueueunixsocketroutetests.enqueue_unixsocketsinkframeoverflowssendbuffer_writetobackendsendsfirstframe",
+    "assertions": 5,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.unixsocketsink.flushbackend",
+        "relay.relay.relay.sinks.unixsocketsink.sendall",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "runix.wtb",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkEnqueueUnixSocketRouteTests.cs::Enqueue_UnixSocketSinkListenerRestored_RecoveryConnectDeliversFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkEnqueueUnixSocketRouteTests.Enqueue_UnixSocketSinkListenerRestored_RecoveryConnectDeliversFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinkenqueueunixsocketroutetests.enqueue_unixsocketsinklistenerrestored_recoveryconnectdeliversframe",
+    "assertions": 5,
+    "assertionKinds": [
+      "fluentassertions:BeFalse",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.unixsocketsink.connect",
+        "relay.relay.relay.sinks.unixsocketsink.tryrecoverbackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs::TryEnqueue_MpscFallbackBacklogDrainsToFileSinkPrev_WritesDrainedFramesToPrimaryFile",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkTryEnqueueDrainRouteTests.TryEnqueue_MpscFallbackBacklogDrainsToFileSinkPrev_WritesDrainedFramesToPrimaryFile",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinktryenqueuedrainroutetests.tryenqueue_mpscfallbackbacklogdrainstofilesinkprev_writesdrainedframestoprimaryfile",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:Be",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal",
+      "fluentassertions:NotBeEmpty"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.mpscqueuesink.accept-4f96bc",
+        "relay.relay.relay.mpscqueuesink.trydraintoprev-e8b515",
+        "relay.relay.relay.packetsink.tryenqueue",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs::TryEnqueue_MpscFallbackConsumerDrainsBacklogToFileSinkPrev_WritesDrainedFramesToPrimaryFile",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkTryEnqueueDrainRouteTests.TryEnqueue_MpscFallbackConsumerDrainsBacklogToFileSinkPrev_WritesDrainedFramesToPrimaryFile",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinktryenqueuedrainroutetests.tryenqueue_mpscfallbackconsumerdrainsbacklogtofilesinkprev_writesdrainedframestoprimaryfile",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:Be",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal",
+      "fluentassertions:NotBeEmpty"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.mpscqueuesink.accept-4f96bc",
+        "relay.relay.relay.mpscqueuesink.consumeloop-fd904c",
+        "relay.relay.relay.mpscqueuesink.trydraintoprev-e8b515",
+        "relay.relay.relay.packetsink.tryenqueue",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueDrainRouteTests.cs::TryEnqueue_SpscFallbackBacklogDrainsToFilterPrev_PredicateDiscardsDrainedFrames",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkTryEnqueueDrainRouteTests.TryEnqueue_SpscFallbackBacklogDrainsToFilterPrev_PredicateDiscardsDrainedFrames",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinktryenqueuedrainroutetests.tryenqueue_spscfallbackbacklogdrainstofilterprev_predicatediscardsdrainedframes",
+    "assertions": 5,
+    "assertionKinds": [
+      "fluentassertions:Be",
+      "fluentassertions:BeEmpty",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal",
+      "fluentassertions:NotBeEmpty"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.filtersink.accept-89cdb0",
+        "relay.relay.relay.packetsink.tryenqueue",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop",
+        "spscq.prev"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueRouteTests.cs::TryEnqueue_FilterSinkMatchingPayloadIntoFileSink_WritesPayloadToFile",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkTryEnqueueRouteTests.TryEnqueue_FilterSinkMatchingPayloadIntoFileSink_WritesPayloadToFile",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinktryenqueueroutetests.tryenqueue_filtersinkmatchingpayloadintofilesink_writespayloadtofile",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.filtersink.accept-89cdb0",
+        "relay.relay.relay.packetsink.tryenqueue",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueRouteTests.cs::TryEnqueue_ForkSinkIntoFileSink_WritesPayloadToFile",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkTryEnqueueRouteTests.TryEnqueue_ForkSinkIntoFileSink_WritesPayloadToFile",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinktryenqueueroutetests.tryenqueue_forksinkintofilesink_writespayloadtofile",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.forksink.accept-ae40d5",
+        "relay.relay.relay.packetsink.tryenqueue",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueRouteTests.cs::TryEnqueue_Multi2PacketSinkIntoFileSinks_WritesPayloadToBothFiles",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkTryEnqueueRouteTests.TryEnqueue_Multi2PacketSinkIntoFileSinks_WritesPayloadToBothFiles",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinktryenqueueroutetests.tryenqueue_multi2packetsinkintofilesinks_writespayloadtobothfiles",
+    "assertions": 4,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.multi2packetsink.accept",
+        "relay.relay.relay.packetsink.tryenqueue",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/PacketSinkTryEnqueueRouteTests.cs::TryEnqueue_MultiSinkIntoFileSink_WritesPayloadToFile",
+    "resultKey": "Relay.Tests.SwanRoutes.PacketSinkTryEnqueueRouteTests.TryEnqueue_MultiSinkIntoFileSink_WritesPayloadToFile",
+    "node": "relay.relay.tests.relay.tests.swanroutes.packetsinktryenqueueroutetests.tryenqueue_multisinkintofilesink_writespayloadtofile",
+    "assertions": 3,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.multisink.accept-f3c4c9",
+        "relay.relay.relay.packetsink.tryenqueue",
+        "relay.relay.relay.sinks.filesink.writetobackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "spscq.loop"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ReceiverSharedMemoryRouteTests.cs::Poll_NamedPipeIntoSharedMemorySink_SharedMemoryReceiverCallbackGetsFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.ReceiverSharedMemoryRouteTests.Poll_NamedPipeIntoSharedMemorySink_SharedMemoryReceiverCallbackGetsFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.receiversharedmemoryroutetests.poll_namedpipeintosharedmemorysink_sharedmemoryreceivercallbackgetsframe",
+    "assertions": 6,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "pipr.poll",
+        "ps.enq",
+        "rshm.acc",
+        "shmr.poll"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/SwanRoutes/ReceiverTcpRouteTests.cs::Poll_NamedPipeSinkServerRestored_RecoveryConnectDeliversFrame",
+    "resultKey": "Relay.Tests.SwanRoutes.ReceiverTcpRouteTests.Poll_NamedPipeSinkServerRestored_RecoveryConnectDeliversFrame",
+    "node": "relay.relay.tests.relay.tests.swanroutes.receivertcproutetests.poll_namedpipesinkserverrestored_recoveryconnectdeliversframe",
+    "assertions": 7,
+    "assertionKinds": [
+      "fluentassertions:BeFalse",
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "relay.relay.relay.sinks.namedpipesink.connectclient",
+        "relay.relay.relay.sinks.namedpipesink.tryrecoverbackend",
+        "relay.relay.relay.spscqueuesink.accept-8b4edc",
+        "sbr.con",
+        "sbr.pub",
+        "spscq.loop",
+        "tcpr.poll"
+      ]
+    }
+  },
+  {
+    "test": "Libs/Relay/tests/Relay.Tests/UdpSinkTests.cs::Enqueue_PayloadDeliveredAsDatagram_NoLengthPrefix",
+    "resultKey": "Relay.Tests.UdpSinkTests.Enqueue_PayloadDeliveredAsDatagram_NoLengthPrefix",
+    "node": "relay.relay.tests.relay.tests.udpsinktests.enqueue_payloaddeliveredasdatagram_nolengthprefix",
+    "assertions": 2,
+    "assertionKinds": [
+      "fluentassertions:BeTrue",
+      "fluentassertions:Equal"
+    ],
+    "reaches": {
+      "first": true,
+      "last": true,
+      "hops": [
+        "ps.enq",
+        "rudp.wtb",
+        "sbr.con",
+        "sbr.pub",
+        "spscq.loop"
+      ]
+    }
+  }
+]

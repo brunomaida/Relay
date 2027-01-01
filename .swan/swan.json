@@ -2,5 +2,130 @@
   "swan": 2,
   "id": "relay",
   "name": "relay",
-  "areas": []
+  "areas": [
+    {
+      "path": "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    },
+    {
+      "path": "src/Relay.Pipes/Relay.Pipes.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    },
+    {
+      "path": "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    },
+    {
+      "path": "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    },
+    {
+      "path": "src/Relay/Relay.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    },
+    {
+      "path": "tests/Relay.Tests/Relay.Tests.csproj",
+      "lang": "csharp",
+      "solutions": [
+        {
+          "id": "Relay.sln",
+          "name": "Relay",
+          "projects": [
+            "benchmarks/Relay.Benchmarks/Relay.Benchmarks.csproj",
+            "src/Relay.Pipes/Relay.Pipes.csproj",
+            "src/Relay.Sinks.Http/Relay.Sinks.Http.csproj",
+            "src/Relay.Sinks.Observability/Relay.Sinks.Observability.csproj",
+            "src/Relay/Relay.csproj",
+            "tests/Relay.Tests/Relay.Tests.csproj"
+          ]
+        }
+      ],
+      "reader": "roslyn",
+      "mode": "semantic"
+    }
+  ],
+  "lastSync": {
+    "commit": "467c2b5547c62414ef9bd5afa93610e7d6524c50",
+    "date": "2026-12-31T21:00:56Z"
+  }
 }
