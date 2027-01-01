@@ -20,7 +20,7 @@
       "testing",
       "tests"
     ],
-    "progress": 50,
+    "progress": 52,
     "docs": [],
     "children": [
       {
@@ -269,14 +269,14 @@
         "name": "Phase 14: Ecosystem Wiring",
         "start": "2026-12-31",
         "end": "2027-01-03",
-        "status": "wip",
-        "statusLabel": "In Progress",
+        "status": "done",
+        "statusLabel": "Completed",
         "tags": [
           "core",
           "testing",
           "tests"
         ],
-        "progress": 90,
+        "progress": 100,
         "docs": [],
         "children": [
           {
@@ -386,18 +386,24 @@
             "name": "Validation routine: record of the accepted SWAN scan",
             "start": "2027-01-01",
             "end": "2027-01-03",
-            "status": "wip",
-            "statusLabel": "In Progress",
+            "status": "done",
+            "statusLabel": "Completed",
             "tags": [
               "core"
             ],
-            "progress": 60,
+            "progress": 100,
             "docs": [
               {
-                "name": "chore-270101-0-s35-anatomy-acceptance.md",
+                "name": "chore-270101-0-s35-anatomy-acceptance.md)",
                 "type": "report",
-                "path": "/changelog.d/chore-270101-0-s35-anatomy-acceptance.md",
-                "title": "chore/270101-0-s35-anatomy-acceptance — 2027-01-01"
+                "path": "/[](../changelog.d/chore-270101-0-s35-anatomy-acceptance.md)",
+                "title": "chore-270101-0-s35-anatomy-acceptance.md)"
+              },
+              {
+                "name": "2027-01-01-s35-anatomy-acceptance.md",
+                "type": "report",
+                "path": "/docs/superpowers/reports/2027-01-01-s35-anatomy-acceptance.md",
+                "title": "Implementation Report — s35-anatomy-acceptance"
               }
             ],
             "reason": "`.claude/config/anatomy-validation.json` holds the GA acceptance of the S34 scan, with the two routes that the owner approved as `ambiguous`, so that the gate of claude-config S5.16 judges the next macro close, release and library update. No code and no new scan",
