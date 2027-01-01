@@ -6,7 +6,7 @@
     "version": "Unreleased",
     "released": false,
     "start": "2026-04-23",
-    "end": "2027-01-04",
+    "end": "2027-01-03",
     "status": "wip",
     "statusLabel": "In Progress",
     "tags": [
@@ -268,7 +268,7 @@
         "type": "phase",
         "name": "Phase 14: Ecosystem Wiring",
         "start": "2026-12-31",
-        "end": "2027-01-04",
+        "end": "2027-01-03",
         "status": "wip",
         "statusLabel": "In Progress",
         "tags": [
@@ -384,19 +384,26 @@
             "id": "S35",
             "type": "spec",
             "name": "Validation routine: record of the accepted SWAN scan",
-            "start": "2027-01-02",
-            "end": "2027-01-04",
+            "start": "2027-01-01",
+            "end": "2027-01-03",
             "status": "wip",
             "statusLabel": "In Progress",
             "tags": [
               "core"
             ],
             "progress": 60,
-            "docs": [],
+            "docs": [
+              {
+                "name": "chore-270101-0-s35-anatomy-acceptance.md",
+                "type": "report",
+                "path": "/changelog.d/chore-270101-0-s35-anatomy-acceptance.md",
+                "title": "chore/270101-0-s35-anatomy-acceptance — 2027-01-01"
+              }
+            ],
             "reason": "`.claude/config/anatomy-validation.json` holds the GA acceptance of the S34 scan, with the two routes that the owner approved as `ambiguous`, so that the gate of claude-config S5.16 judges the next macro close, release and library update. No code and no new scan",
             "is_branch": false,
-            "start_synthetic": true,
-            "end_synthetic": true,
+            "start_synthetic": false,
+            "end_synthetic": false,
             "version": "Unreleased",
             "verBadge": null
           }
@@ -407,7 +414,7 @@
         "type": "phase",
         "name": "Project & Cross-cutting Docs",
         "start": "2026-04-23",
-        "end": "2027-01-04",
+        "end": "2027-01-03",
         "statusLabel": "Reference",
         "tags": [
           "bug",
